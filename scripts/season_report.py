@@ -55,15 +55,32 @@ def write_report(root, season):
         shifts=cfg["morale_change"]
         morale_note=(f"<p>上轮赛果影响本队当场名单球员的下次出场士气（1–20）。"
                      f"胜 {shifts['W']:+d}，平 {shifts['D']:+d}，负 {shifts['L']:+d}。"
-                     "缺失初值取 16。修正值来自科伦纳生涯样本。</p>")
+                     "缺失初值取 16。修正值取自本次生效的参数。</p>")
     if cfg.get("morale_mode")=="native_finish":
         morale_note="<p>本队逐人沿用原版引擎的终场士气，并在下次参赛时回读核对。缺失开季士气取 16/20。未入名单球员沿用上次记录。</p>"
+    elif cfg.get("morale_mode")=="career_result":
+        morale_note="<p>连续入选的球员在已验证的赛程档位按上次开球士气和胜平负估计本场士气，其余沿用原生终场值。开季士气未知时取 16/20。</p>"
     elif cfg.get("morale_mode")=="interval_estimate":
         morale_note="<p>赛后逐人读取原生终场士气。连续两场入选名单时，按开球间隔估计赛间变化：每 7 天向 18/20 靠近一半。适用范围 63–337 小时，其余沿用。参数取自科伦纳，训练与谈话的单独影响未知。</p>"
     elif cfg.get("morale_mode")=="fixed" or cfg.get("morale_change")=={"W":0,"D":0,"L":0}:
         morale_note="<p>固定士气对照：本队逐人沿用开季值。</p>"
     save_note=(f"<p>存档日期 {escape(season['save_date'])} · 存档编号 {escape(season['save_id'])}</p>"
                if "save_date" in season and "save_id" in season else "")
+    calibration_note = ""
+    calibration = season.get("calibration")
+    if calibration:
+        metrics = calibration["metrics"]
+        cards = metrics["yellow"]
+        health = metrics["injury"]
+        live = season["discipline_observed"]
+        note = [f"生涯 {escape(calibration['career'])} · 参数 v{calibration['version']}（截至 {calibration['as_of']}）"]
+        if cards["per_90"] is not None and cards["competition"]==cfg["league"] and live["minutes"]:
+            note.append(f"每 90 球员分钟黄牌：生涯 {cards['per_90']:.3f}，本次模拟 {90*live['yellow']/live['minutes']:.3f}")
+        per_1000 = health["per_1000_player_hours"]
+        exposure = sum(sum(g["minutes"].values()) for g in games)
+        if per_1000 is not None and exposure:
+            note.append(f"每千球员小时伤病：生涯可对齐样本 {per_1000:.2f}，本次模拟 {60000*injury_count/exposure:.2f}")
+        calibration_note = "<p>"+"。".join(note)+"。</p>"
     content = f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>FM27 赛季分析</title>
 <style>body{{max-width:1050px;margin:40px auto;padding:0 20px;font:16px/1.65 system-ui;color:#18362f}}
 table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;padding:8px;border-bottom:1px solid #cddbd5}}
@@ -74,6 +91,6 @@ summary{{cursor:pointer}}p{{max-width:82ch}}</style>
 <p>战术槽 {season['tactic']}，种子 {season['seed']}。赛程内赛事 ID 为 {', '.join(cfg['competitions'])}。
 本队按球员分钟和开球间隔推算体能、疲劳。缺少实际终场时间时，轮换估算从开球间隔扣除 {cfg['rest_proxy_hours']} 小时。
 新伤统一预计 {cfg['injury_days']} 天，直接红牌假设停 {cfg['straight_red_games']} 场。对手使用各场赛前预设。</p>
-{morale_note}<table><thead><tr><th>日期</th><th>对手</th><th>本队比分</th><th>相对预设首发调整</th><th>明细</th></tr></thead>
+{morale_note}{calibration_note}<table><thead><tr><th>日期</th><th>对手</th><th>本队比分</th><th>相对预设首发调整</th><th>明细</th></tr></thead>
 <tbody>{''.join(table)}</tbody></table></html>"""
     (Path(root)/"season.html").write_text(content, encoding="utf8")

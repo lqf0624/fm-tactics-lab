@@ -829,6 +829,13 @@ static int native_match(void* interface_object){
     auto accepted=((unsigned char(*)(void*,void*,void*,unsigned int))at(0x4bab520))(match,&reference,interface_object,0);
     fprintf(log_file,"{\"event\":\"native_fixture_deserialized\",\"accepted\":%s,\"input_adapter\":\"original_native\"}\n",accepted?"true":"false");fflush(log_file);
     if(!accepted)desktop_finish_and_exit(88);
+    if(GetEnvironmentVariableW(L"FM27_READ_CAREER_KICKOFF",nullptr,0)){
+        if(!inspect_fixture_only || !season_state_supported || !scenario_file.empty() || seed_override ||
+           !desktop_recorded_fixture_state(match,"recorded"))desktop_finish_and_exit(106);
+        fputs("{\"event\":\"native_fixture_inspected\",\"simulation_ticks_executed\":0,\"preparation_executed\":false}\n",log_file);
+        fflush(log_file);
+        desktop_finish_and_exit(0);return 0;
+    }
     if(native_layout::steam_27_1){
         auto version=(uint32_t*)(match+0xa3a);
         fprintf(log_file,"{\"event\":\"native_match_rules_version\",\"fixture_version\":%u,\"effective_version\":%u}\n",

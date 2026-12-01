@@ -160,3 +160,39 @@ static void desktop_stats_snapshot(unsigned char* match,const char* stage){
         }fputs("]}\n",log_file);
     }fflush(log_file);
 }
+
+static bool desktop_recorded_fixture_state(unsigned char* match,const char* stage){
+    unsigned char* teams[2]={};
+    for(unsigned side=0;side<2;side++){
+        auto team=teams[side]=*(unsigned char**)(match+0x15380+side*8);
+        if(!team||team[0x72d]<11||team[0x72d]>26)return false;
+        for(unsigned slot=0;slot<team[0x72d];slot++)
+            if(!*(unsigned char**)(team+0x138+slot*8))return false;
+    }
+    fprintf(log_file,"{\"event\":\"native_recorded_fixture_state\",\"schema\":2,\"stage\":\"%s\","
+                     "\"source\":\"original_recording_match_objects\",\"fixture_seed\":%u,"
+                     "\"rules_version\":%u,\"teams\":[",
+            stage,*(uint32_t*)(match+0x20),*(uint32_t*)(match+0xa3a));
+    for(unsigned side=0;side<2;side++){
+        auto team=teams[side];
+        fprintf(log_file,"%s{\"side\":%u,\"club_uid\":%u,\"actor_count\":%u,"
+                         "\"registered_count\":%u,\"players\":[",
+                side?",":"",side,*(uint32_t*)(team+0x2c),team[0x72d],team[0x72e]);
+        for(unsigned slot=0;slot<team[0x72d];slot++){
+            auto p=*(unsigned char**)(team+0x138+slot*8);
+            fprintf(log_file,"%s{\"slot\":%u,\"uid\":%u,\"condition\":%u,\"sharpness\":%u,"
+                             "\"sharpness_secondary\":%u,\"fatigue_raw\":%u,\"morale\":%u,"
+                             "\"team_cohesion_raw\":%u,\"club_cohesion\":%u,\"runtime_morale\":%u}",
+                    slot?",":"",slot,*(uint32_t*)(p+0x50),
+                    *(unsigned short*)(p+native_layout::player_input(0xc8a)),
+                    *(unsigned short*)(p+native_layout::player_input(0xc90)),
+                    *(unsigned short*)(p+native_layout::player_input(0xc7a)),
+                    *(unsigned short*)(p+native_layout::player_input(0xc84)),
+                    p[native_layout::player_input(0xca3)],p[native_layout::player_input(0xca8)],
+                    p[native_layout::player_input(0xca2)],p[native_layout::player_runtime(0x1e2c)]);
+        }
+        fputs("]}",log_file);
+    }
+    fputs("]}\n",log_file);fflush(log_file);
+    return true;
+}

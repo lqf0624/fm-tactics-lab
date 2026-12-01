@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import time
 
+LEAGUE_THRESHOLDS = {'7': [[5,19,1],[10,32,2],[15,38,3]], '51': [[n,38,1] for n in range(5,39,5)]}
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -57,10 +58,18 @@ def main():
     parser.add_argument("--morale-mode", choices=["native_finish","interval_estimate","result_delta","fixed"],help="Override the morale policy for this run")
     parser.add_argument("--policy", type=Path, help="Override competition rules and scenario assumptions")
     parser.add_argument("--initial", type=Path, help="UID-keyed state, injury_until, bans and yellows")
+    parser.add_argument("--career", help="Local career and reload branch name")
+    parser.add_argument("--calibrate", action="store_true", help="Update career measurements from this save")
+    parser.add_argument("--recordings", type=Path, help="Optional directory of original PKMs from this career branch")
+    parser.add_argument("--evidence", type=Path, help="Optional in-game clearance dates and competition rules")
     args=parser.parse_args()
+    if args.calibrate and not (args.career or "").strip():
+        parser.error("校准需要填写生涯分支名")
+    if (args.evidence or args.recordings) and not args.calibrate:
+        parser.error("核对表和录像目录用于校准模式")
     project=args.project.resolve()
     out=args.output.resolve()
-    cfg=dict(league=7, league_length=38, competitions={"7":[[5,19,1],[10,32,2],[15,38,3]]},
+    cfg=dict(league=7, league_length=38, competitions={"7":LEAGUE_THRESHOLDS["7"]},
              morale_mode="native_finish", morale_change={"W":1,"D":0,"L":-3}, injury_days=14, straight_red_games=3, rest_proxy_hours=2, rotation_minutes=75, rotation_rest_hours=72)
     policy=read(args.policy) if args.policy else {}
     if policy:
@@ -113,6 +122,29 @@ def main():
         managed={t["club_uid"] for t in dataset["managed"]}
         if len(managed)!=1:raise ValueError("此档有多支执教球队，请指定球队 UID")
         club=managed.pop()
+    if club not in {t["club_uid"] for t in dataset["managed"]}:
+        raise ValueError("该球队不在此存档的执教名单中")
+    calibration = None
+    if args.career:
+        import fm27_career_calibration as career
+        if args.calibrate:
+            from fm27_career_import import collect
+            source_record = folder/"selected_source.json"
+            source_file = Path(read(source_record)["path"] if source_record.is_file() else dataset["source"])
+            snapshot = collect(source_file,dataset,club,app,args.recordings,project)
+            snapshot["engine"] = app.ENGINE_DLL_SHA256
+            if args.evidence:
+                career.supplement(snapshot,read(args.evidence))
+            report = career.update(project,args.career.strip(),snapshot)
+            career.write_report(out,report)
+            print(f"已校准 v{report['version']}，{report['games']} 场，{report['kickoffs']} 场有开球状态",flush=True)
+            return
+        calibration = career.load(project,args.career.strip(),dataset,club,app.ENGINE_DLL_SHA256)
+        learned = calibration["profile"]
+        if "injury_days" not in policy:
+            cfg["injury_days"] = learned["injury_days"]
+        if learned["morale_enabled"] and not args.morale_mode and not {"morale_mode","morale_change"}.intersection(policy):
+            cfg["morale_mode"]="career_result"
     if args.season is None:
         upcoming=set()
         for league in dataset["leagues"]:
@@ -136,9 +168,14 @@ def main():
         if len(leagues)!=1 or leagues[0]["competition_id"] not in (7,51):
             raise ValueError("此赛季没有唯一可识别的英超或西甲联赛，请选择对应存档或提供赛事规则")
         if leagues[0]["competition_id"]==51:
-            cfg.update(league=51,competitions={"51":[[n,38,1] for n in range(5,39,5)]})
+            cfg.update(league=51,competitions={"51":LEAGUE_THRESHOLDS["51"]})
     elif not {"league","competitions"}<=policy.keys():
         raise ValueError("自定义联赛规则需要同时指定 league 和 competitions")
+    if calibration and "competitions" not in policy:
+        for competition in cfg["competitions"]:
+            rule = learned["competitions"].get(f"{args.season}/{competition}")
+            if rule:
+                cfg["competitions"][competition] = rule["thresholds"]
     src=read(args.calendar) if args.calendar else dataset["fixtures"]
     games=sorted((f for f in src if f["season_start_year"]==args.season
                   and f["home_team_slot"]==f["away_team_slot"]==0
@@ -191,7 +228,7 @@ def main():
     preferred=[home["players"][i]["source_uid"] for i in home["lineup"]]
     fields=[p["position"] for p in home["phases"][0]]
     selection=RotationPolicy(cfg["rotation_minutes"],cfg["rotation_rest_hours"])
-    model=dict(models()[-1],offset=models()[-1]["offset"] if club==1705 else {})
+    model=learned["model"] if calibration else dict(models()[-1],offset={})
     medical_path=folder/"medical"/f"{club}.json"
     source_file=Path(dataset["source"])
     if not medical_path.exists() and source_file.is_file() and app.desktop_engine.sha(source_file)==dataset["source_sha256"]:
@@ -208,6 +245,10 @@ def main():
                 uid=str(case["uid"])
                 if int(uid) in roster and case.get("expected_return"):
                     initial.setdefault(uid,{})["injury_until"]=max(initial.get(uid,{}).get("injury_until",""),case["expected_return"])
+    if calibration:
+        for uid, condition in calibration.pop("starting_condition",{}).items():
+            if int(uid) in roster:
+                initial.setdefault(uid,{})["condition"]=condition
     if args.initial:
         for uid,override in read(args.initial).items():
             initial.setdefault(uid,{}).update(override)
@@ -236,7 +277,10 @@ def main():
             raise ValueError(f"Invalid initial discipline for {u}")
     rounds=Counter()
     totals=Counter()
+    league_yellows = league_minutes = 0
     previous=None
+    previous_result=None
+    previous_morale={}
     last_minutes={}
     output=[]
     out.mkdir(parents=True,exist_ok=False)
@@ -250,6 +294,9 @@ def main():
         gap=(when-previous).total_seconds()/3600 if previous else None
         workload={}
         if gap is not None:
+            if calibration:
+                settings=career.for_gap(learned,gap)
+                model=settings["model"]
             for u in state:
                 state[u]=predict(model,u,state[u],last_minutes.get(u,0),gap)
                 workload[u]=(last_minutes.get(u,0),max(0,gap-cfg["rest_proxy_hours"]))
@@ -292,6 +339,10 @@ def main():
             board["teams"]=[app.transplant_team(opponent,0),app.transplant_team(board["teams"][0],1)]
         nominated=chosen["starters"]+chosen["bench"]
         interval_start={u:morale[u] for u in nominated}
+        if cfg["morale_mode"]=="career_result" and gap is not None and settings["morale_enabled"]:
+            for u in nominated:
+                if u in previous_morale and u in last_minutes:
+                    morale[u]=max(1,min(20,previous_morale[u]+settings["shifts"][previous_result]))
         if cfg["morale_mode"]=="interval_estimate":
             for u in nominated:
                 if u in last_minutes:
@@ -353,6 +404,9 @@ def main():
             bans[u][comp]+=extra
             if rc:red[u]+=1 if double else cfg["straight_red_games"]
             cards.append(dict(uid=u,yellow=yc,red=rc,cumulative=yellows[u][comp],new_ban=extra+(1 if double else cfg["straight_red_games"] if rc else 0)))
+        if int(comp)==cfg["league"]:
+            league_yellows += sum(p["yellow_cards"] for p in marker["players"] if p["side"]==side)
+            league_minutes += sum(last_minutes.values())
         gf,ga=[run["result"]["score"][j] for j in (side,1-side)]
         if int(comp)==cfg["league"]:
             totals.update(played=1,points=3 if gf>ga else int(gf==ga),gf=gf,ga=ga)
@@ -362,7 +416,7 @@ def main():
             player=observed[str(u)]
             if player["applied"]["morale"]!=opening_morale[u] or player["prepared"]["runtime_morale"]!=opening_morale[u]:
                 raise ValueError(f"Native morale readback mismatch for {u}")
-            if cfg["morale_mode"] in ("native_finish","interval_estimate"):
+            if cfg["morale_mode"] in ("native_finish","interval_estimate","career_result"):
                 value=player["finished"]["morale"]
                 if type(value)!=int or not 1<=value<=20:
                     raise ValueError(f"Invalid final native morale for {u}")
@@ -382,9 +436,12 @@ def main():
         output.append(row)
         write(out/"season.json",dict(complete=len(output)==len(games),planned=len(games),club=club,season=args.season,
               tactic=args.tactic,seed=args.seed,save_id=sid,save_date=dataset["date"],snapshot=dataset["source_sha256"],engine=app.ENGINE_DLL_SHA256,
+              calibration=calibration,discipline_observed=dict(yellow=league_yellows,minutes=league_minutes),
               policy=cfg,initial=initial,opening_medical_coverage=medical_coverage,model_trained_through=model["through"],players={u:p["name"] for u,p in roster.items()},
               league=totals,fixtures=output))
         previous=when
+        previous_result=result
+        previous_morale=opening_morale
         print(f"{i+1}/{len(games)} {day} {gf}-{ga}",flush=True)
 
 

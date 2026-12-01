@@ -16,7 +16,7 @@ if (!$Game) {
 }
 $form = New-Object Windows.Forms.Form
 $form.Text = 'FM27 单队联赛模拟'
-$form.ClientSize = New-Object Drawing.Size(520, 422)
+$form.ClientSize = New-Object Drawing.Size(520, 552)
 $form.StartPosition = 'CenterScreen'
 function Field($caption, $value, $y) {
     $label = New-Object Windows.Forms.Label
@@ -61,9 +61,16 @@ $browse.Add_Click({
     } finally { $dialog.Dispose() }
 })
 $form.Controls.Add($browse)
+$career = Field '生涯分支名（可留空）' '' 330
+$recordings = Field '同生涯 PKM 目录（可空）' '' 365
+$evidence = Field '医疗 / 规则核对 JSON' '' 400
+$calibrate = New-Object Windows.Forms.CheckBox
+$calibrate.Text = '从本次存档校准（含赛季中途存档）'
+$calibrate.SetBounds(165,435,330,28)
+$form.Controls.Add($calibrate)
 $go = New-Object Windows.Forms.Button
-$go.Text = '按赛程模拟'
-$go.SetBounds(165,350,170,34)
+$go.Text = '开始'
+$go.SetBounds(165,478,210,34)
 $go.DialogResult = [Windows.Forms.DialogResult]::OK
 $form.AcceptButton = $go
 $form.Controls.Add($go)
@@ -94,6 +101,13 @@ try {
     $out = Join-Path $Data ('seasons/' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
     $opts = @('--runtime',$Runtime,'--game',$Game,'--project',$projectBox.Text,
               '--tactic',$tactic.Text,'--seed',$seed.Text,'--output',$out)
+    if ($career.Text.Trim()) { $opts += @('--career',$career.Text.Trim()) }
+    if ($calibrate.Checked) {
+        if (!$career.Text.Trim()) { throw '请输入生涯分支名，例如 我的科伦纳一周目。' }
+        $opts += '--calibrate'
+        if ($recordings.Text) { $opts += @('--recordings',$recordings.Text) }
+        if ($evidence.Text) { $opts += @('--evidence',$evidence.Text) }
+    }
     if ($file.Text) { $opts += @('--save-file',$file.Text) }
     if ($club.Text) { $opts += @('--club',$club.Text) }
     if ($year.Text) { $opts += @('--season',$year.Text) }
@@ -114,14 +128,20 @@ try {
     $form.Refresh()
     $scriptFile = Join-Path $Runtime 'source/simulate_season.py'
     $log = New-Object System.Collections.Generic.List[string]
-    & (Join-Path $Runtime 'python/python.exe') $scriptFile @opts 2>&1 | ForEach-Object {
-        $line = $_.ToString()
-        $log.Add($line)
-        $progress.Text = $line
-        $form.Refresh()
-        [Windows.Forms.Application]::DoEvents()
-    }
+    # Windows PowerShell wraps native stderr (including reader warnings) in ErrorRecord.
+    $oldPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & (Join-Path $Runtime 'python/python.exe') $scriptFile @opts 2>&1 | ForEach-Object {
+            $line = $_.ToString()
+            $log.Add($line)
+            $progress.Text = $line
+            $form.Refresh()
+            [Windows.Forms.Application]::DoEvents()
+        }
+    } finally { $ErrorActionPreference = $oldPreference }
     if ($LASTEXITCODE -ne 0) { throw (($log | Select-Object -Last 7) -join [Environment]::NewLine) }
-    Invoke-Item -LiteralPath (Join-Path $out 'season.html')
+    $report = if ($calibrate.Checked) { 'calibration.html' } else { 'season.html' }
+    Invoke-Item -LiteralPath (Join-Path $out $report)
 } catch { [void][Windows.Forms.MessageBox]::Show($_.Exception.Message, '赛季模拟'); exit 1 }
 finally { $form.Dispose() }
