@@ -87,6 +87,105 @@ def _counts(events):
     return goals,cards
 
 
+def _match_health(rows, marker, registry, scenario):
+    snapshots = [r for r in rows if r.get('event') == 'native_live_condition']
+    if not snapshots:
+        return {}
+    names = _people(scenario)
+    roster = {(p['side'], p['native_id']): p for p in marker['players']}
+    profiles = {key: {'side': key[0], 'native_id': key[1],
+                      'name': names[key[0]].get(key[1], {}).get('name', str(key[1])),
+                      'percent': []} for key in roster}
+    for snapshot in snapshots:
+        values = {(side, uid): value for side, uid, value in snapshot['players']}
+        for key, profile in profiles.items():
+            raw = values.get(key)
+            profile['percent'].append(round(raw / 10000, 1) if raw is not None and 0 <= raw <= 1000000 else None)
+    injuries = None
+    if registry and registry.get('valid') is True and snapshots[-1]['finished']:
+        injuries = []
+        for item in registry['incidents']:
+            if item['native_type'] != 6:
+                continue
+            actor = item.get('person') or {}
+            key = (item['side'], actor.get('native_id'))
+            if key not in roster or roster[key]['roster_index'] != item['roster_index'] or actor.get('side') != key[0]:
+                injuries = None
+                break
+            injuries.append({'side': key[0], 'native_id': key[1], 'name': profiles[key]['name'],
+                             'nominal_minute': item['nominal_minute'], 'added_minute': item['added_minute'],
+                             'native_type': 6, 'severity': None})
+    return {'live_condition': {'clocks': [r['clock'] for r in snapshots],
+                               'finished': snapshots[-1]['finished'], 'players': list(profiles.values())},
+            'registered_match_injuries': injuries}
+
+
+def playing_time(rows, marker, scenario=None):
+    """Nominal minutes on the lineup, matching career history's 90/120 convention."""
+    periods = [r['period'] for r in rows if r.get('event') == 'native_minutes_period']
+    if periods == [0,6,1,7,5]:
+        length = 90
+    elif periods == [0,6,1,7,2,8,3,9,5]:
+        length = 120
+    else:
+        return None
+    identities = [(p['side'],p['native_id']) for p in marker['players']]
+    commits={r['side']:r['participants'] for r in rows if r.get('event')=='native_match_roster_committed'}
+    if scenario and commits.keys()=={0,1}:
+        # A trimmed carrier can leave extra entries in the native statistics vector.
+        # Verify both ends of the exact nominated roster using the UID condition receipts.
+        identities=[]
+        for side,t in enumerate(scenario['teams']):
+            count=t.get('roster_size',len(t['players']))
+            if count!=commits[side]:return None
+            field='source_uid' if 'native_generation' in scenario else 'native_id'
+            identities.extend((side,p[field]) for p in t['players'][:count])
+        receipts=[r for r in rows if r.get('event')=='native_live_condition']
+        if len(receipts)<2 or not receipts[-1]['finished']:return None
+        for snapshot in (receipts[0],receipts[-1]):
+            if sorted((s,u) for s,u,_ in snapshot['players'])!=sorted(identities):return None
+    elif not any(r.get('event')=='native_player_statistics_identity_verified' and r.get('verified') is True
+                 and r.get('canonical_records')==len(identities) for r in rows):
+        return None
+    roster = set(identities)
+    if len(roster) != len(identities):
+        return None
+    bounds = {0:(0,0),6:(0,45),1:(45,45),7:(45,90),2:(90,90),
+              8:(90,105),3:(105,105),9:(105,120),5:(length,length)}
+    starts, minutes, initial = {}, {}, {0:set(),1:set()}
+    for r in rows:
+        if r.get('event') != 'native_lineup_slot':
+            continue
+        key = (r['side'],r['native_id'])
+        if key not in roster or r['period'] not in bounds or not (0<=r['slot']<11 or r['slot']==255):
+            return None
+        lo,hi = bounds[r['period']]
+        minute = min(hi,max(lo,r['clock']//240+1))
+        if key not in minutes:
+            if r['clock'] != 0 or r['side'] not in initial:
+                return None
+            minute = minutes[key] = 0
+            if r['slot'] < 11:
+                if r['slot'] in initial[r['side']]:
+                    return None
+                initial[r['side']].add(r['slot'])
+        if r['slot'] < 11:
+            starts.setdefault(key,minute)
+        elif key in starts:
+            start = starts.pop(key)
+            if start > minute:
+                return None
+            minutes[key] += minute-start
+    if len(minutes)!=len(identities) or any(len(slots)!=11 for slots in initial.values()):
+        return None
+    for key,start in starts.items():
+        minutes[key] += length-start
+    if any(value > length for value in minutes.values()):
+        return None
+    return dict(match_minutes=length, players=[dict(side=s,native_id=u,minutes=minutes[s,u])
+                                               for s,u in identities])
+
+
 def collect(rows,scenario,position_names):
     events=_collect_queue(rows,scenario,position_names)
     marker=next((r for r in rows if r.get('event')=='native_player_match_totals'),None)
@@ -97,8 +196,11 @@ def collect(rows,scenario,position_names):
         for kind,field in [('yellow','yellow_cards'),('red','red_cards')]:
             expected_cards[(p['side'],p['native_id']),kind]=p.get(field,0)
     finish=next((r for r in rows if r.get('event')=='natural_match_finished'),None)
+    if finish and finish.get('full_match_completed') is True:
+        events['playing_time'] = playing_time(rows, marker, scenario)
     registry=next((r for r in reversed(rows)if r.get('event')=='native_final_incident_registry'),None)if finish else None
-    registry_error=None;registry_verified=False
+    events.update(_match_health(rows,marker,registry,scenario))
+    registry_error=None;registry_verified=False;registry_cards_verified=False
     if registry is not None:
         try:
             if registry.get('valid')is False:raise ValueError(registry.get('error','registry_read_failed'))
@@ -132,6 +234,11 @@ def collect(rows,scenario,position_names):
                                   'player':actor,'native_code':kind})
             final={'goals':goals,'cards':_merge_cards(cards)}
             observed_goals,observed_cards=_counts(final)
+            registry_cards_verified=observed_cards==expected_cards
+            if registry_cards_verified and not events.get('cards_verified_against_native_totals'):
+                events['provisional_queue_cards']=events['cards'];events['cards']=final['cards']
+                events['card_source']='original_final_incident_registry'
+                events['cards_verified_against_native_totals']=True
             if observed_goals!=expected_goals:raise ValueError('registry_goals_disagree_with_native_player_totals')
             if not all(g['scorer']for g in goals)or[sum(g['side']==side for g in goals)for side in range(2)]!=finish['score']:
                 raise ValueError('registry_goals_disagree_with_native_score')
@@ -142,13 +249,10 @@ def collect(rows,scenario,position_names):
             if not events.get('scorers_verified_against_native_totals'):
                 events['provisional_queue_goals']=events['goals'];events['goals']=goals
                 events['goal_source']='original_final_incident_registry'
-            if not events.get('cards_verified_against_native_totals'):
-                events['provisional_queue_cards']=events['cards'];events['cards']=final['cards']
-                events['card_source']='original_final_incident_registry'
             events.update(collected=True,scorers_verified_against_native_totals=True,cards_verified_against_native_totals=True)
         except (ValueError,KeyError,TypeError,IndexError)as error:
             registry_error=str(error)
-            events.update(scorers_verified_against_native_totals=False,cards_verified_against_native_totals=False)
+            events.update(scorers_verified_against_native_totals=False,cards_verified_against_native_totals=registry_cards_verified)
     observed_goals,observed_cards=_counts(events)
     def differences(expected,observed):
         return [{'identity':list(key),'expected':expected[key],'observed':observed[key]}
@@ -160,6 +264,22 @@ def collect(rows,scenario,position_names):
                          'queue_observations':marker.get('queue_observations'),
                          'nonzero_packet_padding_observations':marker.get('nonzero_packet_padding_observations')}
     return events
+
+def injury_distribution(runs):
+    """Frequency of the verified native injury type among covered full matches."""
+    covered = affected = 0
+    sides = [0, 0]
+    for run in runs:
+        injuries = (run.get('events') or {}).get('registered_match_injuries')
+        if run.get('failed') or injuries is None:
+            continue
+        covered += 1
+        affected += bool(injuries)
+        for side in {event['side'] for event in injuries}:
+            sides[side] += 1
+    return {'covered_matches': covered, 'unknown_matches': len(runs) - covered,
+            'matches_with_injury': affected, 'matches_with_injury_by_side': sides}
+
 
 def distribution(runs):
     people={};positions={};available=0;unverified_goals=0;unverified_cards=0
@@ -177,7 +297,7 @@ def distribution(runs):
         for card in (events.get('cards',[])if events.get('cards_verified_against_native_totals')is not False else[]):
             if card['card']in ['yellow','second_yellow']:credit(card['player'],'yellow_cards')
             if card['card']in ['red','second_yellow']:credit(card['player'],'red_cards')
-    return {'matches_with_events':available,'unverified_goal_matches':unverified_goals,'unverified_card_matches':unverified_cards,'players':sorted(people.values(),key=lambda p:(-p['goals'],-p['assists'],p['side'],p['native_id'])),'positions':sorted(positions.values(),key=lambda p:(-p['goals'],-p['assists'],p['side'],p['ip_position']))}
+    return {'injuries':injury_distribution(runs),'matches_with_events':available,'unverified_goal_matches':unverified_goals,'unverified_card_matches':unverified_cards,'players':sorted(people.values(),key=lambda p:(-p['goals'],-p['assists'],p['side'],p['native_id'])),'positions':sorted(positions.values(),key=lambda p:(-p['goals'],-p['assists'],p['side'],p['ip_position']))}
 
 
 def _saved_event_rosters(directory, variant):

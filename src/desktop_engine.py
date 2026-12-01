@@ -30,6 +30,11 @@ def sha(path):
 
 
 def adapter_for(native, dll_sha256):
+    # This observed Steam 27.1.1 build uses the same layout. Native preflight still runs.
+    if dll_sha256 == '9a9a68c2fa0a6709fa9a47e97d9d83beba0021be7bf07af5e0f265603e1d6d11':
+        candidate = native / 'steam_27_1_1'
+        if (candidate / 'engine_compat_profile.json').is_file():
+            return 'steam', candidate
     for variant, platform in NATIVE_ADAPTER_VARIANTS.items():
         adapter = native/variant
         if reference_matches(adapter, dll_sha256):

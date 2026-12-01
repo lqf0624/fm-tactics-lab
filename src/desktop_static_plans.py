@@ -2,6 +2,9 @@
 import json
 
 PROFILE='observed-plan-static-players-v1'
+POSITION_FIELDS={'GK':'gk','DCL':'dc','DCR':'dc','DC':'dc','DL':'dl','DR':'dr','WBL':'wbl','WBR':'wbr',
+                 'DML':'dm','DMR':'dm','DMC':'dm','DM':'dm','MCL':'mc','MCR':'mc','MC':'mc','ML':'ml','MR':'mr',
+                 'AML':'aml','AMR':'amr','AMCL':'amc','AMCR':'amc','AMC':'amc','STCL':'stc','STCR':'stc','STC':'stc','ST':'stc','STL':'stc','STR':'stc'}
 
 
 def read(path):
@@ -15,24 +18,21 @@ def bind_source(team, key, club):
     team['roster_source'] = {'id': key, 'club_uid': club}
 
 
-def roster(lib,key,club,team,preferred=()):
+def roster(lib,key,club,team,preferred=(),*,excluded=()):
     """Use real current members; historical or exact match-day XI is optional."""
     folder=lib.folder(key);lib.ensure_rosters(folder,[club])
     people={p['unique_id']:p for p in read(folder/'rosters'/f'{club}.json')
-            if p.get('unique_id') is not None and p.get('club_uid')==club}
+            if p.get('unique_id') is not None and p.get('club_uid')==club and p['unique_id'] not in excluded}
     if len(people)<11:raise ValueError('该队不足11名可读取真实属性的球员')
     first=[p for p in people.values() if p.get('team_slot')==0]
     pool=first if len(first)>=11 else list(people.values())
     allowed={p['unique_id']:p for p in pool};chosen=[]
     def ability(p):return p.get('ability',{}).get('current') or 0
-    positions={'GK':'gk','DCL':'dc','DCR':'dc','DC':'dc','DL':'dl','DR':'dr','WBL':'wbl','WBR':'wbr',
-               'DML':'dm','DMR':'dm','DMC':'dm','DM':'dm','MCL':'mc','MCR':'mc','MC':'mc','ML':'ml','MR':'mr',
-               'AML':'aml','AMR':'amr','AMCL':'amc','AMCR':'amc','AMC':'amc','STCL':'stc','STCR':'stc','STC':'stc','ST':'stc','STL':'stc','STR':'stc'}
     preferred=list(preferred)
     for i,cell in enumerate(team['phases'][0]):
         uid=preferred[i] if i<len(preferred) else None
         if uid not in allowed or uid in chosen:
-            position=positions.get(cell['position'],'mc')
+            position=POSITION_FIELDS.get(cell['position'],'mc')
             reserved=set(preferred[i+1:11])
             available=[u for u in allowed if u not in chosen and u not in reserved]
             uid=max(available or (u for u in allowed if u not in chosen),
@@ -42,8 +42,12 @@ def roster(lib,key,club,team,preferred=()):
     rest=list(dict.fromkeys(rest))
     rest+=sorted((u for u in allowed if u not in chosen and u not in rest),key=lambda u:(-ability(allowed[u]),u))
     capacity=min(23,len(team['players']));uids=(chosen+rest)[:capacity]
+    return fill_roster(lib,key,club,team,allowed,uids)
+
+
+def fill_roster(lib,key,club,team,people,uids):
     for i,uid in enumerate(uids):
-        person=allowed[uid];values,profile=lib.player_values(person)
+        person=people[uid];values,profile=lib.player_values(person)
         team['players'][i].update(name=person['name'],source_uid=uid,attributes=values,native_profile=profile)
     for player in team['players'][len(uids):]:player.pop('source_uid',None);player['name']='未入比赛名单'
     bind_source(team,key,club)

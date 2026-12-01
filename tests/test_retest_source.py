@@ -24,7 +24,7 @@ class RetestSourceTests(unittest.TestCase):
         handler=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='TacticsApi')
         method=next(n for n in handler.body if isinstance(n,ast.FunctionDef) and n.name=='post')
         helpers=[n for n in tree.body if isinstance(n,ast.FunctionDef)
-                 and n.name in ('experiment_conditions','experiment_workers','new_experiment_name')]
+                 and n.name in ('experiment_conditions','experiment_workers','new_experiment_name','initial_state_policy')]
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);old_dir=root/'old';old_dir.mkdir()
             native=root/'native';(native/'fixtures').mkdir(parents=True)

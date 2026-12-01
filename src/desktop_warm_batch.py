@@ -14,6 +14,7 @@ import uuid
 from fm27_batch import BatchRunner, MatchCancellation, own_child_processes
 from fm27_simulator import inspect_log
 import fm27_match_events
+import fm27_player_state
 from desktop_storage import require_space, write_json_atomic as save
 from desktop_execution import verify_execution_player, execution_receipts
 
@@ -57,6 +58,7 @@ def inspect_saved_run(directory,run,scenario=None):
     if scenario is not None:
         execution_receipts(rows,scenario)
         match_importance_receipt(rows, scenario)
+        fm27_player_state.collect(rows,scenario)
     return inspect_log(log,rows=rows)
 
 
@@ -103,6 +105,7 @@ class DesktopWarmRunner(BatchRunner):
         if not released['tls_context_cleared']:raise ValueError('上一场原生线程上下文未清除')
         execution = execution_receipts(rows, task['scenario'])
         importance = match_importance_receipt(rows, task['scenario'])
+        states = fm27_player_state.collect(rows, task['scenario'])
         statistics=next((r for r in rows if r['event']=='native_match_statistics'),None)
         if not statistics or len(statistics['teams'])!=2:raise ValueError('缺少原生球队统计')
         for team in statistics['teams']:
@@ -129,6 +132,7 @@ class DesktopWarmRunner(BatchRunner):
         return {'variant':task['variant'],'seed':task['seed'],'result':checked['result'],'episode':None,
                 **({'experimental_execution':execution} if execution is not None else {}),
                 **({'match_importance':importance} if importance is not None else {}),
+                **({'player_states':states} if states is not None else {}),
                 'generated_plans':[r for r in rows if r.get('event')=='source_generation_readback'],
                 'statistics':statistics,'events':events,'score_changes':checked['score_changes'],'log':path.name,
                 'verified':True,'attempts':1,'retry_errors':[],'timings':timings,
@@ -154,7 +158,8 @@ class DesktopWarmRunner(BatchRunner):
         startup_slot=threading.Lock()
         lanes=[tasks[i::self.workers]for i in range(min(self.workers,len(tasks)))]
         # New hosts reset per-match execution state; old hosts retain isolation.
-        session_size=self.session_size(lanes,any('experimental_execution'in task['scenario']for task in tasks))
+        session_size=(1 if any('save_player_state' in task['scenario'] for task in tasks) else
+                      self.session_size(lanes,any('experimental_execution'in task['scenario']for task in tasks)))
         chunks=[lane[offset:offset+session_size]for offset in range(0,max(map(len,lanes)),session_size)for lane in lanes if lane[offset:offset+session_size]]
 
         def publish(message):

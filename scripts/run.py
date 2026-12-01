@@ -12,13 +12,24 @@ from generate_profile import ADAPTERS, adapter_paths
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def stage_source(destination):
-    destination.mkdir(parents=True, exist_ok=True)
+SEASON_FILES = ('season_desktop.ps1', 'simulate_season.py', 'season_report.py')
+
+
+def runtime_sources():
     for path in (ROOT / 'src').rglob('*'):
         if path.is_file() and path.suffix in {'.py', '.js', '.css', '.html'} and '__pycache__' not in path.parts:
-            target = destination / path.relative_to(ROOT / 'src')
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, target)
+            yield path, path.relative_to(ROOT / 'src')
+    yield ROOT / 'src/fm27_recovery_models.json', Path('fm27_recovery_models.json')
+    for name in SEASON_FILES:
+        yield ROOT / 'scripts' / name, Path(name)
+
+
+def stage_source(destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    for path, relative in runtime_sources():
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, target)
     shutil.copy2(ROOT / 'private/catalog.json', destination / 'tactics_ui/catalog.json')
 
 

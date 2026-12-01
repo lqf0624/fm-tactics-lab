@@ -24,6 +24,7 @@ struct Launch {
     game: Option<PathBuf>,
     engine: Option<PathBuf>,
     self_test: bool,
+    season: bool,
     chinese: bool,
 }
 
@@ -40,6 +41,7 @@ impl Launch {
                 .map(PathBuf::from),
             engine: None,
             self_test: false,
+            season: false,
             chinese: unsafe { GetUserDefaultUILanguage() } & 0x3ff == 4,
         };
         let mut args = std::env::args_os().skip(1);
@@ -60,8 +62,14 @@ impl Launch {
                 "--engine-root" => launch.engine = Some(next_path()?),
                 "--game-root" => launch.game = Some(next_path()?),
                 "--self-test" => launch.self_test = true,
+                "--season" => launch.season = true,
                 _ => return Err(format!("Unknown option: {option}")),
             }
+        }
+        if launch.season && (launch.self_test || launch.engine.is_some()) {
+            return Err(
+                "--season uses the bundled engine and a separate launch from --self-test".into(),
+            );
         }
         Ok(launch)
     }
@@ -435,6 +443,34 @@ fn run(launch: &Launch) -> Result<(), Box<dyn std::error::Error>> {
         .into());
     };
     let release = install::unpack(&data)?;
+    if launch.season {
+        use std::os::windows::process::CommandExt;
+        let windows = std::env::var_os("SystemRoot").ok_or("SystemRoot missing")?;
+        let powershell =
+            PathBuf::from(windows).join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
+        let mut command = std::process::Command::new(powershell);
+        command
+            .creation_flags(0x08000000) // CREATE_NO_WINDOW; the form has its own window.
+            .args([
+                "-NoProfile",
+                "-STA",
+                "-ExecutionPolicy",
+                "RemoteSigned",
+                "-File",
+            ])
+            .arg(release.join("source/season_desktop.ps1"))
+            .arg("-Runtime")
+            .arg(&release)
+            .arg("-Data")
+            .arg(&data);
+        if let Some(game) = &launch.game {
+            command.arg("-Game").arg(game);
+        }
+        if !command.status()?.success() {
+            return Err("Season simulator exited with an error.".into());
+        }
+        return Ok(());
+    }
     let engine = launch
         .engine
         .clone()

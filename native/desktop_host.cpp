@@ -78,6 +78,12 @@ static constexpr unsigned pi_policy_version_offsets[]={0xf0,0x430,0x750,0x798};
 struct ScenarioEdit {uint32_t kind,side,a,b,value;};
 static std::vector<ScenarioEdit> scenario_edits;
 static constexpr uint32_t match_importance_record=63;
+static constexpr uint32_t player_state_record=65;
+static bool player_state_audit=false;
+static bool season_state_supported=false;
+static bool is_player_state_field(unsigned field){
+    return (field>=15&&field<=18)||(field>=20&&field<=22);
+}
 static std::vector<unsigned char> source_generation_config;
 static ScenarioEdit current_scenario_edit={};
 static const char* scenario_stage="initial";
@@ -144,6 +150,7 @@ static void log_phase_players(unsigned char* team,unsigned phase){
     fputs("]",log_file);
 }
 static bool apply_scenario(unsigned char* match,bool tactics_only=false){
+    if(!tactics_only)player_state_audit=false;
     if(scenario_file.empty()){source_generation_config.clear();return true;}
     uint32_t count=(uint32_t)scenario_edits.size();
     if(!tactics_only){
@@ -172,7 +179,10 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
         current_scenario_edit=edit;scenario_stage="records";
         if(edit.side>1)return false;
         auto team=*(unsigned char**)(match+0x15380+8*edit.side);
-        if(edit.kind==match_importance_record){
+        if(edit.kind==player_state_record){
+            if(!season_state_supported || edit.side||edit.a||edit.b||edit.value!=1)return false;
+            player_state_audit=true;
+        }else if(edit.kind==match_importance_record){
             if(has_importance||edit.side||edit.a||edit.b||edit.value<1||edit.value>20)return false;
             has_importance=true;
         }else if(edit.kind==62){
@@ -411,7 +421,10 @@ static bool verify_scenario(unsigned char* match){
             for(auto setting:scenario_edits)if(setting.kind==6&&setting.side==edit.side&&setting.a==edit.a&&setting.value)expected|=1ULL<<setting.value;
             if(!entry||entry[1]!=expected)return false;
         }
-        if(edit.kind==15&&!profile_value(original_roster[edit.side][edit.a],edit.b,edit.value,false,team)){fprintf(log_file,"{\"event\":\"profile_readback_mismatch\",\"side\":%u,\"player\":%u,\"field\":%u}\n",edit.side,edit.a,edit.b);return false;}
+        if(edit.kind==15&&!(player_state_audit&&is_player_state_field(edit.b))&&
+           !profile_value(original_roster[edit.side][edit.a],edit.b,edit.value,false,team)){
+            fprintf(log_file,"{\"event\":\"profile_readback_mismatch\",\"side\":%u,\"player\":%u,\"field\":%u}\n",edit.side,edit.a,edit.b);return false;
+        }
         if(edit.kind==10&&((*(uint32_t*)(manager+native_layout::manager(0x30a0))&1)!=edit.value))return false;
         if(edit.kind==14){for(bool canonical:{false,true}){auto cell=tactic_cell(manager,edit.a,canonical);if((*(uint64_t*)(cell+0x40)&~0xfffffffbf91fffffULL)!=(((uint64_t)edit.b<<32)|edit.value))return false;}}
         if(edit.kind==20&&packed_oi(manager+native_layout::manager(0x16f8)+edit.a*3)!=edit.value)return false;
@@ -663,6 +676,9 @@ static bool known_image(const fs::path& path){
 #else
     if(!compatible_image(path)||!fingerprint_image(path))return false;
 #endif
+    season_state_supported=native_layout::steam_27_1_1 && (!strcmp(native_image_sha256,compat_reference_sha256) ||
+        !strcmp(native_image_sha256,"9a9a68c2fa0a6709fa9a47e97d9d83beba0021be7bf07af5e0f265603e1d6d11"));
+    fprintf(log_file,"{\"event\":\"native_season_state_capability\",\"supported\":%s}\n",season_state_supported?"true":"false");
     fprintf(log_file,"{\"event\":\"native_match_importance_capability\",\"supported\":%s}\n",
             locate_match_importance(path)?"true":"false");fflush(log_file);
     return true;
@@ -840,6 +856,7 @@ static int native_match(void* interface_object){
         fputs("{\"event\":\"native_match_importance_unavailable\"}\n",log_file);fflush(log_file);
         desktop_finish_and_exit(109);
     }
+    desktop_player_state_snapshot(match,"applied");
     timing_prepare=GetTickCount64();
     ((void(*)(void*))at(0x4b98f50))(match);
     timing_ready=GetTickCount64();
@@ -857,7 +874,8 @@ static int native_match(void* interface_object){
         fputs("{\"event\":\"native_fixture_inspected\",\"simulation_ticks_executed\":0}\n",log_file);fflush(log_file);
         desktop_finish_and_exit(0);return 0;
     }
-    desktop_initial_state_snapshot(match);
+    desktop_player_state_snapshot(match,"prepared");
+    if(!player_state_audit)desktop_initial_state_snapshot(match);
     fprintf(log_file,"{\"event\":\"native_preparation_returned\",\"gates\":[%u,%u,%u]}\n",match[0x15570],match[0x1556e],match[0x15575]);fflush(log_file);
     if(match[0x15570]!=1||match[0x1556e]!=1||match[0x15575]==0)desktop_finish_and_exit(89);
     desktop_stats_snapshot(match,"prepared");
@@ -870,8 +888,19 @@ static int native_match(void* interface_object){
     if(previous_home||previous_away)desktop_finish_and_exit(97);
     int observed_setpiece[2]={-1,-1};
     int previous_phase[2]={-1,-1};unsigned phase_changes[2]={};uint64_t phase_samples[2][2]={};
+    const bool read_condition=player_state_audit && !desktop_event_details_disabled;
+    int condition_bucket=-1;
+    DesktopMinutesObserver minutes;
+    if(read_condition)minutes.begin(match);
     for(unsigned iteration=0;iteration<100000;iteration++){
         int tick=*(int*)(match+0x154ec);unsigned flags=*(unsigned*)(match+0x15500);
+        int clock=*(int*)(match+0x15464);
+        if(read_condition)minutes.observe(match,clock);
+        if(read_condition && clock>=0 &&
+           (clock/(15*240)>condition_bucket || (flags&4))){
+            condition_bucket=clock/(15*240);
+            desktop_live_condition(match,clock,tick,(flags&4)!=0);
+        }
         for(unsigned side=0;side<2;side++){
             auto team=*(unsigned char**)(match+0x15380+side*8);int code=*(int*)(team+0x718);unsigned phase=code==0?0:1;phase_samples[side][phase]++;
             if(previous_phase[side]!=(int)phase){
@@ -906,6 +935,7 @@ static int native_match(void* interface_object){
         desktop_check_cancel();
         desktop_episode_step(match);
         if(flags&4){
+            desktop_player_state_snapshot(match,"finished");
             for(unsigned side=0;side<2;side++)fprintf(log_file,"{\"event\":\"native_phase_coverage\",\"side\":%u,\"in_possession_samples\":%llu,\"out_of_possession_samples\":%llu,\"phase_changes\":%u}\n",side,(unsigned long long)phase_samples[side][0],(unsigned long long)phase_samples[side][1],phase_changes[side]);
             desktop_stats_snapshot(match,"finished");
             execution_snapshot(match,"finished");

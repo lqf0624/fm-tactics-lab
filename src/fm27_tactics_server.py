@@ -29,6 +29,7 @@ import fm27_phase_inputs as phase_inputs
 import fm27_profiles as profiles
 import fm27_fmf
 import fm27_tactic_pool
+import fm27_player_state as player_state
 import fm27_match_events
 import desktop_generation_protocol
 import desktop_attribute_analysis as attribute_analysis
@@ -219,7 +220,12 @@ def validate_scenario(data):
             if len(p['attributes'])!=69:raise ValueError('每名球员必须包含69项原生输入')
             n['players'][i]['name']=str(p['name'])[:48]
             n['players'][i]['attributes']=[integer(v,0 if a<15 else 1,20 if a<15 else 100,'属性')for a,v in enumerate(p['attributes'])]
-            n['players'][i]['native_profile']=profiles.normalize(p.get('native_profile',{}));n['players'][i]['native_profile'].update(profiles.CONTROLLED_START)
+            profile=profiles.normalize(p.get('native_profile',{}))
+            if 'save_player_state' in data:
+                profile={key:value for key,value in profile.items() if key not in player_state.FIELDS}
+            else:
+                profile.update(profiles.CONTROLLED_START)
+            n['players'][i]['native_profile']=profile
             if 'source_uid'in p:n['players'][i]['source_uid']=integer(p['source_uid'],0,0xffffffff,'源球员UID')
         if 'squad' in t:
             if not isinstance(t['squad'],list):raise ValueError('一线队名单格式无效')
@@ -302,6 +308,13 @@ def validate_scenario(data):
                 ncell['target_position']=c['target_position']
                 if ncell['instructions']['14']==34 and target==255:raise ValueError('指定盯防需要选择对方名单序号')
                 if ncell['instructions']['14']==35 and not ncell['target_position']:raise ValueError('指定盯防需要选择位置')
+    if 'save_morale_fallback' in data:
+        if type(data['save_morale_fallback']) is not bool or 'save_player_state' not in data:
+            raise ValueError('赛前士气默认值仅适用于存档球员状态')
+        normalized['save_morale_fallback']=data['save_morale_fallback']
+    if 'save_player_state' in data:
+        normalized['save_player_state']=player_state.normalize(
+            data['save_player_state'],normalized['teams'],morale_fallback=normalized.get('save_morale_fallback',False))
     if 'native_generation'in data:
         normalized['native_generation']=desktop_generation_protocol.normalize(data['native_generation'],normalized['teams'])
     if 'match_importance' in data:
@@ -336,8 +349,17 @@ def enabled_pool(scenario):
     value=scenario.get('away_tactic_pool')
     return value if isinstance(value,dict)and value.get('enabled')else None
 
+def initial_state_policy(variants):
+    saved = [name for name, scenario in variants if 'save_player_state' in scenario]
+    if saved:
+        return {'id':'save-player-state-v1','save_variants':saved}
+    return {'id':'controlled-start-v3','player_values':copy.deepcopy(profiles.CONTROLLED_START),'morale_verified':True,'cohesion_verified':True}
+
+
 def encode_scenario(data,absolute=False):
     data=validate_scenario(data);records=[]
+    if 'save_player_state' in data:
+        records.append((65,0,0,0,1))
     if 'match_importance' in data:
         records.append((63, 0, 0, 0, data['match_importance']))
     if data['rules']=='game':
@@ -582,7 +604,7 @@ def create_save_job(data):
                     'total':len(seeds)*len(variants),'runs':[],'metrics':{},'created':time.time(),'output_dir':str(directory),'_dir':directory,
                     'experiment_type':'save_opponents','schedule':schedule,'event_details':event_details,
                     'engine_compatibility':copy.deepcopy(ENGINE_COMPATIBILITY),'runtime_mode':'reused_native_worker','jobs_per_native_session':64,
-                    'initial_state_policy':{'id':'controlled-start-v3','player_values':copy.deepcopy(profiles.CONTROLLED_START),'morale_verified':True,'cohesion_verified':True},
+                    'initial_state_policy':initial_state_policy(variants),
                     'mode':'comparison'if reference else'single','variant_names':{v:f"{schedule[v]['opponent']} · {'主场'if schedule[v]['venue']=='H'else'客场'} · {schedule[v]['group']}"for v,_ in variants},
                     'team_names':{v:[t['name']for t in s['teams']]for v,s in variants},
                     'comparison_context':experiment_context.comparison_context(
@@ -1511,7 +1533,7 @@ class TacticsApi:
                     job['engine_compatibility']=copy.deepcopy(ENGINE_COMPATIBILITY)
                     job['runtime_mode']='isolated_native_episode'if episode else'reused_native_worker'
                     job['jobs_per_native_session']=1 if episode else 64
-                    job['initial_state_policy']={'id':'controlled-start-v3','player_values':copy.deepcopy(profiles.CONTROLLED_START),'morale_verified':True,'cohesion_verified':True}
+                    job['initial_state_policy']=initial_state_policy(variants)
                     job['mode']='comparison'if reference else'single';job['variant_names']={label:item['teams'][0].get('tactic_name','')for label,item in variants}
                     job['team_names']={label:[t['name']for t in item['teams']]for label,item in variants}
                     if tactical_details is not None:

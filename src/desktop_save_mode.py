@@ -234,21 +234,29 @@ class SaveLibrary:
         value.update(desktop_league_testing.catalog(self,key))
         return value
 
-    def ensure_rosters(self, folder, clubs, cancelled=None):
+    def ensure_rosters(self, folder, clubs, cancelled=None, *, medical=False):
         while not self.roster_lock.acquire(timeout=.1):
             if cancelled and cancelled():raise CancelledError('已取消名单准备')
-        try:return self._ensure_rosters(folder,clubs,cancelled)
+        try:return self._ensure_rosters(folder,clubs,cancelled,medical=medical)
         finally:self.roster_lock.release()
 
-    def _ensure_rosters(self, folder, clubs, cancelled=None):
+    def _ensure_rosters(self, folder, clubs, cancelled=None, *, medical=False):
         if cancelled and cancelled():raise CancelledError('已取消名单准备')
-        needed=[c for c in set(clubs)if not (folder/'rosters'/(str(c)+'.json')).exists()]
-        if not needed:return
-        (folder/'rosters').mkdir(exist_ok=True)
+        cache = 'medical' if medical else 'rosters'
+        needed=[c for c in set(clubs)if not (folder/cache/(str(c)+'.json')).exists()]
+        legacy = [c for c in set(clubs)-set(needed) if medical and
+                  read(folder/cache/(str(c)+'.json')).get('schema',1)<2]
+        if not needed and not legacy:return
+        (folder/cache).mkdir(exist_ok=True)
         data=dataset(folder/'dataset.json')
         source=Path(read(folder/'selected_source.json')['path']if (folder/'selected_source.json').exists()else data['source'])
+        if legacy and source.is_file():
+            with source.open('rb') as stream:
+                if hashlib.file_digest(stream,'sha256').hexdigest()==data['source_sha256']:
+                    needed.extend(legacy)
+        if not needed:return
         request=folder/('roster_request_'+secrets.token_hex(6)+'.json')
-        self.write(request,{'source_sha256':data['source_sha256'],'clubs':needed})
+        self.write(request,{'source_sha256':data['source_sha256'],'clubs':needed,'medical':medical})
         env={**os.environ,'PYTHONUTF8':'1','PYTHONDONTWRITEBYTECODE':'1'}
         with request.with_suffix('.log').open('wb')as stream:
             r=subprocess.Popen([os.environ.get('FM27_SAVE_PYTHON',sys.executable),str(Path(__file__).with_name('desktop_save_worker.py')),str(source),str(folder),'--rosters',str(request)],env=env,stdout=stream,stderr=stream,creationflags=subprocess.CREATE_NO_WINDOW)

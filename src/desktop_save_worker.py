@@ -433,6 +433,33 @@ def read_saved_tactics_source(source, folder):
     write(folder/'saved_fixture_source.json',result)
 
 
+def read_medical(save, players, clubs, digest):
+    from fmsave._errors import ReaderCheckError, UnsupportedGameError
+    from fmsave.readers.injuries import build_injury_records, find_injury_manager_layout, walk_injury_manager
+    from fmsave.table import Table
+    info = save.info
+    people = {p.uid:p for p in players if p.unique_id}
+    health = {club:{'schema':2,'as_of':info.game_date.isoformat(),'source_sha256':digest,'cases':[]} for club in clubs}
+    try:
+        if 'injury_manager' not in info.section_schemas or not people:
+            raise UnsupportedGameError('No dated injury records or player identities available')
+        layout = find_injury_manager_layout(info.section_schemas['injury_manager'],info.build)
+        ctx = save._context
+        with ctx.section('injury_manager') as raw:
+            walk = walk_injury_manager(raw,layout,info.file_name)
+            rows,_ = build_injury_records(raw,walk,ctx.player_records(),Table(tuple(players),type(players[0])),
+                                          ctx.club_index(),save.injury_types(),info.game_date,layout)
+            for row in rows:
+                player = people.get(row.player_uid)
+                if player and row.kind=='typed' and row.date and row.date>=info.game_date:
+                    health[player.club_uid]['cases'].append({'uid':player.unique_id,'name':player.name,
+                                                           'type_id':row.type_id,'type_name':row.type_name,
+                                                           'expected_return':row.date.isoformat()})
+    except (ReaderCheckError, UnsupportedGameError) as error:
+        for entry in health.values():entry.update(cases=[],unknown=str(error))
+    return health
+
+
 def read_rosters(source, folder, request):
     import desktop_save_compat
     desktop_save_compat.install()
@@ -443,9 +470,17 @@ def read_rosters(source, folder, request):
     with source.open('rb')as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
     if digest!=wanted['source_sha256']:raise ValueError('存档已更新，请重新读取存档后加载对手')
     fields=['uid','unique_id','name','club_uid','team_id','team_slot','team_club_uid','positions','raw_attributes','raw_left_foot','raw_right_foot','height_cm','age','ability','personality','trait_bits','reputation']
-    with fmsave.open(source)as save:players,*_=selected_players(save,set(wanted['clubs']),roster_only=True)
+    medical = wanted.get('medical', False)
+    with fmsave.open(source)as save:
+        players,*_=selected_players(save,set(wanted['clubs']),roster_only=True)
+        if medical:
+            health = read_medical(save,players,wanted['clubs'],digest)
     after=source.stat()
     if (before.st_size,before.st_mtime_ns)!=(after.st_size,after.st_mtime_ns):raise ValueError('读取期间存档发生变化')
+    if medical:
+        for club,data in health.items():write(folder/'medical'/(str(club)+'.json'),data)
+        write(request.with_suffix('.done.json'),{'clubs':wanted['clubs'],'source_sha256':digest})
+        return
     squads=defaultdict(list)
     for v in players:squads[v.club_uid].append({k:plain(getattr(v,k))for k in fields})
     for club in wanted['clubs']:write(folder/'rosters'/(str(club)+'.json'),squads[club])

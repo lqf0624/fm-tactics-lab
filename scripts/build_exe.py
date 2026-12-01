@@ -11,7 +11,7 @@ import zipfile
 
 from prepare_private import ASSETS
 from generate_profile import ADAPTERS, REQUIRED_ADAPTERS, adapter_built, adapter_paths
-from run import ROOT, check_inputs, stage_source
+from run import ROOT, check_inputs, runtime_sources, stage_source
 
 
 def main():
@@ -47,10 +47,8 @@ def main():
     payload = build / 'payload.zip'
     with zipfile.ZipFile(payload, 'w', zipfile.ZIP_DEFLATED) as archive:
         # Use explicit source types and asset paths, never archive the working directory.
-        for original in (ROOT / 'src').rglob('*'):
-            if original.is_file() and original.suffix in {'.py', '.js', '.css', '.html'} and '__pycache__' not in original.parts:
-                relative = original.relative_to(ROOT / 'src')
-                archive.write(source / relative, 'source/' + relative.as_posix())
+        for _, relative in runtime_sources():
+            archive.write(source / relative, 'source/' + relative.as_posix())
         archive.write(ROOT / 'private/catalog.json', 'source/tactics_ui/catalog.json')
         # Keep the save reader and its licenses alongside the bundled Python runtime.
         for package, module in [('fmsave', 'fmsave'), ('backports-zstd', 'backports/zstd')]:

@@ -1,3 +1,79 @@
+// Registered actors retain their identity even when the team orders its slots again.
+struct DesktopMinutesObserver {
+    struct Entry { unsigned char* actor; int slot; };
+    Entry entries[2][26]{};
+    unsigned counts[2]{};
+    int period=-1;
+
+    void begin(unsigned char* match){
+        for(unsigned side=0;side<2;side++){
+            auto team=*(unsigned char**)(match+0x15380+8*side);
+            unsigned count=team[0x72e];
+            for(const auto& edit:scenario_edits)
+                if(edit.kind==17 && edit.side==side)count=edit.value;
+            if(count<11 || count>26 || count>team[0x72d])return;
+            for(unsigned i=0;i<count;i++){
+                auto actor=*(unsigned char**)(team+0x138+8*i);
+                if(!actor)return;
+                entries[side][i]={actor,-1};
+            }
+            counts[side]=count;
+        }
+    }
+
+    void observe(unsigned char* match,int clock){
+        if(!counts[0] || !counts[1])return;
+        if(period!=match[0x1556a]){
+            period=match[0x1556a];
+            fprintf(log_file,"{\"event\":\"native_minutes_period\",\"period\":%d,\"clock\":%d}\n",period,clock);
+        }
+        for(unsigned side=0;side<2;side++)for(unsigned i=0;i<counts[side];i++){
+            auto& entry=entries[side][i];
+            int slot=entry.actor[native_layout::player_runtime(0x1e51)];
+            if(slot==entry.slot)continue;
+            entry.slot=slot;
+            fprintf(log_file,"{\"event\":\"native_lineup_slot\",\"side\":%u,\"native_id\":%u,\"slot\":%d,\"clock\":%d,\"period\":%d}\n",
+                    side,*(unsigned*)(entry.actor+0x50),slot,clock,period);
+        }
+    }
+};
+
+static void desktop_player_state_snapshot(unsigned char* match,const char* stage){
+    if(!player_state_audit)return;
+    fprintf(log_file,"{\"event\":\"native_player_state_snapshot\",\"schema\":4,\"stage\":\"%s\",\"players\":[",stage);
+    bool applied=!strcmp(stage,"applied"),comma=false;
+    for(unsigned side=0;side<2;side++){
+        auto team=*(unsigned char**)(match+0x15380+side*8);
+        unsigned count=team[0x72d];
+        if(applied)for(const auto& edit:scenario_edits)
+            if(edit.kind==17&&edit.side==side)count=edit.value;
+        for(unsigned slot=0;slot<count;slot++){
+            auto p=*(unsigned char**)(team+0x138+slot*8);
+            unsigned cohesion=p[native_layout::player_input(0xca8)];
+            // Preparation rewrites this byte. In the applied receipt alone,
+            // show the projected prepared value for the requested profile check.
+            int effective_cohesion=(int)cohesion;
+            if(applied){
+                int initial=(signed char)cohesion;
+                int projected=(initial+50+(signed char)team[0x121]*5)/2;
+                effective_cohesion=std::clamp(std::clamp(projected,initial-25,initial+25),0,100);
+            }
+            fprintf(log_file,"%s{\"side\":%u,\"slot\":%u,\"native_id\":%u",
+                    comma?",":"",side,slot,*(unsigned*)(p+0x50));
+            fprintf(log_file,",\"condition\":%u,\"sharpness\":%u,\"sharpness_secondary\":%u,\"fatigue_raw\":%u",
+                    *(unsigned short*)(p+native_layout::player_input(0xc8a)),
+                    *(unsigned short*)(p+native_layout::player_input(0xc90)),
+                    *(unsigned short*)(p+native_layout::player_input(0xc7a)),
+                    *(unsigned short*)(p+native_layout::player_input(0xc84)));
+            fprintf(log_file,",\"team_cohesion\":%d,\"team_cohesion_raw\":%u,\"club_cohesion\":%u,\"morale\":%u,\"runtime_morale\":%u}",
+                    effective_cohesion,cohesion,p[native_layout::player_input(0xca2)],
+                    p[native_layout::player_input(0xca3)],p[native_layout::player_runtime(0x1e2c)]);
+            comma=true;
+        }
+    }
+    fputs("]}\n",log_file);fflush(log_file);
+}
+
 // Desktop-only read-only diagnostic snapshots. Raw values are not UI metrics
 // until the original writers/getters have established their meaning.
 static void desktop_initial_state_snapshot(unsigned char* match){
@@ -14,6 +90,25 @@ static void desktop_initial_state_snapshot(unsigned char* match){
     }
     fputs("]}\n",log_file);fflush(log_file);
 }
+// Steam 27.1 initializes this accumulator from kickoff condition times 100
+// (Steam 27.1.1, RVA 0xf95f7).
+static void desktop_live_condition(unsigned char* match,int clock,int tick,bool finished){
+    fprintf(log_file,"{\"event\":\"native_live_condition\",\"clock\":%d,\"tick\":%d,\"finished\":%s,\"players\":[",
+            clock,tick,finished?"true":"false");
+    bool comma=false;
+    for(unsigned side=0;side<2;side++){
+        auto team=*(unsigned char**)(match+0x15380+side*8);
+        for(unsigned slot=0;slot<team[0x72d];slot++){
+            auto actor=*(unsigned char**)(team+0x138+slot*8);
+            if(!actor)continue;
+            int value=*(int32_t*)(actor+0x2214);
+            fprintf(log_file,"%s[%u,%u,%d]",comma?",":"",side,*(uint32_t*)(actor+0x50),value);
+            comma=true;
+        }
+    }
+    fputs("]}\n",log_file);
+}
+
 static unsigned char* desktop_watched_stats=nullptr;
 static unsigned char* desktop_watched_match=nullptr;
 static HANDLE desktop_watch_thread=nullptr,desktop_watch_ready=nullptr;

@@ -10,6 +10,7 @@ import time
 import uuid
 from fm27_simulator import inspect_log
 import fm27_match_events
+import fm27_player_state
 
 def resource_limits(logical_cpus,available_bytes):
     # 2494687 tests measured about 332 MiB private/host. Budget 1 GiB per
@@ -189,7 +190,9 @@ class BatchRunner:
                     for key in ['goals','cancelled_goals','cards']:events[key]=[r for r in events[key]if episode['found']and episode['start_tick']<r['tick']<=episode.get('window_end_tick',episode['end_tick'])]
                 if episode and events:
                     run['result']['score']=[sum(g['side']==side for g in events['goals'])for side in range(2)]
-                return {'variant':task['variant'],'seed':task['seed'],'result':run['result'],'episode':episode,'statistics':stats,'events':events,'score_changes':run['score_changes'],'log':path.name,'verified':True,'engine_compatibility':compatibility,'engine_dll_sha256':os.environ.get('FM27_EXPECTED_DLL_SHA256'),'elapsed_seconds':round(time.perf_counter()-began,3),'attempts':attempt+1,'retry_errors':attempts,'timings':next((r for r in rows if r.get('event')=='native_timings'),None)}
+                states=fm27_player_state.collect(rows,task['scenario']) if task.get('scenario') else None
+                return {'variant':task['variant'],'seed':task['seed'],'result':run['result'],'episode':episode,'statistics':stats,'events':events,'score_changes':run['score_changes'],'log':path.name,'verified':True,'engine_compatibility':compatibility,'engine_dll_sha256':os.environ.get('FM27_EXPECTED_DLL_SHA256'),'elapsed_seconds':round(time.perf_counter()-began,3),'attempts':attempt+1,'retry_errors':attempts,'timings':next((r for r in rows if r.get('event')=='native_timings'),None),
+                        **({'player_states':states} if states is not None else {})}
             except BatchCancelled:raise
             except Exception as error:
                 attempts.append(str(error))
