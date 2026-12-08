@@ -84,6 +84,9 @@ static void desktop_player_totals(unsigned char* match){
 static LONG CALLBACK desktop_event_exception(EXCEPTION_POINTERS* e){
     if(e->ExceptionRecord->ExceptionCode!=EXCEPTION_SINGLE_STEP)return EXCEPTION_CONTINUE_SEARCH;
     auto c=e->ContextRecord;uintptr_t pc=c->Rip-(uintptr_t)native_base;
+    if(micro_enabled&&desktop_event_match&&pc==micro_stat_rva&&(c->Dr6&8)){
+        micro_record(desktop_event_match,c);c->Dr6=0;c->EFlags|=0x10000;return EXCEPTION_CONTINUE_EXECUTION;
+    }
     if((pc!=native_layout::rva(0x4764c1d)&&pc!=native_layout::rva(0x4764e90)&&
         pc!=native_layout::rva(0x4764dcd))||!(c->Dr6&7))return EXCEPTION_CONTINUE_SEARCH;
     c->Dr6=0;c->EFlags|=0x10000;desktop_event_breaks++;
@@ -92,13 +95,20 @@ static LONG CALLBACK desktop_event_exception(EXCEPTION_POINTERS* e){
 }
 static DWORD WINAPI desktop_event_setup_thread(void*){
     CONTEXT c={};c.ContextFlags=CONTEXT_DEBUG_REGISTERS;SuspendThread(desktop_event_thread);
-    if(GetThreadContext(desktop_event_thread,&c)&&!(c.Dr7&255)){desktop_event_previous=c;c.Dr0=(uintptr_t)at(0x4764c1d);c.Dr1=(uintptr_t)at(0x4764e90);c.Dr2=(uintptr_t)at(0x4764dcd);c.Dr6=0;c.Dr7=(c.Dr7&~0xffff00ffULL)|0x15;desktop_event_installed=SetThreadContext(desktop_event_thread,&c)!=0;}
+    if(GetThreadContext(desktop_event_thread,&c)&&!(c.Dr7&255)){desktop_event_previous=c;c.Dr0=(uintptr_t)at(0x4764c1d);c.Dr1=(uintptr_t)at(0x4764e90);c.Dr2=(uintptr_t)at(0x4764dcd);if(micro_enabled)c.Dr3=(uintptr_t)native_base+micro_stat_rva;c.Dr6=0;c.Dr7=(c.Dr7&~0xffff00ffULL)|(micro_enabled?0x55:0x15);desktop_event_installed=SetThreadContext(desktop_event_thread,&c)!=0;}
     ResumeThread(desktop_event_thread);SetEvent(desktop_event_ready);return 0;
 }
 
 static bool desktop_events_start(unsigned char* match){
     desktop_event_match=match;desktop_event_seen_count=desktop_event_breaks=desktop_event_nonzero_padding=0;desktop_event_installed=false;
     desktop_event_details_disabled=GetEnvironmentVariableW(L"FM27_SKIP_EVENT_DETAILS",nullptr,0)!=0;
+    const bool detailed=GetEnvironmentVariableW(L"FM27_MICRO_TELEMETRY",nullptr,0)!=0;
+    micro_start(false);
+    if(detailed&&(desktop_event_details_disabled||!native_layout::steam_27_1_1||
+        strcmp(native_image_sha256,micro_verified_sha256)!=0)){
+        fputs("{\"event\":\"micro_telemetry_unavailable\"}\n",log_file);fflush(log_file);return false;
+    }
+    if(detailed)micro_start(true);
     if(desktop_event_details_disabled){fputs("{\"event\":\"native_event_details_disabled\",\"observer_installed\":false}\n",log_file);fflush(log_file);return true;}
     desktop_event_audit=GetEnvironmentVariableW(L"FM27_DESKTOP_EVENTS_AUDIT",nullptr,0)!=0;
     desktop_event_thread=OpenThread(THREAD_GET_CONTEXT|THREAD_SET_CONTEXT|THREAD_SUSPEND_RESUME,FALSE,GetCurrentThreadId());

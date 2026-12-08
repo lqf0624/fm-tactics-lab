@@ -8,6 +8,7 @@ function showEngineStatus(status){
  document.querySelector('#engine-diagnostics').textContent=JSON.stringify({adapter:e.adapter,adapter_version:e.adapter_version,reason:e.reason,diagnostics:e.diagnostics,diagnostic_error:e.diagnostic_error,missing_files:e.missing_files,actual_dll_sha256:e.actual_dll_sha256},null,2);
  document.querySelector('#engine-details').open=!e.compatible;
  if(typeof updateExecutionAvailability==='function')updateExecutionAvailability(status.execution_available===true);
+ if(typeof updateTelemetryAvailability==='function')updateTelemetryAvailability(status.event_telemetry_available===true);
  if(typeof updateMatchImportanceAvailability==='function')updateMatchImportanceAvailability(e.match_importance_available===true);
 }
 window.addEventListener('DOMContentLoaded',async()=>{

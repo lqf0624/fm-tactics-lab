@@ -24,7 +24,8 @@ class RetestSourceTests(unittest.TestCase):
         handler=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='TacticsApi')
         method=next(n for n in handler.body if isinstance(n,ast.FunctionDef) and n.name=='post')
         helpers=[n for n in tree.body if isinstance(n,ast.FunctionDef)
-                 and n.name in ('experiment_conditions','experiment_workers','new_experiment_name','initial_state_policy')]
+                 and n.name in ('experiment_conditions','experiment_workers','new_experiment_name','initial_state_policy',
+                                'event_telemetry_requested')]
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);old_dir=root/'old';old_dir.mkdir()
             native=root/'native';(native/'fixtures').mkdir(parents=True)
@@ -35,6 +36,7 @@ class RetestSourceTests(unittest.TestCase):
             for variant in variants:(old_dir/f'{variant}.json').write_text(json.dumps(snapshot),encoding='utf8')
             (old_dir/'provenance.json').write_text(json.dumps({'config_hashes':{v:hashlib.sha256(encode(snapshot)).hexdigest() for v in variants},'seeds':[42,43]}),encoding='utf8')
             old={'id':'old','status':'complete','experiment_type':'save_opponents','_dir':old_dir,
+                 'event_telemetry':True,
                  'schedule':{v:{'group':v[0],'opponent':'Opponent','opponent_key':'opponent','venue':v[-1],'tested_side':int(v[-1]=='A')} for v in variants}}
             jobs={'old':old}
             ns=dict(json=json,urlparse=urlparse,LOCK=threading.RLock(),JOBS=jobs,hashlib=hashlib,
@@ -43,7 +45,7 @@ class RetestSourceTests(unittest.TestCase):
                     enabled_pool=lambda _:False,worker_limits=lambda:{'recommended':1,'maximum':8},
                     desktop_engine=SimpleNamespace(require_available=lambda _:None,sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()),
                     native_host=lambda:native/'FM27Simulator.exe',match_seeds=lambda data:('fixed',data['seeds']),
-                    ENGINE_COMPATIBILITY={'resource_fingerprint':'fixture'},ENGINE_DLL_SHA256='fixture',
+                    ENGINE_COMPATIBILITY={'resource_fingerprint':'fixture'},ENGINE_DLL_SHA256='fixture',TELEMETRY_DLL='fixture',
                     secrets=SimpleNamespace(token_hex=lambda _:str(len(jobs))),RUNS=root/'runs',NATIVE=native,
                     datetime=datetime,phase_inputs=SimpleNamespace(pack=lambda s,_:s),CATALOG={},time=time,copy=copy,
                     experiment_name=lambda n,f:n or f,experiment_context=desktop_experiment_context,
@@ -62,4 +64,7 @@ class RetestSourceTests(unittest.TestCase):
                     self.assertEqual(summary['retest_source'],{'id':'old','variant':variant})
                     self.assertEqual(summary['schedule']['B']['tested_side'],int(variant[-1]=='A'))
                     self.assertEqual(summary['match_conditions'],{'B':{'importance':19,'manual_execution':False}})
-                    self.assertEqual(json.loads((created['_dir']/'provenance.json').read_text('utf8'))['seeds'],[44,45])
+                    provenance=json.loads((created['_dir']/'provenance.json').read_text('utf8'))
+                    self.assertEqual(provenance['seeds'],[44,45])
+                    self.assertTrue(created['event_telemetry'])
+                    self.assertTrue(provenance['event_telemetry'])

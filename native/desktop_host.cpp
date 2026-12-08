@@ -687,6 +687,7 @@ static bool known_image(const fs::path& path){
 #include "native_fmf_probe.h"
 #include "native_tactic_import.h"
 #include "native_tactic_export.h"
+#include "native_event_telemetry.h"
 #include "native_match_events.h"
 #include "native_setpiece_file.h"
 #include "native_setpiece_episode.h"
@@ -941,6 +942,7 @@ static int native_match(void* interface_object){
         }
         desktop_check_cancel();
         desktop_episode_step(match);
+        micro_boundary(match,home,away);
         if(flags&4){
             desktop_player_state_snapshot(match,"finished");
             for(unsigned side=0;side<2;side++)fprintf(log_file,"{\"event\":\"native_phase_coverage\",\"side\":%u,\"in_possession_samples\":%llu,\"out_of_possession_samples\":%llu,\"phase_changes\":%u}\n",side,(unsigned long long)phase_samples[side][0],(unsigned long long)phase_samples[side][1],phase_changes[side]);
@@ -948,6 +950,7 @@ static int native_match(void* interface_object){
             execution_snapshot(match,"finished");
             desktop_match_statistics(match);
             desktop_player_totals(match);
+            micro_finish(match);
             auto now=GetTickCount64();
             fprintf(log_file,"{\"event\":\"native_timings\",\"load_ms\":%llu,\"activation_ms\":%llu,\"input_bootstrap_ms\":%llu,\"preparation_ms\":%llu,\"simulation_ms\":%llu,\"total_ms\":%llu}\n",timing_loaded-timing_start,timing_active-timing_loaded,timing_prepare-timing_active,timing_ready-timing_prepare,now-timing_ready,now-timing_start);
             auto context=*(unsigned char**)(match+0x14ea0);auto result=*(void**)(context+0x18);
@@ -1178,7 +1181,7 @@ int wmain(int argc,wchar_t** argv){
         std::wstring arg=argv[i];
         if(arg==L"--check-image"&&i+1<argc)check_image=fs::absolute(argv[++i]);
         else if(arg==L"--inspect-fixture")inspect_fixture_only=true;
-        else if(arg==L"--worker-capabilities"){puts("{\"protocol\":2,\"max_jobs\":1000000,\"execution_context_reset\":true,\"per_match_resource_release\":true}");return 0;}
+        else if(arg==L"--worker-capabilities"){puts("{\"protocol\":2,\"max_jobs\":1000000,\"execution_context_reset\":true,\"per_match_resource_release\":true,\"event_telemetry_version\":1}");return 0;}
         else if(arg==L"--worker-manifest"&&i+1<argc)worker_manifest=fs::absolute(argv[++i]);
         else if(arg==L"--cancel-event"&&i+1<argc)desktop_cancel_name=argv[++i];
         else if(arg==L"--child")is_child=true;

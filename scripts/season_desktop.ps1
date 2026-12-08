@@ -16,7 +16,7 @@ if (!$Game) {
 }
 $form = New-Object Windows.Forms.Form
 $form.Text = 'FM27 单队联赛模拟'
-$form.ClientSize = New-Object Drawing.Size(520, 552)
+$form.ClientSize = New-Object Drawing.Size(520, 577)
 $form.StartPosition = 'CenterScreen'
 function Field($caption, $value, $y) {
     $label = New-Object Windows.Forms.Label
@@ -68,9 +68,14 @@ $calibrate = New-Object Windows.Forms.CheckBox
 $calibrate.Text = '从本次存档校准（含赛季中途存档）'
 $calibrate.SetBounds(165,435,330,28)
 $form.Controls.Add($calibrate)
+$telemetry = New-Object Windows.Forms.CheckBox
+$telemetry.Text = '导出逐事件日志（已验证的 Steam 27.1.1）'
+$telemetry.SetBounds(165,462,340,28)
+$form.Controls.Add($telemetry)
+$calibrate.Add_CheckedChanged({ $telemetry.Enabled = !$calibrate.Checked })
 $go = New-Object Windows.Forms.Button
 $go.Text = '开始'
-$go.SetBounds(165,478,210,34)
+$go.SetBounds(165,505,210,34)
 $go.DialogResult = [Windows.Forms.DialogResult]::OK
 $form.AcceptButton = $go
 $form.Controls.Add($go)
@@ -109,6 +114,7 @@ try {
         if ($evidence.Text) { $opts += @('--evidence',$evidence.Text) }
     }
     if ($file.Text) { $opts += @('--save-file',$file.Text) }
+    if ($telemetry.Checked -and $telemetry.Enabled) { $opts += '--event-telemetry' }
     if ($club.Text) { $opts += @('--club',$club.Text) }
     if ($year.Text) { $opts += @('--season',$year.Text) }
     if ($mode.SelectedIndex -gt 0) {

@@ -54,6 +54,7 @@ def main():
     source.add_argument("--save-id", help="Select an imported desktop save_library dataset")
     parser.add_argument("--tactic", type=int, default=0)
     parser.add_argument("--seed", type=int, default=271201)
+    parser.add_argument("--event-telemetry", action="store_true", help="Export a verified JSONL event stream for each match")
     parser.add_argument("--calendar", type=Path, help="Override fixtures with an exported fixture array")
     parser.add_argument("--morale-mode", choices=["native_finish","interval_estimate","result_delta","fixed"],help="Override the morale policy for this run")
     parser.add_argument("--policy", type=Path, help="Override competition rules and scenario assumptions")
@@ -65,6 +66,8 @@ def main():
     args=parser.parse_args()
     if args.calibrate and not (args.career or "").strip():
         parser.error("校准需要填写生涯分支名")
+    if args.calibrate and args.event_telemetry:
+        parser.error("逐事件导出需要运行整场比赛，不能与生涯校准同时开启")
     if (args.evidence or args.recordings) and not args.calibrate:
         parser.error("核对表和录像目录用于校准模式")
     project=args.project.resolve()
@@ -92,6 +95,7 @@ def main():
     from season_report import write_report
     import fm27_tactics_server as app
     app.desktop_engine.require_available(app.ENGINE_COMPATIBILITY)
+    app.event_telemetry_requested(dict(event_telemetry=args.event_telemetry), True)
     if not any(row.get("event") == "native_season_state_capability" and row.get("supported") is True
                for row in app.ENGINE_COMPATIBILITY.get("diagnostics", [])):
         parser.error("当前游戏或运行时不支持赛季状态回读。请选择支持的 Steam 27.1.1 安装和带赛季组件的运行时。")
@@ -364,7 +368,7 @@ def main():
         config.write_bytes(app.encode_scenario(board))
         seed=args.seed+i
         task=dict(variant="season",seed=seed,key=f"season:{seed}",scenario=board,config=config,episode=None,
-                  event_details=True,position_names=positions,path=out/f"{i+1:02}.jsonl")
+                  event_details=True,event_telemetry=args.event_telemetry,position_names=positions,path=out/f"{i+1:02}.jsonl")
         runs=[]
         app.DesktopWarmRunner(app.ROOT,1,retries=0,host=app.native_host()).run([task],runs.append)
         run,=runs
@@ -433,6 +437,8 @@ def main():
                  minutes=last_minutes,opening={u:state[u] for u in nominated},cards=cards,injuries=injuries)
         if cfg["morale_mode"]=="interval_estimate":
             row["before_interval_morale"]=interval_start
+        if args.event_telemetry:
+            row["event_telemetry"]=run["event_telemetry"]
         output.append(row)
         write(out/"season.json",dict(complete=len(output)==len(games),planned=len(games),club=club,season=args.season,
               tactic=args.tactic,seed=args.seed,save_id=sid,save_date=dataset["date"],snapshot=dataset["source_sha256"],engine=app.ENGINE_DLL_SHA256,

@@ -38,6 +38,9 @@ def write_report(root, season):
             else:
                 line=[escape(pos) for pos in coach["positions"]]
             details += "<br><b>对手首发布阵</b> " + " · ".join(line)
+        if game.get("event_telemetry"):
+            filename=escape(Path(game["event_telemetry"]["filename"]).name,quote=True)
+            details += f'<br><a href="{filename}" download>导出本场逐事件日志（JSONL.GZ）</a>'
         table.append(f"<tr><td>{game['date']}</td><td>{'客' if game['away'] else '主'} · {opp}</td>"
                      f"<td>{gf}–{ga}</td><td>{len(changes)}</td><td><details><summary>名单与事件</summary>{details}</details></td></tr>")
     league = season["league"]

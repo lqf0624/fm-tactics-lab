@@ -14,6 +14,7 @@ import uuid
 from fm27_batch import BatchRunner, MatchCancellation, own_child_processes
 from fm27_simulator import inspect_log
 import fm27_match_events
+import fm27_event_telemetry
 import fm27_player_state
 from desktop_storage import require_space, write_json_atomic as save
 from desktop_execution import verify_execution_player, execution_receipts
@@ -128,13 +129,19 @@ class DesktopWarmRunner(BatchRunner):
                 raise ValueError('进球或红黄牌未通过原生计数核对；诊断：'+detail)
             if [sum(g['side']==side for g in events['goals'])for side in range(2)]!=score:
                 raise ValueError('进球事件与原生比分不一致')
+        telemetry={}
+        if task.get('event_telemetry',False):
+            if receipt['dll_sha256']!=fm27_event_telemetry.SUPPORTED_DLL:
+                raise ValueError('此游戏构建未验证逐事件导出')
+            match_id=f"{path.parent.name}/{task['key']}"
+            telemetry['event_telemetry']=fm27_event_telemetry.write_match(rows,path,match_id,task['position_names'])
         timings=next(r for r in rows if r['event']=='native_timings')
         return {'variant':task['variant'],'seed':task['seed'],'result':checked['result'],'episode':None,
                 **({'experimental_execution':execution} if execution is not None else {}),
                 **({'match_importance':importance} if importance is not None else {}),
                 **({'player_states':states} if states is not None else {}),
                 'generated_plans':[r for r in rows if r.get('event')=='source_generation_readback'],
-                'statistics':statistics,'events':events,'score_changes':checked['score_changes'],'log':path.name,
+                'statistics':statistics,'events':events,'score_changes':checked['score_changes'],'log':path.name,**telemetry,
                 'verified':True,'attempts':1,'retry_errors':[],'timings':timings,
                 'elapsed_seconds':round(time.perf_counter()-submitted,3),
                 'elapsed_scope':'session_submission_through_postprocess_including_queue',
@@ -152,6 +159,12 @@ class DesktopWarmRunner(BatchRunner):
         if not tasks:return
         if any(type(t.get('event_details',True))is not bool for t in tasks):raise ValueError('事件明细开关必须为布尔值')
         if len({t.get('event_details',True)for t in tasks})!=1:raise ValueError('同一批次不能混合快速与完整模式')
+        if any(type(t.get('event_telemetry',False))is not bool for t in tasks):raise ValueError('逐事件导出开关必须为布尔值')
+        telemetry={t.get('event_telemetry',False) for t in tasks}
+        if len(telemetry)!=1:raise ValueError('同一批次必须使用统一的逐事件导出模式')
+        has_telemetry=telemetry.pop()
+        if has_telemetry and (self.capabilities.get('event_telemetry_version')!=fm27_event_telemetry.VERSION or not tasks[0].get('event_details',True)):
+            raise ValueError('逐事件导出需要支持该功能的原生宿主及完整比赛模式')
         own_child_processes()
         if any(t.get('episode')for t in tasks):raise ValueError('定位球片段须使用独立片段入口')
         messages=queue.Queue(maxsize=6)
@@ -170,7 +183,8 @@ class DesktopWarmRunner(BatchRunner):
         def session(chunk):
             if self.stop.is_set():return
             root=Path(chunk[0]['path']).parent
-            require_space(root,additional_bytes=min(len(chunk),64)*3*1024**2)
+            bytes_per_match=(5 if has_telemetry else 3)*1024**2
+            require_space(root,additional_bytes=min(len(chunk),64)*bytes_per_match)
             folder=root/'worker_sessions'/uuid.uuid4().hex;folder.mkdir(parents=True)
             startup=folder/'session.jsonl';manifest=folder/'manifest.txt';fields=['FM27DW2',str(len(chunk))]if self.counted_sessions else ['FM27DW1']
             for task in chunk:
@@ -194,6 +208,8 @@ class DesktopWarmRunner(BatchRunner):
             try:
                 env=os.environ.copy()
                 env.pop('FM27_SKIP_EVENT_DETAILS',None)
+                env.pop('FM27_MICRO_TELEMETRY',None)
+                if has_telemetry:env['FM27_MICRO_TELEMETRY']='1'
                 if not chunk[0].get('event_details',True):
                     env['FM27_SKIP_EVENT_DETAILS']='1'
                     env.pop('FM27_DESKTOP_EVENTS_AUDIT',None)
@@ -236,7 +252,7 @@ class DesktopWarmRunner(BatchRunner):
                             receipt['_path']=folder/'startup_receipt.json';receipt['_sha256']=sha(receipt['_path'])
                         publish(('match',(task,rows,receipt,path,ack,began,time.perf_counter())))
                         completed+=1;last_progress=time.perf_counter()
-                        if completed%64==0 and completed<len(chunk):require_space(root,additional_bytes=min(len(chunk)-completed,64)*3*1024**2)
+                        if completed%64==0 and completed<len(chunk):require_space(root,additional_bytes=min(len(chunk)-completed,64)*bytes_per_match)
                     if process.poll()is not None:
                         if completed<len(chunk)and Path(str(chunk[completed]['path'])+'.worker_done').exists():continue
                         break

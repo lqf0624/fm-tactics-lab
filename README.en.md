@@ -163,6 +163,10 @@ The random away tactic pool can be combined with experimental tactical execution
 
 ## Save and export
 
+On the verified Steam FM27 27.1.1 build, **Export detailed match events** adds a per-match JSONL download in full-match simulations. This option is off by default. The single-club season window offers the same option, also available as `--event-telemetry` in its Python entry point, and links the compressed match files from the season report.
+
+The export includes shot xG and coordinates, passes, possession changes, and disciplinary records. Each event has a match identifier and an engine tick when available. Unknown fields are left empty.
+
 - **Full setup JSON:** save both sides and reopen the setup for later experiments.
 - **Tactic FMF:** export the selected side's tactic; set pieces have separate export controls.
 - **Match CSV:** save individual results for analysis.

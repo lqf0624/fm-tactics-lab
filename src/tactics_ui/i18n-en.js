@@ -1390,6 +1390,8 @@ window.FM27English = {
  "快速": "Fast",
  "快速开始": "Quick start",
  "快速模式": "Fast mode",
+ "导出逐事件日志": "Export detailed match events",
+ "逐事件": "Match events",
  "总": "Total",
  "总是": "Always",
  "恢复导入方案": "Restore imported scenario",

@@ -77,9 +77,23 @@ const quickModeLabel=document.createElement('label');quickModeLabel.className='c
 quickModeLabel.title='整场比赛仅采集比分和球队统计；不采集或校验射手、助攻、红黄牌明细。定位球片段仍使用完整模式。仅影响新任务。';
 quickModeLabel.innerHTML='<input id="quick-score-mode" type="checkbox">快速模式（仅比分/统计）';
 $('#run').before(quickModeLabel);
+const telemetryLabel=document.createElement('label');
+telemetryLabel.className='compare-toggle';
+telemetryLabel.hidden=true;
+telemetryLabel.innerHTML='<input id="event-telemetry" type="checkbox">导出逐事件日志';
+$('#run').before(telemetryLabel);
+const telemetryToggle=$('#event-telemetry');
+function updateTelemetryAvailability(available){
+ telemetryLabel.hidden=!available;
+ telemetryToggle.disabled=!available||$('#quick-score-mode').checked;
+}
+$('#quick-score-mode').addEventListener('change',()=>updateTelemetryAvailability(!telemetryLabel.hidden));
 const apiBeforeQuickMode=api;
 api=async function(url,data){
- if((url==='/api/run'||url==='/api/save/run')&&data)data={...data,event_details:!$('#quick-score-mode').checked};
+ if((url==='/api/run'||url==='/api/save/run')&&data){
+  const complete=!$('#quick-score-mode').checked;
+  data={...data,event_details:complete,event_telemetry:complete&&!telemetryToggle.disabled&&telemetryToggle.checked};
+ }
  return apiBeforeQuickMode(url,data);
 };
 window.addEventListener('DOMContentLoaded',()=>{
