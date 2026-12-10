@@ -30,8 +30,8 @@ static bool locate_match_importance(const fs::path& path){
     if(!image.open(path))return false;
     ImportanceLocation found;
     if constexpr(native_layout::steam_27_1){
-        constexpr unsigned entry=native_layout::xbox_27_1_1?0xedad0:(native_layout::steam_27_1_1?0xfacc0:0xf2710);
-        constexpr unsigned return_address=native_layout::xbox_27_1_1?0xeb5a0:(native_layout::steam_27_1_1?0xf875a:0xf01aa);
+        constexpr unsigned entry=native_layout::xbox_27_1_1?0xedad0:native_layout::steam_27_2?0x143660:(native_layout::steam_27_1_1?0xfacc0:0xf2710);
+        constexpr unsigned return_address=native_layout::xbox_27_1_1?0xeb5a0:native_layout::steam_27_2?0x1410ba:(native_layout::steam_27_1_1?0xf875a:0xf01aa);
         unsigned char prologue[sizeof(importance_prologue)]={}, suffix[sizeof(importance_caller_suffix)]={};
         unsigned char prefix[sizeof(importance_caller_prefix)]={};
         int32_t displacement=0;
@@ -118,7 +118,7 @@ static bool verify_match_importance(unsigned char* match){
     bool verified=true;
     fprintf(log_file,"{\"event\":\"native_match_importance_readback\",\"requested\":%u,\"starters\":[",match_importance);
     for(unsigned side=0;side<2;side++){
-        const auto team=*(unsigned char**)(match+0x15380+side*8);
+        const auto team=*(unsigned char**)(match+LM(0x15380)+side*8);
         fputs(side?",[":"[",log_file);
         for(unsigned slot=0;slot<11;slot++){
             const auto player=*(unsigned char**)(team+0x138+slot*8);

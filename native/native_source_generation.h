@@ -15,7 +15,7 @@ static void source_generation_install(unsigned char* match){
         for(unsigned i=0;i<52;i++)if(p[16+i]>100)desktop_finish_and_exit(230);
         for(unsigned i=0;i<8;i++)if(p[68+i]>69||p[76+i]>(i==7?100:20))desktop_finish_and_exit(230);
         for(unsigned i=0;i<5;i++)if(*(uint16_t*)(p+176+2*i)>(i>=3?200:10000))desktop_finish_and_exit(230);
-        auto team=*(unsigned char**)(match+0x15380+8*side);auto manager=*(unsigned char**)(team+0x630);
+        auto team=*(unsigned char**)(match+LM(0x15380)+8*side);auto manager=*(unsigned char**)(team+LT(0x630));
         unsigned count=*(uint32_t*)(p+12);if(count<11||count>23)desktop_finish_and_exit(230);
         // Original constructors/assignment prevent carrier PI maps or phase
         // permutations from surviving into a newly generated source plan.
@@ -56,7 +56,7 @@ static void source_generation_install(unsigned char* match){
         // Rebind the source captains by native player UID. Carrier person keys
         // remain opaque handles, so never use old priority lists by slot.
         auto list=priority_list(manager,0);*(void**)(list+8)=*(void**)list;
-        *(uint32_t*)(manager+0x8e8)=0x4e554c4c;
+        *(uint32_t*)(manager+MG(0x8e8))=0x4e554c4c;
         for(unsigned choice=0;choice<2;choice++){
             auto uid=*(uint32_t*)(p+280+4*choice);
             for(unsigned i=0;i<count;i++){
@@ -64,16 +64,16 @@ static void source_generation_install(unsigned char* match){
                 if(*(uint32_t*)(actor+0x50)!=uid)continue;
                 auto key=person_key(actor);
                 ((void(*)(void*,uint32_t,const uint32_t*,size_t))at(0x4bcffd0))(list,0xffffffff,&key,1);
-                if(i<11&&*(uint32_t*)(manager+0x8e8)==0x4e554c4c)*(uint32_t*)(manager+0x8e8)=key;
+                if(i<11&&*(uint32_t*)(manager+MG(0x8e8))==0x4e554c4c)*(uint32_t*)(manager+MG(0x8e8))=key;
             }
         }
         // AI selects from the bench during preparation, so eligibility must
         // already exclude every carrier player before the original AI runs.
-        team[0x72d]=(unsigned char)count;
+        team[LT(0x72d)]=(unsigned char)count;
         // 72e is the registered match roster used by original 127990 to
         // allocate canonical player statistics, not the eleven phase cells.
         // Both roster counts must describe this source-backed duel.
-        team[0x72e]=(unsigned char)count;
+        team[LT(0x72e)]=(unsigned char)count;
         fprintf(log_file,"{\"event\":\"source_generation_installed\",\"side\":%u,\"club_uid\":%u,\"coach_uid\":%u,\"reputation\":%u,\"players\":%u,\"context_complete\":false,\"tail_hex\":\"",side,*(uint32_t*)p,*(uint32_t*)(p+4),*(uint32_t*)(p+8),count);
         for(unsigned i=0;i<7;i++)fprintf(log_file,"%02x",manager[native_layout::manager(0x30c1)+i]);fputs("\"}\n",log_file);fflush(log_file);
     }
@@ -86,9 +86,9 @@ static void source_generation_verified(unsigned char* match){
     // preparation order, rather than demanding immutable effective preferences.
     unsigned char* expected_manager[2]={};unsigned char* expected_team[2]={};
     for(unsigned side=0;side<2;side++){
-        auto team=*(unsigned char**)(match+0x15380+8*side);auto manager=*(unsigned char**)(team+0x630);
+        auto team=*(unsigned char**)(match+LM(0x15380)+8*side);auto manager=*(unsigned char**)(team+LT(0x630));
         expected_manager[side]=(unsigned char*)malloc(native_layout::manager(0x3500));memcpy(expected_manager[side],manager,native_layout::manager(0x3500));
-        expected_team[side]=(unsigned char*)calloc(1,0x740);*(void**)(expected_team[side]+0x630)=expected_manager[side];
+        expected_team[side]=(unsigned char*)calloc(1,LT(0x740));*(void**)(expected_team[side]+LT(0x630))=expected_manager[side];
         memcpy(expected_manager[side]+native_layout::manager(0x30c1),generation_source.data()+8+288*side+186,7);
     }
     for(unsigned side=0;side<2;side++)*(void**)(expected_manager[side]+0x290)=expected_team[1-side];
@@ -96,7 +96,7 @@ static void source_generation_verified(unsigned char* match){
     wchar_t output[32768]={};GetEnvironmentVariableW(L"FM27_SOURCE_PLAN_DIRECTORY",output,32768);
     for(unsigned side=0;side<2;side++){
         auto p=generation_source.data()+8+288*side;
-        auto team=*(unsigned char**)(match+0x15380+8*side);auto manager=*(unsigned char**)(team+0x630);auto count=*(uint32_t*)(p+12);
+        auto team=*(unsigned char**)(match+LM(0x15380)+8*side);auto manager=*(unsigned char**)(team+LT(0x630));auto count=*(uint32_t*)(p+12);
         auto check=[&](const char* field,unsigned char* actual,const unsigned char* expected,unsigned n){
             if(!memcmp(actual,expected,n))return;
             fprintf(log_file,"{\"event\":\"source_generation_mismatch\",\"side\":%u,\"field\":\"%s\",\"actual\":\"",side,field);

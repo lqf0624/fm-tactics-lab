@@ -13,21 +13,21 @@ static uint64_t desktop_event_seen[2048]={};static unsigned desktop_event_seen_c
 static unsigned desktop_event_nonzero_padding=0;
 static bool desktop_event_details_disabled=false;
 static void desktop_event_person(unsigned char* match,unsigned side,unsigned index){
-    if(side>1){fputs("null",log_file);return;}auto team=*(unsigned char**)(match+0x15380+8*side);if(index>=team[0x72d]){fputs("null",log_file);return;}auto actor=*(unsigned char**)(team+0x138+8*index);if(!actor){fputs("null",log_file);return;}
+    if(side>1){fputs("null",log_file);return;}auto team=*(unsigned char**)(match+LM(0x15380)+8*side);if(index>=team[LT(0x72d)]){fputs("null",log_file);return;}auto actor=*(unsigned char**)(team+0x138+8*index);if(!actor){fputs("null",log_file);return;}
     fprintf(log_file,"{\"side\":%u,\"roster_index\":%u,\"native_id\":%u,\"ip_position\":%u,\"oop_position\":%u}",side,index,*(unsigned*)(actor+0x50),*(unsigned*)(actor+native_layout::player_input(0xce0)),*(unsigned*)(actor+native_layout::player_input(0xdb8)));
 }
 static void desktop_capture_event_queue(unsigned char* match){
     if(desktop_event_details_disabled)return;
-    int count=*(int*)(match+0x13e40);if(count<1||count>192)return;
+    int count=*(int*)(match+LM(0x13e40));if(count<1||count>192)return;
     for(int i=0;i<count;i++){
-        auto packet=match+0x12f40+i*20;unsigned kind=packet[0];
+        auto packet=match+LM(0x12f40)+i*20;unsigned kind=packet[0];
         if(packet[1]||packet[2]||packet[3])desktop_event_nonzero_padding++;
         if(kind>0x50)continue;
-        if(kind==32||kind==26||kind==29){uint64_t hash=1469598103934665603ULL^(uint64_t)*(unsigned*)(match+0x154ec);unsigned length=kind==32?14:kind==26?12:8;for(unsigned j=0;j<length;j++)hash=(hash^packet[j])*1099511628211ULL;bool seen=false;for(unsigned j=0;j<desktop_event_seen_count;j++)if(desktop_event_seen[j]==hash)seen=true;if(seen)continue;if(desktop_event_seen_count<2048)desktop_event_seen[desktop_event_seen_count++]=hash;}
-        if(kind==32){fprintf(log_file,"{\"event\":\"native_goal_event\",\"tick\":%d,\"clock\":%d,\"period\":%u,\"scoring_side\":%u,\"native_flags\":%u,\"scorer\":",*(int*)(match+0x154ec),*(int*)(match+0x15464),match[0x1556a],packet[12],packet[13]);desktop_event_person(match,packet[4],packet[5]);fputs(",\"assist\":",log_file);desktop_event_person(match,packet[6],packet[7]);fputs("}\n",log_file);}
-        if(kind==26||kind==29){const char* card=kind==26?((packet[11]&1)?"second_yellow":"yellow"):"red";fprintf(log_file,"{\"event\":\"native_card_event\",\"tick\":%d,\"clock\":%d,\"period\":%u,\"event_tick\":%d,\"native_packet_kind\":%u,\"card\":\"%s\",\"player\":",*(int*)(match+0x154ec),*(int*)(match+0x15464),match[0x1556a],*(int*)(match+0x154ec),kind,card);desktop_event_person(match,packet[4],packet[5]);fputs("}\n",log_file);}
+        if(kind==32||kind==26||kind==29){uint64_t hash=1469598103934665603ULL^(uint64_t)*(unsigned*)(match+LM(0x154ec));unsigned length=kind==32?14:kind==26?12:8;for(unsigned j=0;j<length;j++)hash=(hash^packet[j])*1099511628211ULL;bool seen=false;for(unsigned j=0;j<desktop_event_seen_count;j++)if(desktop_event_seen[j]==hash)seen=true;if(seen)continue;if(desktop_event_seen_count<2048)desktop_event_seen[desktop_event_seen_count++]=hash;}
+        if(kind==32){fprintf(log_file,"{\"event\":\"native_goal_event\",\"tick\":%d,\"clock\":%d,\"period\":%u,\"scoring_side\":%u,\"native_flags\":%u,\"scorer\":",*(int*)(match+LM(0x154ec)),*(int*)(match+LM(0x15464)),match[LM(0x1556a)],packet[12],packet[13]);desktop_event_person(match,packet[4],packet[5]);fputs(",\"assist\":",log_file);desktop_event_person(match,packet[6],packet[7]);fputs("}\n",log_file);}
+        if(kind==26||kind==29){const char* card=kind==26?((packet[11]&1)?"second_yellow":"yellow"):"red";fprintf(log_file,"{\"event\":\"native_card_event\",\"tick\":%d,\"clock\":%d,\"period\":%u,\"event_tick\":%d,\"native_packet_kind\":%u,\"card\":\"%s\",\"player\":",*(int*)(match+LM(0x154ec)),*(int*)(match+LM(0x15464)),match[LM(0x1556a)],*(int*)(match+LM(0x154ec)),kind,card);desktop_event_person(match,packet[4],packet[5]);fputs("}\n",log_file);}
 
-        if(desktop_event_audit){fprintf(log_file,"{\"event\":\"desktop_event_packet\",\"kind\":%u,\"tick\":%d,\"clock\":%d,\"period\":%u,\"hex\":\"",kind,*(int*)(match+0x154ec),*(int*)(match+0x15464),match[0x1556a]);for(unsigned j=0;j<20;j++)fprintf(log_file,"%02x",packet[j]);fputs("\"}\n",log_file);}
+        if(desktop_event_audit){fprintf(log_file,"{\"event\":\"desktop_event_packet\",\"kind\":%u,\"tick\":%d,\"clock\":%d,\"period\":%u,\"hex\":\"",kind,*(int*)(match+LM(0x154ec)),*(int*)(match+LM(0x15464)),match[LM(0x1556a)]);for(unsigned j=0;j<20;j++)fprintf(log_file,"%02x",packet[j]);fputs("\"}\n",log_file);}
     }
 }
 static bool desktop_event_read(uintptr_t address,void* destination,size_t size){
@@ -35,7 +35,7 @@ static bool desktop_event_read(uintptr_t address,void* destination,size_t size){
 }
 static void desktop_final_incidents(unsigned char* match){
     uintptr_t context=0,bounds[2]={};const char* error=nullptr;
-    if(!desktop_event_read((uintptr_t)match+0x14ea0,&context,sizeof(context))||
+    if(!desktop_event_read((uintptr_t)match+LM(0x14ea0),&context,sizeof(context))||
        !desktop_event_read(context+0x40,bounds,sizeof(bounds)))error="registry_header_unreadable";
     if(!error&&(bounds[1]<bounds[0]||bounds[1]-bounds[0]>32768||(bounds[1]-bounds[0])%sizeof(uintptr_t)))error="registry_bounds_invalid";
     std::vector<uintptr_t> pointers;std::vector<std::array<unsigned char,0x28>> records;
@@ -64,13 +64,13 @@ static void desktop_player_totals(unsigned char* match){
     // that pointer is not an additional player's statistics record.
     unsigned checked_records=0;bool identity_ok=true;
     for(unsigned side=0;side<2;side++){
-        auto team=*(unsigned char**)(match+0x15380+8*side);
-        auto context=*(unsigned char**)(match+0x14ea0),totals=*(unsigned char**)(context+0x70+8*side);
+        auto team=*(unsigned char**)(match+LM(0x15380)+8*side);
+        auto context=*(unsigned char**)(match+LM(0x14ea0)),totals=*(unsigned char**)(context+0x70+8*side);
         auto begin=*(unsigned char***)(totals+0x250),end=*(unsigned char***)(totals+0x258);
-        if(end<begin||end-begin<11||end-begin>26||end-begin!=team[0x72e]){identity_ok=false;continue;}
+        if(end<begin||end-begin<11||end-begin>26||end-begin!=team[LT(0x72e)]){identity_ok=false;continue;}
         for(auto item=begin;item!=end;item++){
             auto stats=*item;unsigned char* actor=nullptr;unsigned index=0,matches=0;
-            for(unsigned i=0;i<team[0x72d];i++){
+            for(unsigned i=0;i<team[LT(0x72d)];i++){
                 auto candidate=*(unsigned char**)(team+0x138+8*i);
                 if(person_key(candidate)==*(uint32_t*)(stats+0x18)){actor=candidate;index=i;matches++;}
             }

@@ -6,8 +6,8 @@ static void desktop_initial_state_snapshot(unsigned char* match){
     fputs("{\"event\":\"native_controlled_initial_state\",\"players\":[",log_file);
     unsigned n=0;
     for(unsigned side=0;side<2;side++){
-        auto team=*(unsigned char**)(match+0x15380+side*8);
-        for(unsigned i=0;i<team[0x72d];i++){
+        auto team=*(unsigned char**)(match+LM(0x15380)+side*8);
+        for(unsigned i=0;i<team[LT(0x72d)];i++){
             auto p=*(unsigned char**)(team+0x138+i*8);
             fprintf(log_file,"%s{\"side\":%u,\"roster_index\":%u,\"id\":%u,\"condition\":%u,\"sharpness\":%u,\"sharpness_secondary\":%u,\"fatigue_raw\":%u,\"team_cohesion\":%u,\"club_cohesion\":%u,\"morale\":%u,\"runtime_morale\":%u}",n++?",":"",side,i,*(unsigned*)(p+0x50),*(unsigned short*)(p+0xc8a),*(unsigned short*)(p+0xc90),*(unsigned short*)(p+0xc7a),*(unsigned short*)(p+0xc84),p[0xca8],p[0xca2],p[0xca3],p[0x1e2c]);
         }
@@ -28,7 +28,7 @@ static LONG CALLBACK desktop_stats_exception(EXCEPTION_POINTERS* e){
     c->Dr6=0;c->EFlags|=0x10000;
     for(unsigned slot=0;slot<4;slot++)if(flags&(1u<<slot)){
         uint64_t key=((c->Rip-(uintptr_t)native_base)<<3)|slot;bool seen=false;for(unsigned j=0;j<desktop_watch_count;j++)if(desktop_watch_seen[j]==key)seen=true;if(seen||desktop_watch_count>=128)continue;desktop_watch_seen[desktop_watch_count++]=key;
-        fprintf(log_file,"{\"event\":\"desktop_stat_producer\",\"field\":%u,\"value\":%u,\"tick\":%d,\"rva\":\"%llx\",\"stack\":[",desktop_watch_offsets[slot],*(unsigned*)(desktop_watched_stats+desktop_watch_offsets[slot]),*(int*)(desktop_watched_match+0x154ec),(unsigned long long)(c->Rip-(uintptr_t)native_base));
+        fprintf(log_file,"{\"event\":\"desktop_stat_producer\",\"field\":%u,\"value\":%u,\"tick\":%d,\"rva\":\"%llx\",\"stack\":[",desktop_watch_offsets[slot],*(unsigned*)(desktop_watched_stats+desktop_watch_offsets[slot]),*(int*)(desktop_watched_match+LM(0x154ec)),(unsigned long long)(c->Rip-(uintptr_t)native_base));
         CONTEXT walk=*c;for(unsigned j=0;j<10&&walk.Rip;j++){
             fprintf(log_file,"%s\"%llx\"",j?",":"",(unsigned long long)(walk.Rip-(uintptr_t)native_base));DWORD64 image=0,frame=0;PVOID data=nullptr;auto entry=RtlLookupFunctionEntry(walk.Rip,&image,nullptr);auto old=walk.Rsp;
             if(entry)RtlVirtualUnwind(UNW_FLAG_NHANDLER,image,walk.Rip,entry,&walk,&data,&frame,nullptr);else{walk.Rip=*(DWORD64*)walk.Rsp;walk.Rsp+=8;}if(walk.Rsp<=old||walk.Rsp-old>0x100000||walk.Rip<(uintptr_t)native_base||walk.Rip>=(uintptr_t)native_base+0x17cb9000)break;
@@ -36,7 +36,7 @@ static LONG CALLBACK desktop_stats_exception(EXCEPTION_POINTERS* e){
     }return EXCEPTION_CONTINUE_EXECUTION;
 }
 static void desktop_match_statistics(unsigned char* match){
-    unsigned char* records[2]={};unsigned ticks[2]={};for(unsigned side=0;side<2;side++){records[side]=*(unsigned char**)(*(unsigned char**)(match+0x15380+side*8)+0x690);ticks[side]=*(unsigned*)(records[side]+0x7c);}
+    unsigned char* records[2]={};unsigned ticks[2]={};for(unsigned side=0;side<2;side++){records[side]=*(unsigned char**)(*(unsigned char**)(match+LM(0x15380)+side*8)+LT(0x690));ticks[side]=*(unsigned*)(records[side]+0x7c);}
     unsigned total=ticks[0]+ticks[1];fprintf(log_file,"{\"event\":\"native_match_statistics\",\"schema\":1,\"source\":\"original_team_statistics\",\"teams\":[");
     for(unsigned side=0;side<2;side++){
         auto stats=records[side];fprintf(log_file,"%s{\"side\":%u,\"possession_ticks\":%u,\"possession\":",side?",":"",side,ticks[side]);if(total)fprintf(log_file,"%.9g",(double)ticks[side]/total);else fputs("null",log_file);
@@ -52,13 +52,13 @@ static void desktop_stats_snapshot(unsigned char* match,const char* stage){
     bool watch=GetEnvironmentVariableW(L"FM27_DESKTOP_STATS_AUDIT",nullptr,0)!=0;
     if(!watch&&!GetEnvironmentVariableW(L"FM27_DESKTOP_EVENTS_AUDIT",nullptr,0))return;
     if(watch&&!strcmp(stage,"prepared")){
-        desktop_watched_match=match;desktop_watched_stats=*(unsigned char**)(*(unsigned char**)(match+0x15380)+0x690);desktop_watch_thread=OpenThread(THREAD_GET_CONTEXT|THREAD_SET_CONTEXT|THREAD_SUSPEND_RESUME,FALSE,GetCurrentThreadId());desktop_watch_ready=CreateEventW(nullptr,TRUE,FALSE,nullptr);AddVectoredExceptionHandler(1,desktop_stats_exception);auto worker=CreateThread(nullptr,0,desktop_watch_setup,nullptr,0,nullptr);WaitForSingleObject(desktop_watch_ready,10000);CloseHandle(worker);
+        desktop_watched_match=match;desktop_watched_stats=*(unsigned char**)(*(unsigned char**)(match+LM(0x15380))+LT(0x690));desktop_watch_thread=OpenThread(THREAD_GET_CONTEXT|THREAD_SET_CONTEXT|THREAD_SUSPEND_RESUME,FALSE,GetCurrentThreadId());desktop_watch_ready=CreateEventW(nullptr,TRUE,FALSE,nullptr);AddVectoredExceptionHandler(1,desktop_stats_exception);auto worker=CreateThread(nullptr,0,desktop_watch_setup,nullptr,0,nullptr);WaitForSingleObject(desktop_watch_ready,10000);CloseHandle(worker);
     }
     for(unsigned s=0;s<2;s++){
-        auto team=*(unsigned char**)(match+0x15380+s*8);auto stats=*(unsigned char**)(team+0x690);
+        auto team=*(unsigned char**)(match+LM(0x15380)+s*8);auto stats=*(unsigned char**)(team+LT(0x690));
         fprintf(log_file,"{\"event\":\"desktop_stats_snapshot\",\"stage\":\"%s\",\"side\":%u,\"team_hex\":\"",stage,s);
         for(unsigned j=0;j<0x200;j++)fprintf(log_file,"%02x",stats[j]);fputs("\",\"players\":[",log_file);
-        for(unsigned i=0;i<team[0x72d];i++){
+        for(unsigned i=0;i<team[LT(0x72d)];i++){
             auto actor=*(unsigned char**)(team+0x138+i*8);auto record=*(unsigned char**)(actor+native_layout::player_runtime(0x1880));
             fprintf(log_file,"%s{\"id\":%u,\"hex\":\"",i?",":"",*(unsigned*)(actor+0x50));
             if(record)for(unsigned j=0;j<0x100;j++)fprintf(log_file,"%02x",record[j]);fputs("\"}",log_file);

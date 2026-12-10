@@ -138,6 +138,8 @@ static void execution_install(unsigned char* match){
    for(int value:execution_components[side])if(value>=0)desktop_finish_and_exit(244);
   }else if(c[Understanding]<0||c[BuyIn]<0||c[Opposition]<0)desktop_finish_and_exit(244);
  }
+ // Tactical Effectiveness sampling is tied to 27.1.x internals; 27.2 reworked it, so it stays off there (exit 244)
+ // until it has been validated on that build.
  constexpr const char* execution_image=native_layout::xbox_27_1_1?
     "814f0190ea241710e0780bbff6589cc8137e6837c48cc25f868b1b676008242a":
     native_layout::steam_27_1_1?
@@ -147,7 +149,7 @@ static void execution_install(unsigned char* match){
         "8c6971ce0b1c8afe6529ea3f46205a5175aea988a97d7421a980da42e23fe340";
  if(strcmp(native_image_sha256,execution_image))desktop_finish_and_exit(244);
  execution_active=true;
- for(unsigned side=0;side<2;side++)execution_teams[side]=*(unsigned char**)(match+0x15380+8*side);
+ for(unsigned side=0;side<2;side++)execution_teams[side]=*(unsigned char**)(match+LM(0x15380)+8*side);
  constexpr unsigned version=native_layout::tactic_version;
  fprintf(log_file,"{\"event\":\"experimental_engine_version\",\"before\":%u,\"after\":%u,\"production_supported\":false}\n",*(unsigned*)(match+0xa3a),version);
  *(unsigned*)(match+0xa3a)=version;
@@ -165,7 +167,7 @@ static void execution_install(unsigned char* match){
 static void execution_snapshot(unsigned char* match,const char* stage){
  if(!execution_active)return;
  for(unsigned side=0;side<2;side++){
-  auto team=*(unsigned char**)(match+0x15380+8*side);
+  auto team=*(unsigned char**)(match+LM(0x15380)+8*side);
   fprintf(log_file,"{\"event\":\"native_execution_probe\",\"stage\":\"%s\",\"side\":%u,\"policy\":",stage,side);
   if(execution_policy[side]>=0)fprintf(log_file,"%d",execution_policy[side]);
   else{
@@ -179,7 +181,7 @@ static void execution_snapshot(unsigned char* match,const char* stage){
   // An early departure can leave an action sample without a builder call.
   // Include the record actually applied by either hook.
   bool first=true;
-  for(unsigned i=0;i<team[0x72d];i++){
+  for(unsigned i=0;i<team[LT(0x72d)];i++){
    if(!execution_input_seen[side][i]&&!execution_player_samples[side][i])continue;
    const auto record=execution_applied_record[side][i];
    fprintf(log_file,"%s{\"slot\":%u,\"overall\":%u,\"buy_in\":%u,\"next_match_information\":%u,\"raw_ability_component\":%u,\"role_suitability_component\":%u,",first?"":",",i,record[30],record[31],record[32],record[28],record[29]);
