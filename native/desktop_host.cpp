@@ -181,7 +181,7 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
             // from the old carrier's plan. Set the input plan for PI checks and export too.
             *(uint32_t*)(match+0xa3a)=edit.value;
             for(unsigned side=0;side<2;side++){
-                auto manager=*(unsigned char**)(*(unsigned char**)(match+LM(0x15380)+8*side)+0x630);
+                auto manager=*(unsigned char**)(*(unsigned char**)(match+LM(0x15380)+8*side)+LT(0x630));
                 for(auto offset:pi_policy_version_offsets)*(uint32_t*)(manager+native_layout::manager(0x1818)+offset)=edit.value;
             }
         }else if(edit.kind==61){
@@ -400,7 +400,7 @@ static bool verify_scenario(unsigned char* match){
         if(edit.kind==62){
             if(*(uint32_t*)(match+0xa3a)!=edit.value)return false;
             for(unsigned side=0;side<2;side++){
-                auto prepared=*(unsigned char**)(*(unsigned char**)(match+LM(0x15380)+8*side)+0x630);
+                auto prepared=*(unsigned char**)(*(unsigned char**)(match+LM(0x15380)+8*side)+LT(0x630));
                 for(auto offset:pi_policy_version_offsets)if(*(uint32_t*)(prepared+native_layout::manager(0x1818)+offset)!=edit.value)return false;
             }
         }
