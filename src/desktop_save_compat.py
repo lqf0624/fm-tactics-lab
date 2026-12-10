@@ -1,6 +1,6 @@
 """Observed FM27 save layouts; extends exact registrations, never disables checks.
 
-Supported saves include the verified 27.0.x builds and both 27.1 Steam builds.
+Supported saves include the verified 27.0.x builds, both 27.1 Steam builds and Steam 27.2.0.
 The later builds use summary/game/humans/tactics schemas 31/47/24/26. Plan flag 2 also occurs
 in native standalone FMF plans, and does not change the slot layout.
 Nonempty counted secondary slot maps are walked without changing native bytes.
@@ -10,12 +10,13 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 
-PROFILE = 'fm27-save-2486695-2511875-v15'
+PROFILE = 'fm27-save-2486695-2531741-v16'
 TACTIC_REVISIONS = {
     '27.0.1+2494687': b'\x00\x01\x00',
     '27.0.1+2503222': b'\x00\x01\x00',
     '27.1.0+2505117': b'\x01\x00\x00',
     '27.1.1+2511875': b'\x01\x00\x01',
+    '27.2.0+2531741': b'\x02\x00\x01',
 }
 LATER_BUILDS = ('27.0.0+2493426', *TACTIC_REVISIONS)
 FRAME_DECOMPRESSED_CAP = 768 * 1024**2
@@ -27,7 +28,8 @@ def install():
     if vendor.is_dir() and str(vendor) not in sys.path:
         sys.path.insert(0, str(vendor))
     from fmsave import _layouts, _version
-    from fmsave._layouts import ClubTableLayout, GameInfoLayout, HumansLayout, StaffLayout, TacticsLayout
+    from fmsave._layouts import (ClubTableLayout, GameInfoLayout, HumansLayout, StadiumTableLayout, StaffLayout,
+                                 TacticsLayout)
     if getattr(_layouts,'_fm27_desktop_profile',None)==PROFILE:
         return
     _version.FM27_FRAME_DECOMPRESSED_CAP = FRAME_DECOMPRESSED_CAP
@@ -51,11 +53,19 @@ def install():
             layout=replace(layout,filename_count_offset_after_db_version=167)
         for build in LATER_BUILDS:
             later=layout
-            if isinstance(layout,ClubTableLayout) and build.startswith('27.1.'):
+            if isinstance(layout,ClubTableLayout) and build.startswith(('27.1.', '27.2.')):
                 # The full finance payload ends five bytes later in 27.1.
                 finance = layout.full_finance
                 tail = replace(finance[-1], lead_bytes=finance[-1].lead_bytes + 5)
                 later = replace(layout, full_finance=(*finance[:-1], tail))
+            if isinstance(layout,StadiumTableLayout) and build.startswith('27.2.'):
+                # 27.2 inserts three bytes after the date at 58: the row is 184 bytes
+                # and every field from 62 on sits three bytes later.
+                later = replace(layout, row_bytes=layout.row_bytes + 3,
+                                **{name: getattr(layout, name) + 3 for name in (
+                                    'pitch_min_length_offset', 'pitch_min_width_offset',
+                                    'pitch_max_length_offset', 'pitch_max_width_offset',
+                                    'flags_offset', 'name_length_offset', 'name_offset')})
             if isinstance(layout,TacticsLayout) and build in TACTIC_REVISIONS:
                 # Match all three build bytes, separately from the plan flags.
                 revision = TACTIC_REVISIONS[build]
@@ -64,9 +74,11 @@ def install():
                 later=replace(layout,user_signature=signature(layout.user_signature),
                               preset_signature=signature(layout.preset_signature),
                               alternate_signature=signature(layout.alternate_signature))
-                if build.startswith('27.1.'):
+                if build.startswith(('27.1.', '27.2.')):
                     later = replace(later, routine_area_header_bytes=587)
             entries.append(replace(entry,build=build,layout=later))
+            if isinstance(layout,TacticsLayout) and build.startswith('27.2.'):
+                entries.append(replace(entry,build=build,schema=27,layout=later))
     registered=tuple(entries)
     _layouts.registered_layouts=lambda:registered
     _install_slot_map_reader(tuple(e.layout for e in registered
