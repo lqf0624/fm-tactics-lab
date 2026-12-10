@@ -680,8 +680,10 @@ static bool known_image(const fs::path& path){
 #include "native_source_staff.h"
 #include "native_coach_presets.h"
 #include "native_execution_experiment.h"
+#include "native_player_condition.h"
 static int native_match(void* interface_object){
     fprintf(log_file,"{\"event\":\"native_match_pipeline_started\",\"runtime\":\"native_library_host\",\"full_match_completed\":false}\n");fflush(log_file);
+    condition_last_bucket=-1;
     std::ifstream input(fixture,std::ios::binary);
     std::vector<unsigned char> bytes(std::istreambuf_iterator<char>(input),{});
     if(bytes.size()<12||bytes.size()>64*1024*1024)desktop_finish_and_exit(87);
@@ -911,6 +913,7 @@ static int native_match(void* interface_object){
             execution_snapshot(match,"finished");
             desktop_match_statistics(match);
             desktop_player_totals(match);
+            desktop_player_condition(match);
             auto now=GetTickCount64();
             fprintf(log_file,"{\"event\":\"native_timings\",\"load_ms\":%llu,\"activation_ms\":%llu,\"input_bootstrap_ms\":%llu,\"preparation_ms\":%llu,\"simulation_ms\":%llu,\"total_ms\":%llu}\n",timing_loaded-timing_start,timing_active-timing_loaded,timing_prepare-timing_active,timing_ready-timing_prepare,now-timing_ready,now-timing_start);
             auto context=*(unsigned char**)(match+LM(0x14ea0));auto result=*(void**)(context+0x18);
@@ -943,6 +946,7 @@ static int native_match(void* interface_object){
         int target=std::min(tick+tick_step,47995);
         ((void(*)(void*,unsigned int,int))at(0x4764ac0))(match,1,target);
         int after=*(int*)(match+LM(0x154ec));
+        condition_sample(match);
         if(iteration%4096==0){fprintf(log_file,"{\"event\":\"native_match_progress\",\"tick\":%d,\"clock\":%d}\n",after,*(int*)(match+LM(0x15464)));fflush(log_file);}
         if(after==tick){fprintf(log_file,"{\"event\":\"native_match_stalled\",\"tick\":%d}\n",tick);fflush(log_file);desktop_finish_and_exit(91);}
     }
