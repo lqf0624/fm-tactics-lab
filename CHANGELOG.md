@@ -1,5 +1,23 @@
 # Changelog
 
+## [v1211](https://github.com/lqf0624/fm-tactics-lab/releases/tag/v1211) · 2026-12-11
+
+### 中文
+
+- [#22](https://github.com/lqf0624/fm-tactics-lab/issues/22) 升级至 fmsave 0.18.2，修复部分青训新生和一线队球员因唯一 ID 缺失而无法入选的问题。在工具里重新读取原存档即可。
+- [#25](https://github.com/lqf0624/fm-tactics-lab/issues/25) 修正开赛状态日志显示为零的问题。Steam 27.1.1 和 27.2.0 的详细模式记录双方开球与终场体能，快速模式不增加这项记录。
+- 适配 Steam FM27 `27.2.0+2531741` 的存档、战术、战术执行力和比赛重要性。感谢 [jtstothard](https://github.com/jtstothard) 的 [PR #30](https://github.com/lqf0624/fm-tactics-lab/pull/30)。
+- 新增单队联赛赛季推演和本地生涯校准，感谢 [Rankf 的 PR #27](https://github.com/lqf0624/fm-tactics-lab/pull/27)。用 `--season` 打开赛季窗口，整季推演要用首轮前的存档，赛季中途的存档也可以用于校准。
+- 详细模式可选逐事件导出，包含逐射门 xG、传球、球权转换和纪律事件。修正部分延迟记录的进球与射门之间的关联。自由推演和存档对战完成后显示胜率评语。
+
+### English
+
+- Updated to fmsave 0.18.2 to recover missing youth intakes and first-team players in match squads (#22). Read the same save again in the app to refresh the roster.
+- Fixed zeroed pre-match player logs (#25). Detailed mode now records condition at kickoff and full time on supported Steam 27.1.1 and 27.2.0 builds. Quick mode skips these snapshots.
+- Added Steam FM27 `27.2.0+2531741` support for saves, tactics, experimental tactical execution and match importance, with thanks to [jtstothard for PR #30](https://github.com/lqf0624/fm-tactics-lab/pull/30).
+- Added single-club league seasons and local career calibration with thanks to [Rankf for PR #27](https://github.com/lqf0624/fm-tactics-lab/pull/27). Launch with `--season`. Use a save from before the first league match for a full season. Mid-season saves also work for calibration.
+- Detailed mode can export individual shots with xG, passes, turnovers and disciplinary events. Improved the link between shots and goals recorded later. Completed Free Simulation and Save Matchups runs now show a win rate comment.
+
 ## v1126 · 2026-11-26
 
 - 统一 Windows EXE 新增 Xbox PC / Game Pass 版 FM27 `27.1.1+2511875` 的原版引擎适配。支持自动发现常见 Xbox 安装目录，手动选择时可使用游戏的 `Content` 目录。感谢 [seva324](https://github.com/seva324) 的 [PR #24](https://github.com/lqf0624/fm-tactics-lab/pull/24)。

@@ -1,5 +1,6 @@
 """Run the source edition in a browser; Ctrl+C stops the loopback service."""
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
@@ -42,6 +43,12 @@ def check_inputs(platform='steam'):
     missing = [str(path.relative_to(ROOT)) for path in needed if not path.is_file()]
     if missing:
         raise ValueError('Prepare private assets and build native first. Missing:\n' + '\n'.join(missing))
+    # The app refuses to start an adapter whose tactic version has no personal instruction rules.
+    version = json.loads((engine / 'fm27_native/adapter_version.json').read_text(encoding='utf8')).get('tactic_version') \
+        if (engine / 'fm27_native/adapter_version.json').is_file() else None
+    if version and version not in json.loads((ROOT / 'private/catalog.json').read_text(encoding='utf8')).get('policy_versions', []):
+        raise ValueError(f'private/catalog.json has no personal instruction rules for {version} ({platform}); '
+                         'run --policy-audit and scripts/update_steam_policy.py first (see docs/DEVELOPMENT.md).')
 
 
 def main():

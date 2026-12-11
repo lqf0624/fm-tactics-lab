@@ -63,7 +63,7 @@ def _vacancy_candidate(staff, club_uid, team_id, date):
     return next(iter(managers.values())), 'manager_contract'
 
 
-def _referenced_coach(reader, db, selector, records, layout):
+def _referenced_coach(reader, db, selector, records, layout, ambiguous_headers=frozenset()):
     """Resolve a TEAM's one-based person reference against complete staff records."""
     if selector in EMPTY_REFERENCES:
         raise ValueError('存档中的一线队主教练位置为空')
@@ -79,7 +79,7 @@ def _referenced_coach(reader, db, selector, records, layout):
         if identity is not None and identity[1] == layout.staff_kind:
             block, slots_ok, _, further_ok = reader._read_ability_block(db, hit, layout)
             if block is not None and slots_ok and further_ok:
-                closing = reader._closing_header(db, person_id, hit, identity[0], ceiling, layout)
+                closing = reader._closing_header(db, person_id, hit, identity[0], ceiling, layout, ambiguous_headers)
                 if closing is not None:
                     if match is not None:
                         raise ValueError('同一主教练引用对应多条完整职员记录，无法确认身份')
@@ -131,6 +131,8 @@ def prepare(source, folder, index_path, selection_path=None):
             first_team_ids = {t['team_id'] for c in clubs for t in c['teams'] if t['slot'] == 0}
             table = from_save(save, db, first_team_ids)
             records = save._context.player_records()
+            ambiguous_headers = frozenset(records.record_offsets[i] + records.layout.pindex_offset
+                                          for i in records.ambiguous_positions)
             layouts = reader.find_staff_layouts(save.info.section_schemas, save.info.build)
             layout = layouts.staff
             decoder = reader.build_person_block_decoder(layouts.person_blocks, save._context.name_pools(),
@@ -165,7 +167,7 @@ def prepare(source, folder, index_path, selection_path=None):
                         if entry is None or not candidate.name or candidate.unique_id is None or entry[1] != candidate.unique_id:
                             raise ValueError('一线队职员合同身份未通过核对')
                         selector = entry[0]
-                    header, uid, closing = _referenced_coach(reader, db, selector, records, layout)
+                    header, uid, closing = _referenced_coach(reader, db, selector, records, layout, ambiguous_headers)
                     if candidate and (candidate.uid != uid or candidate.unique_id != closing[1]):
                         raise ValueError('一线队职员合同与偏好记录的身份不符')
                 except ValueError as error:
@@ -173,7 +175,7 @@ def prepare(source, folder, index_path, selection_path=None):
                     continue
                 lo, hi = reader._person_block_window(db, header, None, closing[0], layout)
                 person = decoder.decode(db, lo, hi)
-                if person is None:
+                if person is None and closing[0] is not None:
                     person = decoder.decode(db, header + layout.kind_offset, closing[0])
                 base = header + layout.ability_base_offset + layout.entry_bytes * db[header + layout.entry_count_offset]
                 start = base + layout.preferences_offset

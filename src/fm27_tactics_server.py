@@ -25,7 +25,7 @@ from fm27_simulator import inspect_log
 from fm27_batch import BatchRunner, automatic_workers, worker_limits, own_child_processes
 import desktop_experiment_context as experiment_context
 from desktop_warm_batch import DesktopWarmRunner, inspect_saved_run
-from fm27_event_telemetry import SUPPORTED_DLL as TELEMETRY_DLL
+from fm27_event_telemetry import SUPPORTED_DLLS as TELEMETRY_DLLS
 import fm27_setpieces as setpieces
 import fm27_phase_inputs as phase_inputs
 import fm27_profiles as profiles
@@ -55,6 +55,7 @@ EXECUTION_EXPERIMENT_DLLS = {
     'd12202dd01c3911d4c4e55e778f37b2251ffb10f9cf8cecc3b9ec08ece622c6b',
     '4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee',
     '814f0190ea241710e0780bbff6589cc8137e6837c48cc25f868b1b676008242a',
+    'c986c4696bd672d0e78491d51fd5fb141268cfabc5fc13256879e54a1b2d95d4',
 }
 EXECUTION_COMPONENTS = ('understanding', 'buy_in', 'opposition', 'ability')
 
@@ -64,8 +65,8 @@ def event_telemetry_requested(data,event_details,allowed=True):
     if type(requested)is not bool:raise ValueError('逐事件导出开关必须为布尔值')
     if requested and (not allowed or not event_details):
         raise ValueError('逐事件导出仅用于完整整场比赛')
-    if requested and ENGINE_DLL_SHA256!=TELEMETRY_DLL:
-        raise ValueError('逐事件导出目前仅支持已验证的 Steam FM27 27.1.1 构建')
+    if requested and ENGINE_DLL_SHA256 not in TELEMETRY_DLLS:
+        raise ValueError('逐事件导出目前仅支持已验证的 Steam FM27 27.1.1 和 27.2.0 构建')
     return requested
 
 
@@ -1248,7 +1249,7 @@ class TacticsApi:
         if path=='/api/catalog':return self.send(CATALOG)
         if path=='/api/defaults':return self.send(DEFAULT)
         if path=='/api/phase-defaults':return self.send(phase_inputs.pack(DEFAULT,CATALOG))
-        if path=='/api/status':return self.send({'engine':'original_native','engine_compatibility':ENGINE_COMPATIBILITY,'server_pid':os.getpid(),'application_version':'v1126','event_telemetry_available':ENGINE_DLL_SHA256==TELEMETRY_DLL,'execution_available':execution_available(),'fmf_version_validation':'original_game_reader','fixture_me_version':'26.8.0.0','independent':True,'team_groups':len(GROUPS),'team_options':sum(len(g['options'])for g in GROUPS.values()),'player_groups':17,'roles':79,'batch':{'max_matches_per_variant':10000,**worker_limits(),'isolation':'bounded_reused_native_sessions','jobs_per_native_session':None,'session_policy':'remaining_batch_lane_when_supported','postprocess_workers':2,'whole_match_automatic_retries':0}})
+        if path=='/api/status':return self.send({'engine':'original_native','engine_compatibility':ENGINE_COMPATIBILITY,'server_pid':os.getpid(),'application_version':'v1211','event_telemetry_available':ENGINE_DLL_SHA256 in TELEMETRY_DLLS,'execution_available':execution_available(),'fmf_version_validation':'original_game_reader','fixture_me_version':'26.8.0.0','independent':True,'team_groups':len(GROUPS),'team_options':sum(len(g['options'])for g in GROUPS.values()),'player_groups':17,'roles':79,'batch':{'max_matches_per_variant':10000,**worker_limits(),'isolation':'bounded_reused_native_sessions','jobs_per_native_session':None,'session_policy':'remaining_batch_lane_when_supported','postprocess_workers':2,'whole_match_automatic_retries':0}})
         if path=='/api/save/status':
             query=parse_qs(urlparse(self.path).query)
             try: return self.send(SAVE_LIBRARY.status(query.get('id',[None])[0]))
@@ -1451,7 +1452,7 @@ class TacticsApi:
                     apply_engine_policy(ENGINE_COMPATIBILITY)
                     (RUNS.parent/'game-root.txt').write_text(selected,encoding='utf-8-sig')
                     return self.send({**ENGINE_COMPATIBILITY,'execution_available':execution_available(),
-                                      'event_telemetry_available':ENGINE_DLL_SHA256==TELEMETRY_DLL})
+                                      'event_telemetry_available':ENGINE_DLL_SHA256 in TELEMETRY_DLLS})
             if path in ('/api/import-fmf','/api/pool/import-fmf','/api/export-fmf','/api/export-setpiece'):
                 desktop_engine.require_available(ENGINE_COMPATIBILITY)
             if path=='/api/import-fmf':return self.send(import_fmf(data))

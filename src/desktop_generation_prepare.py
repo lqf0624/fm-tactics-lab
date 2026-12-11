@@ -7,9 +7,6 @@ sys.path.insert(0,str(Path(__file__).with_name('vendor')))
 def fragments(folder):
     import desktop_save_compat;desktop_save_compat.install()
     import fmsave
-    from fmsave import _version
-    _version.FM27_FRAME_DECOMPRESSED_CAP=768*1024**2
-    _version.FM27_TOTAL_DECOMPRESSED_CAP=1536*1024**2
     folder=Path(folder);d=json.loads((folder/'generation_inputs.json').read_text(encoding='utf8'))
     teams=json.loads((folder/'source_team_table.json').read_text(encoding='utf8'))['records']
     wanted={t['coach_person_reference']for t in teams};rows=[]

@@ -10,8 +10,17 @@ import subprocess
 import zipfile
 
 from prepare_private import ASSETS
+from build_native import check_host_build
 from generate_profile import ADAPTERS, REQUIRED_ADAPTERS, adapter_built, adapter_paths
 from run import ROOT, check_inputs, runtime_sources, stage_source
+
+
+def checked_dependency(package):
+    dependency = distribution(package)
+    pins = (ROOT / 'requirements.txt').read_text(encoding='utf8').splitlines()
+    if f'{package}=={dependency.version}' not in pins:
+        raise ValueError(f'Unexpected {package} {dependency.version}. Install the versions in requirements.txt.')
+    return dependency
 
 
 def main():
@@ -28,6 +37,7 @@ def main():
             continue
         check_inputs(platform)
         _, engines[platform] = adapter_paths(platform)
+        check_host_build(platform, engines[platform] / 'fm27_native')
     python = args.python_home.resolve()
     for name in ['python.exe', 'python312.dll', 'python3.dll', 'vcruntime140.dll',
                  'vcruntime140_1.dll', 'LICENSE.txt', 'Lib', 'DLLs']:
@@ -52,10 +62,10 @@ def main():
         archive.write(ROOT / 'private/catalog.json', 'source/tactics_ui/catalog.json')
         # Keep the save reader and its licenses alongside the bundled Python runtime.
         for package, module in [('fmsave', 'fmsave'), ('backports-zstd', 'backports/zstd')]:
-            dependency = distribution(package)
+            dependency = checked_dependency(package)
             for entry in dependency.files:
                 name = entry.as_posix()
-                if '__pycache__' in entry.parts:
+                if '__pycache__' in entry.parts or entry.name in {'direct_url.json', 'uv_cache.json', 'REQUESTED', 'INSTALLER'}:
                     continue
                 if name.startswith(module + '/') or entry.parts[0].endswith('.dist-info'):
                     archive.write(dependency.locate_file(entry), 'source/vendor/' + name)
@@ -77,7 +87,7 @@ def main():
     if args.offline:
         command.append('--offline')
     subprocess.run(command, cwd=ROOT / 'tauri', check=True)
-    version = 'v1126'
+    version = 'v1211'
     exe = args.output.resolve() if args.output else dist / f'FM27-Tactics-Lab-{version}.exe'
     exe.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(target / toolchain_target / 'release/fm27-tactics-lab.exe', exe)

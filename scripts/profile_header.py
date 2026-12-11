@@ -4,10 +4,12 @@ import json
 def header(profile, *, digest_ranges=False):
     lines = ['#pragma once', 'static const char* compat_profile_id=' + json.dumps(profile['id']) + ';']
     lines.append('static const char* compat_reference_sha256=' + json.dumps(profile['reference_sha256']) + ';')
-    if profile.get('native_layout') in ('steam_27_1', 'steam_27_1_1', 'xbox_27_1_1'):
+    if profile.get('native_layout') in ('steam_27_1', 'steam_27_1_1', 'steam_27_2_0', 'xbox_27_1_1'):
         lines.append('#define FM27_STEAM_27_1 1')
     if profile.get('native_layout') == 'steam_27_1_1':
         lines.append('#define FM27_STEAM_27_1_1 1')
+    if profile.get('native_layout') == 'steam_27_2_0':
+        lines.append('#define FM27_STEAM_27_2_0 1')
     if profile.get('native_layout') == 'xbox_27_1_1':
         lines.append('#define FM27_XBOX_27_1_1 1')
     if digest_ranges:

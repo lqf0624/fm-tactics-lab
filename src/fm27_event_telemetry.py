@@ -10,7 +10,10 @@ import tempfile
 from collections import Counter, defaultdict
 
 VERSION=1
-SUPPORTED_DLL='4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee'
+SUPPORTED_DLLS = frozenset({
+    '4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee',
+    'c986c4696bd672d0e78491d51fd5fb141268cfabc5fc13256879e54a1b2d95d4',
+})
 TABLES=('shots','passes','turnovers','discipline','pressure_and_saves','unresolved_goals')
 
 SHOT_FORM={0:'常规',1:'凌空',2:'头球',3:'直接任意球',4:'点球'}
@@ -83,20 +86,44 @@ def choose_shots(arms,expected,where):
 
 
 def goal_links(shots,incidents,score):
-    goals=[r for r in incidents if r['native_type'] in (1,2,3)]
-    assert [sum((1-g['side'] if g['native_type']==2 else g['side'])==s for g in goals) for s in (0,1)]==score
+    goals=sorted((r for r in incidents if r['native_type'] in (1,2,3)),key=lambda r:r['native_tick'])
+    if [sum((1-g['side'] if g['native_type']==2 else g['side'])==s for g in goals) for s in (0,1)]!=score:
+        raise ValueError('Goal registry disagrees with the final score')
+    # On 27.2 some goals have a companion incident at the same tick. The
+    # accumulator then posts the shot after the scoreboard has already changed.
+    companions={(r['side'],r['roster_index'],r['native_tick'],(r.get('person') or {}).get('native_id'))
+                for r in incidents if r['native_type']==47}
+    running_score=[0,0]
     for r in shots:r.update(goal=False,goal_link='no_final_goal_at_same_shooter_tick',goal_registry_id=None)
     unresolved=[]
     for g in goals:
+        before=running_score.copy()
+        credited_side=1-g['side'] if g['native_type']==2 else g['side']
+        running_score[credited_side]+=1
         if g['native_type']==2:
             unresolved.append(dict(goal_id=g['index'],reason='own_goal_without_credited_shot'));continue
         same=[r for r in shots if r['side']==g['side'] and r['roster_index']==g['roster_index']]
         exact=[r for r in same if r['tick']==g['native_tick']]
-        possible=exact or [r for r in same if abs(r['tick']-g['native_tick'])<=20]
+        uid=(g.get('person') or {}).get('native_id')
+        delayed=not exact and uid and (g['side'],g['roster_index'],g['native_tick'],uid) in companions
+        if delayed:
+            # Require a unique scoring terminal within 30 seconds (four ticks/s).
+            # Keep the accumulator timestamp and expose the original goal tick.
+            possible=[r for r in same if r['native_id']==uid and r['terminal'][1:3]==[255,7]
+                      and 0<r['tick']-g['native_tick']<=120 and r['score_before']==running_score]
+            link='delayed_shot_verified_by_registry_and_score'
+        else:
+            possible=exact or [r for r in same if abs(r['tick']-g['native_tick'])<=20]
+            link='exact_final_registry_tick' if exact else 'unique_final_registry_within_20_ticks'
         if len(possible)==1 and possible[0]['goal'] is False:
-            r=possible[0];r.update(goal=True,goal_registry_id=g['index'],goal_link='exact_final_registry_tick' if exact else 'unique_final_registry_within_20_ticks')
+            shot=possible[0]
+            shot.update(goal=True,goal_registry_id=g['index'],goal_link=link)
+            if delayed:
+                shot.update(goal_registry_tick=g['native_tick'],score_before=before)
             continue
-        for r in possible:r.update(goal=None,goal_link='ambiguous_final_registry')
+        for r in possible:
+            if r['goal'] is False:
+                r.update(goal=None,goal_link='ambiguous_final_registry')
         unresolved.append(dict(goal_id=g['index'],reason='unmatched_or_nonunique_final_registry',side=g['side']))
     return unresolved
 

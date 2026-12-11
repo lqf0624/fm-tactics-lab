@@ -9,20 +9,17 @@ def export(source,folder,include_manager_section=False):
     desktop_save_compat.install()
     import fmsave
     import fmsave.readers.staff as reader
-    from fmsave import _version
     from fmsave._container import read_section
     from desktop_save_worker import plain
     from desktop_save_players import selected_players
     from desktop_opponent_scope import identify
-    _version.FM27_FRAME_DECOMPRESSED_CAP=768*1024**2
-    _version.FM27_TOTAL_DECOMPRESSED_CAP=1536*1024**2
     from desktop_storage import bounded_output
     source=Path(source);folder=Path(folder);bounded_output(folder);folder.mkdir(parents=True,exist_ok=True)
     before=source.stat()
     with source.open('rb')as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
     profiles={};by_uid={};person_by_uid={};headers={};original_read=reader._read_ability_block;original_person=reader._PersonObject
-    def capture(db,header,layout):
-        result=original_read(db,header,layout)
+    def capture(db,header,layout,*,object_end=None):
+        result=original_read(db,header,layout,object_end=object_end)
         if result[0]is not None and all(result[1:]):
             base=header+layout.ability_base_offset+layout.entry_bytes*db[header+layout.entry_count_offset]
             start=base+layout.preferences_offset;end=base+layout.block_40_offset+layout.block_40_count

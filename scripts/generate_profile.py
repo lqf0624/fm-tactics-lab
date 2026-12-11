@@ -9,7 +9,7 @@ import struct
 from profile_header import header
 
 ROOT = Path(__file__).resolve().parents[1]
-ADAPTERS = ('steam', 'steam_27_1_1', 'epic', 'epic_27_1', 'xbox_27_1_1')
+ADAPTERS = ('steam', 'steam_27_1_1', 'steam_27_2_0', 'epic', 'epic_27_1', 'xbox_27_1_1')
 
 # Released adapters that every build must bundle. The Xbox PC / Game Pass adapter is
 # opt-in: it needs a reference DLL that a contributor may not own, so a missing

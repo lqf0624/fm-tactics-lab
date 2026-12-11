@@ -123,10 +123,13 @@ def read_dataset(save, folder, source, digest):
                             'manager_staff_uid': None})
             players = {}
             for position in roster_positions[team_id]:
+                if position in records.ambiguous_positions:
+                    continue
                 selector = records.pindexes[position] + 1
                 player, _ = decoder.decode(db, records.record_offsets[position],
                                            window_end(records, position, len(db)),
                                            is_last_record=position + 1 == len(records.uids),
+                                           next_record_ambiguous=position + 1 in records.ambiguous_positions,
                                            suspension_entries=None)
                 if player.team_id != team_id or player.unique_id is None:
                     continue

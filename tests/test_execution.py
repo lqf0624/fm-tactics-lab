@@ -33,6 +33,32 @@ class ExecutionTests(unittest.TestCase):
         self.assertFalse(verify_execution_player(p, {**POLICY, 'understanding': 0}))
         self.assertFalse(verify_execution_player({**p, 'record_hex': '00'}, POLICY))
 
+    def test_receipt_accepts_each_supported_engine_version(self):
+        import desktop_execution
+        from unittest.mock import patch
+        scenario = {'experimental_execution': [POLICY, POLICY], 'teams': [{}, {}]}
+        probes = [{'event': 'native_execution_probe', 'stage': 'finished', 'side': side} for side in (0, 1)]
+        with patch.object(desktop_execution, 'execution_probe_error', return_value=None):
+            for version in (0x1b000000, 0x1b010000, 0x1b020001):
+                rows = [{'event': 'experimental_engine_version', 'after': version}, *probes]
+                desktop_execution.execution_receipts(rows, scenario)
+            rows = [{'event': 'experimental_engine_version', 'after': 0x1b030000}, *probes]
+            with self.assertRaises(ValueError):
+                desktop_execution.execution_receipts(rows, scenario)
+
+    def test_receipt_accepts_every_execution_adapter_tactic_version(self):
+        import json
+        import desktop_execution
+        from unittest.mock import patch
+        root = Path(__file__).resolve().parents[1]
+        scenario = {'experimental_execution': [POLICY, POLICY], 'teams': [{}, {}]}
+        probes = [{'event': 'native_execution_probe', 'stage': 'finished', 'side': side} for side in (0, 1)]
+        for name in ('steam_27_1_1', 'steam_27_2_0', 'xbox_27_1_1'):
+            version = int(json.loads((root / 'native' / f'{name}_adapter_version.json').read_text(encoding='utf8'))['tactic_version'], 16)
+            rows = [{'event': 'experimental_engine_version', 'after': version}, *probes]
+            with self.subTest(adapter=name), patch.object(desktop_execution, 'execution_probe_error', return_value=None):
+                desktop_execution.execution_receipts(rows, scenario)
+
     def test_probe_checks_actual_lineup_ca_and_roster_identity(self):
         team = {'players': [{'native_profile': {'current_ability': 150}} for _ in range(12)],
                 'roster_size': 12, 'lineup': list(range(11))}

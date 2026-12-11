@@ -139,11 +139,14 @@ def kickoffs(save, games, club, app, recordings, tmp, warnings):
         return
     pattern = re.compile(b'|'.join(re.escape(x) for x in markers))
     clubs = {c.uid:c.unique_id for c in save.clubs()}
-    prefix = bytes.fromhex('1b0100004c000002')
+    # A career carried over to a new patch can contain recordings from several builds.
+    prefixes = tuple(bytes.fromhex(version + '4c000002')
+                     for version in ('1b000000', '1b000100', '1b010000', '1b010001', '1b020000', '1b020001'))
+    recording_header = re.compile(b'|'.join(re.escape(prefix) for prefix in prefixes))
     header = bytes.fromhex('03016d6b702e0000')
     seen = set()
     def admit(payload, external):
-        if not payload.startswith(header + prefix):
+        if not payload.startswith(header) or not payload.startswith(prefixes, len(header)):
             return
         matches = list(pattern.finditer(payload))
         if len(matches) != 1 or len(markers[matches[0][0]]) != 1:
@@ -163,10 +166,12 @@ def kickoffs(save, games, club, app, recordings, tmp, warnings):
         game.update(kickoff=observed, recording=digest, recording_source='selected_pkm' if external else 'save')
     for entry in match_file_entries(save._container_index):
         raw = read_directory_entry(save._container_index, entry)
-        if entry.extension == '.apm' and raw.startswith(prefix,9):
+        if entry.extension == '.apm' and raw.startswith(prefixes,9):
             admit(header + raw[9:], False)
-        elif entry.extension == '.scm' and raw.count(prefix) == 1:
-            admit(header + raw[raw.index(prefix):], False)
+        elif entry.extension == '.scm':
+            start = recording_header.search(raw)
+            if start and not recording_header.search(raw, start.end()):
+                admit(header + raw[start.start():], False)
     if recordings:
         if not recordings.is_dir():
             raise ValueError('录像目录不存在')

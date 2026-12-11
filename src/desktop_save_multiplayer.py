@@ -116,7 +116,7 @@ def _read_manager_tactics(save):
         return None
     layouts = managed.find_managed_club_layouts(info.section_schemas, info.build)
     with context.section('humans') as humans, context.section('tactics_man') as section:
-        count, first = managed._first_human(humans, layouts.humans, info.file_name) or (0, 0)
+        count, first = managed.first_human(humans, layouts.humans, info.file_name) or (0, 0)
         if count != len(summary.managers):
             raise ReaderCheckError(f'{info.file_name}: 存档摘要与人类经理表的计数不一致')
         tactic_layout = tactics.find_tactics_layout(info.section_schemas.get('tactics_man'), info.build)
@@ -133,7 +133,7 @@ def _read_manager_tactics(save):
         index = context.club_index()
         for selector, section in groups.items():
             club = managed._chain_record_club(game_db, selector, index, info.game_date,
-                                               layouts.contracts, info.file_name)
+                                               layouts.contracts, info.file_name, summary_club_uid=None)
             if club is None:
                 continue
             staff_uid = managed._manager_staff_uid(game_db, selector, layouts.humans, layouts.staff)
@@ -192,7 +192,7 @@ def install_staff_reader(human_layouts):
     def read(game_db, humans, clubs, players, names, clock, layouts, filename):
         selectors = ()
         if layouts.humans in human_layouts:
-            header = managed._first_human(humans, layouts.humans, filename)
+            header = managed.first_human(humans, layouts.humans, filename)
             if header and header[0] > 1:
                 candidates = additional_selectors(humans)
                 if len(candidates) == len(set(candidates)) == header[0] - 1 and header[1] not in candidates:
@@ -204,13 +204,13 @@ def install_staff_reader(human_layouts):
         finally:
             excluded_people.reset(token)
 
-    def discover_ai_contracts(game_db, players, first, decoder, layouts, clubs):
+    def discover_ai_contracts(game_db, players, first, decoder, layouts, clubs, *, human_count=1):
         if selectors := excluded_people.get():
             # Discovery already skips the player ownership index and the first human.
             # Extend its membership filter only for confirmed additional human objects.
             excluded = dict.fromkeys((selector - 1 for selector in selectors), -1)
             players = replace(players, position_by_pindex=ChainMap(excluded, players.position_by_pindex))
-        return discover(game_db, players, first, decoder, layouts, clubs)
+        return discover(game_db, players, first, decoder, layouts, clubs, human_count=human_count)
 
     _save.read_staff = read
     staff.discover_contracts = discover_ai_contracts

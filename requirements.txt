@@ -1,2 +1,2 @@
-fmsave==0.9.0
+fmsave==0.18.2
 backports-zstd==1.8.0

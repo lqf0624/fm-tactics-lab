@@ -131,7 +131,7 @@ class DesktopWarmRunner(BatchRunner):
                 raise ValueError('进球事件与原生比分不一致')
         telemetry={}
         if task.get('event_telemetry',False):
-            if receipt['dll_sha256']!=fm27_event_telemetry.SUPPORTED_DLL:
+            if receipt['dll_sha256'] not in fm27_event_telemetry.SUPPORTED_DLLS:
                 raise ValueError('此游戏构建未验证逐事件导出')
             match_id=f"{path.parent.name}/{task['key']}"
             telemetry['event_telemetry']=fm27_event_telemetry.write_match(rows,path,match_id,task['position_names'])

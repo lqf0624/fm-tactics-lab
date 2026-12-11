@@ -97,11 +97,11 @@ static uint32_t person_key(unsigned char* player){
 static uint32_t packed_oi(const unsigned char* p){return p[0]|(p[1]<<8)|(p[2]<<16);}
 static void set_oi(unsigned char* p,uint32_t value){p[0]=(unsigned char)value;p[1]=(unsigned char)(value>>8);p[2]=(unsigned char)(value>>16);}
 static unsigned char* priority_list(unsigned char* manager,unsigned id){
-    if(id==0)return manager+0x8b8;
-    if(id==1)return manager+0x8d0;
-    if(id>=12&&id<20)return manager+0x7e0+(id-12)*24;
+    if(id==0)return manager+native_layout::mgr(0x8b8);
+    if(id==1)return manager+native_layout::mgr(0x8d0);
+    if(id>=12&&id<20)return manager+native_layout::mgr(0x7e0)+(id-12)*24;
     if(id>11)return nullptr;
-    return ((unsigned char*(*)(void*,unsigned char,signed char))at(0x31c27d0))(manager+0x6f0,5+(id-2)/2,(id-2)%2);
+    return ((unsigned char*(*)(void*,unsigned char,signed char))at(0x31c27d0))(manager+native_layout::mgr(0x6f0),5+(id-2)/2,(id-2)%2);
 }
 static bool valid_oi(uint32_t v){return !(v&~0x83f3fu)&&(v&7)<=2&&((v>>3)&7)<=2&&((v>>8)&7)<=3&&((v>>11)&7)<=3;}
 static unsigned char* routine_vector(unsigned char* manager,unsigned type){
@@ -110,7 +110,7 @@ static unsigned char* routine_vector(unsigned char* manager,unsigned type){
 }
 static unsigned char* routine(unsigned char* manager,unsigned encoded){
     if(encoded/16>=10||encoded%16>=3)return nullptr;
-    return ((unsigned char*(*)(void*,unsigned char,size_t))at(0x8da40))(manager+0x8f0,encoded/16,encoded%16);
+    return ((unsigned char*(*)(void*,unsigned char,size_t))at(0x8da40))(manager+native_layout::mgr(0x8f0),encoded/16,encoded%16);
 }
 static unsigned char* tactic_cell(unsigned char* manager,unsigned encoded,bool canonical=false){
     if(encoded/16>1||encoded%16>=11)return nullptr;
@@ -169,7 +169,7 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
     }
     unsigned char creator[2][0x28];bool changed[2]={false,false};
     for(unsigned side=0;side<2;side++){
-        auto team=*(unsigned char**)(match+0x15380+8*side);auto manager=*(unsigned char**)(team+0x630);
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+8*side);auto manager=*(unsigned char**)(team+native_layout::team(0x630));
         memcpy(creator[side],manager+native_layout::manager(0x18f8),0x28);
         for(unsigned i=0;i<26;i++)original_roster[side][i]=*(unsigned char**)(team+0x138+i*8);
     }
@@ -178,7 +178,7 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
     for(const auto& edit:scenario_edits){
         current_scenario_edit=edit;scenario_stage="records";
         if(edit.side>1)return false;
-        auto team=*(unsigned char**)(match+0x15380+8*edit.side);
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+8*edit.side);
         if(edit.kind==player_state_record){
             if(!season_state_supported || edit.side||edit.a||edit.b||edit.value!=1)return false;
             player_state_audit=true;
@@ -191,24 +191,24 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
             // from the old carrier's plan. Set the input plan for PI checks and export too.
             *(uint32_t*)(match+0xa3a)=edit.value;
             for(unsigned side=0;side<2;side++){
-                auto manager=*(unsigned char**)(*(unsigned char**)(match+0x15380+8*side)+0x630);
+                auto manager=*(unsigned char**)(*(unsigned char**)(match+native_layout::match(0x15380)+8*side)+native_layout::team(0x630));
                 for(auto offset:pi_policy_version_offsets)*(uint32_t*)(manager+native_layout::manager(0x1818)+offset)=edit.value;
             }
         }else if(edit.kind==61){
             if(edit.a>4||edit.b||edit.value>100)return false;
         }else if(edit.kind==17){
-            if(edit.value<11||edit.value>team[0x72d])return false;
+            if(edit.value<11||edit.value>team[native_layout::team(0x72d)])return false;
             // Apply eligibility after original preparation initializes all carrier slots.
         }else if(edit.kind==1){
-            if(edit.a>=team[0x72d]||edit.b>=69||edit.value>(edit.b<15?20u:100u))return false;
+            if(edit.a>=team[native_layout::team(0x72d)]||edit.b>=69||edit.value>(edit.b<15?20u:100u))return false;
             if(edit.b>=15&&!edit.value)return false;
             auto player=*(unsigned char**)(team+0x138+edit.a*8);
             if(!tactics_only)player[0x480+edit.b]=(unsigned char)edit.value;attributes++;
         }else if(edit.kind==18){
-            auto manager=*(unsigned char**)(team+0x630);auto cell=tactic_cell(manager,edit.a);if(!cell)return false;
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));auto cell=tactic_cell(manager,edit.a);if(!cell)return false;
             auto entry=instruction_entry(cell,true);entry[1]=0;*(uint32_t*)((unsigned char*)entry+16)=0;((unsigned char*)entry)[20]=255;
         }else if(edit.kind==15){
-            if(edit.a>=team[0x72d]||!profile_value(*(unsigned char**)(team+0x138+8*edit.a),edit.b,edit.value,!tactics_only,team))return false;
+            if(edit.a>=team[native_layout::team(0x72d)]||!profile_value(*(unsigned char**)(team+0x138+8*edit.a),edit.b,edit.value,!tactics_only,team))return false;
         }else if(edit.kind==2){
             const FM27TeamOption* selected=nullptr;
             for(const auto& option:fm27_team_options)if(option.group==edit.a&&option.value==edit.value)selected=&option;
@@ -220,10 +220,10 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
             changed[edit.side]=true;instructions++;
         }else if(edit.kind==64){
             if(!native_layout::steam_27_1||edit.a/16!=9||edit.b||edit.value>0xffffff)return false;
-            auto manager=*(unsigned char**)(team+0x630);auto obj=routine(manager,edit.a);if(!obj)return false;
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));auto obj=routine(manager,edit.a);if(!obj)return false;
             memcpy(obj+0x148,&edit.value,3);
         }else if(edit.kind==47){
-            auto manager=*(unsigned char**)(team+0x630);auto obj=routine(manager,edit.a);if(!obj||edit.value>255)return false;obj[0x15]=(unsigned char)edit.value;
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));auto obj=routine(manager,edit.a);if(!obj||edit.value>255)return false;obj[0x15]=(unsigned char)edit.value;
         }else if(edit.kind==60){
             if(edit.a>=128||edit.value>1)return false;
             bool known=false;for(auto option:fm27_team_options)if(option.bit&&option.bit==edit.a)known=true;if(known)return false;
@@ -232,7 +232,7 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
             if(edit.value<1||edit.value>7)return false;
             creator[edit.side][0x25]=(unsigned char)edit.value;changed[edit.side]=true;
         }else if(edit.kind==4||edit.kind==5||edit.kind==6||edit.kind==7){
-            auto manager=*(unsigned char**)(team+0x630);auto cell=tactic_cell(manager,edit.a);
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));auto cell=tactic_cell(manager,edit.a);
             if(!cell)return false;
             if(edit.kind==4){
                 uint64_t role=((uint64_t)edit.b<<32)|edit.value;bool valid=false;
@@ -251,7 +251,7 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
                 }
                 if(!valid)return false;
                 if(game_constraints[edit.side]&&edit.value){
-                    uint32_t status=0,position=*(uint32_t*)cell;auto version=(uint32_t*)(manager+0x1908);
+                    uint32_t status=0,position=*(uint32_t*)cell;auto version=(uint32_t*)(manager+native_layout::manager(0x1908)); // plan 0 + 0xf0: the plan's PI policy version
                     auto policy=(unsigned char(*)(unsigned,uint32_t*,uint64_t,uint32_t*,uint32_t*))at(edit.a/16?0x27740:0x47ff410);
                     if(!policy(edit.value,&position,*(uint64_t*)(cell+0x40),version,&status)||status!=0)return false;
                 }
@@ -267,32 +267,32 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
                 else *(uint32_t*)((unsigned char*)entry+16)=edit.value;
             }
         }else if(edit.kind==14){
-            auto manager=*(unsigned char**)(team+0x630);auto cell=tactic_cell(manager,edit.a);if(!cell)return false;
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));auto cell=tactic_cell(manager,edit.a);if(!cell)return false;
             uint64_t duty=((uint64_t)edit.b<<32)|edit.value;
             if(duty!=0&&duty!=2097152&&duty!=4194304&&duty!=8388608&&duty!=33554432&&duty!=67108864&&duty!=17179869184ULL)return false;
             *(uint64_t*)(cell+0x40)=(*(uint64_t*)(cell+0x40)&0xfffffffbf91fffffULL)|duty;
         }else if(edit.kind==20||edit.kind==21){
-            if(!valid_oi(edit.value))return false;auto manager=*(unsigned char**)(team+0x630);
+            if(!valid_oi(edit.value))return false;auto manager=*(unsigned char**)(team+native_layout::team(0x630));
             if(edit.kind==20){
-                auto other=*(unsigned char**)(match+0x15380+8*(1-edit.side));if(edit.a>=other[0x72d])return false;
+                auto other=*(unsigned char**)(match+native_layout::match(0x15380)+8*(1-edit.side));if(edit.a>=other[native_layout::team(0x72d)])return false;
                 set_oi(manager+native_layout::manager(0x16f8)+edit.a*3,edit.value);
             }else{
                 bool valid=false;for(auto p:fm27_positions)if(p==edit.a)valid=true;if(!valid)return false;
                 auto row=((unsigned char*(*)(void*,uint32_t))at(0x32e4380))(manager+native_layout::manager(0x1748),edit.a);set_oi(row,edit.value);
             }
         }else if(edit.kind==30){
-            auto manager=*(unsigned char**)(team+0x630);auto list=priority_list(manager,edit.a);if(!list)return false;
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));auto list=priority_list(manager,edit.a);if(!list)return false;
             if(edit.b==0xffffffff){*(void**)(list+8)=*(void**)list;}
             else{
-                if(edit.value>=team[0x72d]||edit.b>=26)return false;
+                if(edit.value>=team[native_layout::team(0x72d)]||edit.b>=26)return false;
                 uint32_t key=person_key(original_roster[edit.side][edit.value]);
                 if((*(uint32_t**)(list+8)-*(uint32_t**)list)!=edit.b)return false;
                 ((void(*)(void*,uint32_t,const uint32_t*,size_t))at(0x4bcffd0))(list,0xffffffff,&key,1);
             }
         }else if(edit.kind==46){
-            if(edit.a>2||edit.value>1)return false;auto manager=*(unsigned char**)(team+0x630);manager[native_layout::manager(0x16f0)+edit.a]=(unsigned char)edit.value;
+            if(edit.a>2||edit.value>1)return false;auto manager=*(unsigned char**)(team+native_layout::team(0x630));manager[native_layout::manager(0x16f0)+edit.a]=(unsigned char)edit.value;
         }else if(edit.kind==40){
-            auto manager=*(unsigned char**)(team+0x630);auto vec=routine_vector(manager,edit.a);
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));auto vec=routine_vector(manager,edit.a);
             if(!vec||edit.value<1||edit.value>3)return false;
             auto begin=*(unsigned char***)vec,end=*(unsigned char***)(vec+8);if(begin==end)return false;
             while(size_t(end-begin)>edit.value){auto obj=*--end;((void(*)(void*,unsigned))(*(void***)obj)[0])(obj,1);*(void**)(vec+8)=end;}
@@ -308,7 +308,7 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
                 begin=*(unsigned char***)vec;end=*(unsigned char***)(vec+8);
             }
         }else if(edit.kind>=41&&edit.kind<=45){
-            auto manager=*(unsigned char**)(team+0x630);auto obj=routine(manager,edit.a);if(!obj)return false;auto vt=*(void***)obj;
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));auto obj=routine(manager,edit.a);if(!obj)return false;auto vt=*(void***)obj;
             if(edit.kind==41){
                 if(edit.b==0){if(edit.value>2)return false;obj[0x14]=(unsigned char)edit.value;}
                 else if(edit.b==1||edit.b==2){
@@ -338,23 +338,23 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
                 if(!found&&edit.value){unsigned char value[3]={(unsigned char)g,(unsigned char)index,(unsigned char)edit.value};((void*(*)(void*,void*,const void*))at(0x4bbc470))(obj+0x130,end,value);}
             }
         }else if(edit.kind==31){
-            if(edit.value!=0xffffffff&&edit.value>=team[0x72d])return false;
-            auto manager=*(unsigned char**)(team+0x630);
-            *(uint32_t*)(manager+0x8e8)=edit.value==0xffffffff?0x4e554c4c:person_key(original_roster[edit.side][edit.value]);
+            if(edit.value!=0xffffffff&&edit.value>=team[native_layout::team(0x72d)])return false;
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));
+            *(uint32_t*)(manager+native_layout::mgr(0x8e8))=edit.value==0xffffffff?0x4e554c4c:person_key(original_roster[edit.side][edit.value]);
         }else if(edit.kind==13){
             if(edit.value>1)return false;
         }else if(edit.kind==12){
             if(edit.a>=11||edit.value>=11)return false;
-            auto manager=*(unsigned char**)(team+0x630);
+            auto manager=*(unsigned char**)(team+native_layout::team(0x630));
             // Serialized player -> OOP cell input, explicitly supplied when
             // importing a fresh recording; original preparation copies it.
             manager[native_layout::manager(0x1fb4)+edit.a]=(unsigned char)edit.value;
         }else if(edit.kind==11){
-            if(edit.a>=11||edit.value>=team[0x72d])return false;
+            if(edit.a>=11||edit.value>=team[native_layout::team(0x72d)])return false;
         }else if(edit.kind==10){
             if(edit.value>1)return false;
             if(!tactics_only){
-                auto manager=*(unsigned char**)(team+0x630);
+                auto manager=*(unsigned char**)(team+native_layout::team(0x630));
                 // Serialized manager input bit 0 selects the supplied-plan
                 // path (49dc330); low bits zero select AI regeneration (df500).
                 auto flags=(uint32_t*)(manager+native_layout::manager(0x30a0));
@@ -364,7 +364,7 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
     }
     for(unsigned side=0;side<2;side++)if(game_constraints[side]){
         scenario_stage="game_constraints";
-        auto team=*(unsigned char**)(match+0x15380+side*8);auto manager=*(unsigned char**)(team+0x630);
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+side*8);auto manager=*(unsigned char**)(team+native_layout::team(0x630));
         bool seen_mapping[11]={};for(unsigned i=0;i<11;i++){unsigned mapped=manager[native_layout::manager(0x1fb4)+i];if(mapped==255)mapped=i;if(mapped>=11||seen_mapping[mapped])return false;seen_mapping[mapped]=true;}
         uint64_t bits=0;memcpy(&bits,creator[side],8);
         if(((bits>>25&1)&&(bits&0x70000000ULL))||((bits>>26&1)&&(bits&0x30000000ULL))||((bits>>27&1)&&(bits&0x50000000ULL)))return false;
@@ -379,21 +379,21 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
     }
     for(unsigned side=0;side<2;side++){
         scenario_stage="lineup";
-        auto team=*(unsigned char**)(match+0x15380+8*side);unsigned lineup[11];bool requested=false,used[26]={};
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+8*side);unsigned lineup[11];bool requested=false,used[26]={};
         for(unsigned i=0;i<11;i++)lineup[i]=i;
         for(auto e:scenario_edits)if(e.kind==11&&e.side==side){lineup[e.a]=e.value;requested=true;}
         if(requested){
             for(auto i:lineup){if(used[i])return false;used[i]=true;}
             unsigned dest=0;for(auto i:lineup)*(unsigned char**)(team+0x138+8*dest++)=original_roster[side][i];
-            for(unsigned i=0;i<team[0x72d];i++)if(!used[i])*(unsigned char**)(team+0x138+8*dest++)=original_roster[side][i];
+            for(unsigned i=0;i<team[native_layout::team(0x72d)];i++)if(!used[i])*(unsigned char**)(team+0x138+8*dest++)=original_roster[side][i];
         }
     }
     // Set the actual serialized input plans BEFORE native preparation. The
     // live-change API also rebuilds positions and is inappropriate for loading
     // an initial scenario. Leave compilation/normalization to native prepare.
     for(unsigned side=0;side<2;side++)if(changed[side]&&!tactics_only){
-        auto team=*(unsigned char**)(match+0x15380+8*side);
-        auto manager=*(unsigned char**)(team+0x630);
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+8*side);
+        auto manager=*(unsigned char**)(team+native_layout::team(0x630));
         for(unsigned offset:{native_layout::manager(0x18f8u),native_layout::manager(0x20a0u),native_layout::manager(0x2848u)}){
             memcpy(manager+offset,creator[side],16);
             manager[offset+0x25]=creator[side][0x25];
@@ -405,17 +405,17 @@ static bool apply_scenario(unsigned char* match,bool tactics_only=false){
 static bool verify_scenario(unsigned char* match){
     if(scenario_file.empty())return true;
     for(const auto& edit:scenario_edits){
-        auto team=*(unsigned char**)(match+0x15380+8*edit.side);
-        auto manager=*(unsigned char**)(team+0x630);
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+8*edit.side);
+        auto manager=*(unsigned char**)(team+native_layout::team(0x630));
         if(edit.kind==62){
             if(*(uint32_t*)(match+0xa3a)!=edit.value)return false;
             for(unsigned side=0;side<2;side++){
-                auto prepared=*(unsigned char**)(*(unsigned char**)(match+0x15380+8*side)+0x630);
+                auto prepared=*(unsigned char**)(*(unsigned char**)(match+native_layout::match(0x15380)+8*side)+native_layout::team(0x630));
                 for(auto offset:pi_policy_version_offsets)if(*(uint32_t*)(prepared+native_layout::manager(0x1818)+offset)!=edit.value)return false;
             }
         }
         if(edit.kind==1){auto player=original_roster[edit.side][edit.a];if(player[0x480+edit.b]!=edit.value)return false;}
-        if(edit.kind==17&&team[0x72d]!=edit.value)return false;
+        if(edit.kind==17&&team[native_layout::team(0x72d)]!=edit.value)return false;
         if(edit.kind==18){
             auto cell=tactic_cell(manager,edit.a);auto entry=instruction_entry(cell,false);uint64_t expected=0;
             for(auto setting:scenario_edits)if(setting.kind==6&&setting.side==edit.side&&setting.a==edit.a&&setting.value)expected|=1ULL<<setting.value;
@@ -435,7 +435,7 @@ static bool verify_scenario(unsigned char* match){
         if(edit.kind==46){
             if(manager[native_layout::manager(0x16f0)+edit.a]!=edit.value)return false;
             uint32_t expected=edit.a==2?(edit.value?0x54464c4f:0x54465348):(edit.value?0x544f574c:0x544f5242);
-            auto actual=((uint32_t(*)(void*,unsigned char,unsigned char,size_t))at(0x1ba2a30))(manager+0x8f0,9,edit.a,0);
+            auto actual=((uint32_t(*)(void*,unsigned char,unsigned char,size_t))at(0x1ba2a30))(manager+native_layout::mgr(0x8f0),9,edit.a,0);
             if(actual!=expected)return false;
             fprintf(log_file,"{\"event\":\"native_throw_strategy_verified\",\"side\":%u,\"zone\":%u,\"preset\":%u}\n",edit.side,edit.a,actual);
         }
@@ -465,7 +465,7 @@ static bool verify_scenario(unsigned char* match){
             }
         }
         if(edit.kind==31&&edit.value!=0xffffffff){
-            unsigned slot=manager[0x34e5];if(slot>=11||*(unsigned char**)(team+0x138+slot*8)!=original_roster[edit.side][edit.value])return false;
+            unsigned slot=manager[native_layout::manager(0x34e5)];if(slot>=11||*(unsigned char**)(team+0x138+slot*8)!=original_roster[edit.side][edit.value])return false;
             fprintf(log_file,"{\"event\":\"native_captain_verified\",\"side\":%u,\"player_slot\":%u,\"person_key\":%u}\n",edit.side,slot,person_key(original_roster[edit.side][edit.value]));
         }
         if(edit.kind==11&&*(unsigned char**)(team+0x138+edit.a*8)!=original_roster[edit.side][edit.value])return false;
@@ -504,7 +504,7 @@ static bool verify_scenario(unsigned char* match){
     }
     unsigned oi_checks=0;
     for(unsigned side=0;side<2;side++){
-        auto own=*(unsigned char**)(match+0x15380+8*side),other=*(unsigned char**)(match+0x15380+8*(1-side));auto manager=*(unsigned char**)(own+0x630);
+        auto own=*(unsigned char**)(match+native_layout::match(0x15380)+8*side),other=*(unsigned char**)(match+native_layout::match(0x15380)+8*(1-side));auto manager=*(unsigned char**)(own+native_layout::team(0x630));
         for(unsigned i=0;i<11;i++){
             auto player=*(unsigned char**)(other+0x138+i*8);uint32_t position=*(uint32_t*)(player+native_layout::player_input(0xce0));unsigned char actual[3]={};
             ((void(*)(void*,void*,uint64_t,uint32_t*))at(0x493a280))(manager+native_layout::manager(0x16f8),actual,i,&position);
@@ -518,7 +518,7 @@ static bool verify_scenario(unsigned char* match){
     // Read the state copied into the actual MATCH_PLAYER objects, rather than
     // only the manager's input/canonical plans. OOP cells are permuted per player.
     for(unsigned side=0;side<2;side++){
-        auto team=*(unsigned char**)(match+0x15380+side*8);auto manager=*(unsigned char**)(team+0x630);
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+side*8);auto manager=*(unsigned char**)(team+native_layout::team(0x630));
         for(unsigned i=0;i<11;i++){
             auto player=*(unsigned char**)(team+0x138+i*8);unsigned mapped=manager[native_layout::manager(0x1fb4)+i];if(mapped==255)mapped=i;
             if(mapped>=11)return false;
@@ -534,7 +534,7 @@ static bool verify_scenario(unsigned char* match){
         }
     }
     for(unsigned side=0;side<2;side++)for(unsigned phase=0;phase<2;phase++){
-        auto team=*(unsigned char**)(match+0x15380+side*8);auto manager=*(unsigned char**)(team+0x630);uint64_t lo=0,hi=0;
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+side*8);auto manager=*(unsigned char**)(team+native_layout::team(0x630));uint64_t lo=0,hi=0;
         for(auto group:fm27_team_instruction_phases)if(group.phase==phase)for(auto option:fm27_team_options)if(option.group==group.group&&option.bit&&(manager[native_layout::manager(0x18f8)+option.bit/8]>>(option.bit%8)&1)){
             if(option.bit<64)lo|=1ULL<<option.bit;else hi|=1ULL<<(option.bit-64);
         }
@@ -570,19 +570,21 @@ static void dump_match_input(unsigned char* match){
             auto vt=*(uint64_t**)p;for(int i=0;i<8;i++)fprintf(f,"%s%llu",i?",":"",vt[i]-(uintptr_t)native_base);fputs("]},",f);
         }
     };
-    fputs("{\"objects\":[",f);objects("match",match,0x155b0);
-    auto queued_begin=*(unsigned char**)(match+0x14800),queued_end=*(unsigned char**)(match+0x14808);
+    fputs("{\"objects\":[",f);objects("match",match,native_layout::match(0x155b0));
+    auto queued_begin=*(unsigned char**)(match+native_layout::match(0x14800)),queued_end=*(unsigned char**)(match+native_layout::match(0x14808));
     if(queued_end-queued_begin>0&&queued_end-queued_begin<65536)objects("queued",queued_begin,queued_end-queued_begin);
-    for(unsigned side=0;side<2;side++){auto team=*(unsigned char**)(match+0x15380+8*side);objects(side?"away":"home",team,0x738);objects(side?"away_player0":"home_player0",*(unsigned char**)(team+0x138),native_layout::player_runtime(0x1e60));}
+    for(unsigned side=0;side<2;side++){auto team=*(unsigned char**)(match+native_layout::match(0x15380)+8*side);objects(side?"away":"home",team,native_layout::team(0x738));objects(side?"away_player0":"home_player0",*(unsigned char**)(team+0x138),native_layout::player_runtime(0x1e60));}
     fputs("null],\"teams\":[",f);
     for(unsigned side=0;side<2;side++){
-        auto team=*(unsigned char**)(match+0x15380+8*side);
-        unsigned count=team[0x72d];if(count>26)ExitProcess(106);
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+8*side);
+        unsigned count=team[native_layout::team(0x72d)];if(count>26)ExitProcess(106);
         fprintf(f,"%s{\"side\":%u,\"count\":%u,\"header_hex\":",side?",":"",side,count);hex(team,0x138);
-        auto manager=*(unsigned char**)(team+0x630);
+        auto manager=*(unsigned char**)(team+native_layout::team(0x630));
         fputs(",\"creator_hex\":",f);hex(manager+native_layout::manager(0x2848),0x28);
         fprintf(f,",\"manager_input_flags\":%u",*(uint32_t*)(manager+native_layout::manager(0x30a0)));
         fputs(",\"manager_tactical_hex\":",f);hex(manager+0x2e0,0x2c30);
+        // Build-correct copy of the phase mapping the history-plan reader needs from the dump above.
+        fputs(",\"oop_mapping_hex\":",f);hex(manager+native_layout::manager(0x1fb4),11);
         fputs(",\"tactical_slots\":[",f);
         for(unsigned phase=0;phase<2;phase++){
             fprintf(f,"%s[",phase?",":"");
@@ -596,13 +598,13 @@ static void dump_match_input(unsigned char* match){
         fputs("],\"taker_lists\":[",f);
         unsigned list_index=0;
         for(unsigned off:{0u,0x18u,0x30u,0x48u,0x60u,0x78u,0x90u,0xa8u,0xc0u,0xd8u,0xf0u,0x108u,0x120u,0x138u,0x150u,0x168u,0x180u,0x198u,0x1c8u,0x1e0u}){
-            auto v=manager+0x6f0+off;auto begin=*(uint32_t**)v,end=*(uint32_t**)(v+8);
+            auto v=manager+native_layout::mgr(0x6f0)+off;auto begin=*(uint32_t**)v,end=*(uint32_t**)(v+8);
             if(end-begin>10000)ExitProcess(106);
             fprintf(f,"%s{\"offset\":%u,\"players\":[",list_index++?",":"",off);
             for(auto p=begin;p<end;p++)fprintf(f,"%s%u",p==begin?"":",",*p);fputs("]}",f);
         }
         fputs("],\"routine_objects\":[",f);unsigned found=0;
-        for(unsigned off=0x8f0;off<native_layout::manager(0x16f8);off+=8){auto type=native_type(manager+off);if(type&&strstr(type,"SET_PIECE")){
+        for(unsigned off=native_layout::mgr(0x8f0);off<native_layout::manager(0x16f8);off+=8){auto type=native_type(manager+off);if(type&&strstr(type,"SET_PIECE")){
             fprintf(f,"%s{\"offset\":%u,\"type\":\"%s\",\"vtable_rva\":%llu,\"data\":",found++?",":"",off,type,*(uint64_t*)(manager+off)-(uintptr_t)native_base);hex(manager+off,96);fputc('}',f);
         }}fputc(']',f);
         fputs(",\"routine_variants\":[",f);
@@ -676,8 +678,9 @@ static bool known_image(const fs::path& path){
 #else
     if(!compatible_image(path)||!fingerprint_image(path))return false;
 #endif
-    season_state_supported=native_layout::steam_27_1_1 && (!strcmp(native_image_sha256,compat_reference_sha256) ||
-        !strcmp(native_image_sha256,"9a9a68c2fa0a6709fa9a47e97d9d83beba0021be7bf07af5e0f265603e1d6d11"));
+    season_state_supported=(native_layout::steam_27_2_0 && !strcmp(native_image_sha256,compat_reference_sha256)) ||
+        (native_layout::steam_27_1_1 && (!strcmp(native_image_sha256,compat_reference_sha256) ||
+        !strcmp(native_image_sha256,"9a9a68c2fa0a6709fa9a47e97d9d83beba0021be7bf07af5e0f265603e1d6d11")));
     fprintf(log_file,"{\"event\":\"native_season_state_capability\",\"supported\":%s}\n",season_state_supported?"true":"false");
     fprintf(log_file,"{\"event\":\"native_match_importance_capability\",\"supported\":%s}\n",
             locate_match_importance(path)?"true":"false");fflush(log_file);
@@ -812,19 +815,19 @@ static int native_match(void* interface_object){
     // recording argument (a84f35..a84f42); preserve that ownership contract.
     InterlockedIncrement((volatile LONG*)((unsigned char*)native_stream+8));
     reference=native_stream;
-    auto match=(unsigned char*)((void*(*)(size_t))at(0xa9fff0))(0x155b0);
+    auto match=(unsigned char*)((void*(*)(size_t))at(0xa9fff0))(native_layout::match(0x155b0));
     ((void*(*)(void*))at(0x15d080))(match);
     memcpy(duel_competition_defaults,match+0x678,0x30);
     fprintf(log_file,"{\"event\":\"native_match_constructed\"}\n");fflush(log_file);
     // Same derived benchmark class and thread context as original a84f12/a84f89.
-    *(void**)match=at(0x4d8e888);match[0x155a0]=0;
+    *(void**)match=at(0x4d8e888);match[native_layout::match(0x155a0)]=0;
     auto slots=(void**)__readgsqword(0x58);
     // Read the TLS-index RVA from the PE TLS directory rather than assuming it.
     auto dos=(IMAGE_DOS_HEADER*)native_base;auto nt=(IMAGE_NT_HEADERS64*)(native_base+dos->e_lfanew);
     auto tls_directory=(IMAGE_TLS_DIRECTORY64*)(native_base+nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_TLS].VirtualAddress);
     auto index=*(unsigned int*)tls_directory->AddressOfIndex;
     auto tls=(unsigned char*)slots[index];
-    if(!tls[0x4b8])((void(*)())at(0x4941140))();
+    if(!tls[native_layout::tls_flag()])((void(*)())at(0x4941140))();
     struct {void* match;uint64_t flags;} match_thread_context={match,0};
     *(void**)(tls+0x838)=&match_thread_context;
     auto accepted=((unsigned char(*)(void*,void*,void*,unsigned int))at(0x4bab520))(match,&reference,interface_object,0);
@@ -870,9 +873,9 @@ static int native_match(void* interface_object){
     timing_ready=GetTickCount64();
     if(!verify_match_importance(match))desktop_finish_and_exit(109);
     for(const auto& edit:scenario_edits)if(edit.kind==17){
-        auto team=*(unsigned char**)(match+0x15380+8*edit.side);
-        if(edit.value<11||edit.value>team[0x72d])desktop_finish_and_exit(108);
-        auto original_count=team[0x72d];team[0x72d]=(unsigned char)edit.value;
+        auto team=*(unsigned char**)(match+native_layout::match(0x15380)+8*edit.side);
+        if(edit.value<11||edit.value>team[native_layout::team(0x72d)])desktop_finish_and_exit(108);
+        auto original_count=team[native_layout::team(0x72d)];team[native_layout::team(0x72d)]=(unsigned char)edit.value;
         fprintf(log_file,"{\"event\":\"native_match_roster_committed\",\"side\":%u,\"carrier_count\":%u,\"participants\":%u,\"after_original_preparation\":true}\n",edit.side,original_count,edit.value);fflush(log_file);
     }
     if(!verify_scenario(match)){fprintf(log_file,"{\"event\":\"scenario_readback_mismatch\"}\n");fflush(log_file);desktop_finish_and_exit(109);}
@@ -884,11 +887,11 @@ static int native_match(void* interface_object){
     }
     desktop_player_state_snapshot(match,"prepared");
     if(!player_state_audit)desktop_initial_state_snapshot(match);
-    fprintf(log_file,"{\"event\":\"native_preparation_returned\",\"gates\":[%u,%u,%u]}\n",match[0x15570],match[0x1556e],match[0x15575]);fflush(log_file);
-    if(match[0x15570]!=1||match[0x1556e]!=1||match[0x15575]==0)desktop_finish_and_exit(89);
+    fprintf(log_file,"{\"event\":\"native_preparation_returned\",\"gates\":[%u,%u,%u]}\n",match[native_layout::match(0x15570)],match[native_layout::match(0x1556e)],match[native_layout::match(0x15575)]);fflush(log_file);
+    if(match[native_layout::match(0x15570)]!=1||match[native_layout::match(0x1556e)]!=1||match[native_layout::match(0x15575)]==0)desktop_finish_and_exit(89);
     desktop_stats_snapshot(match,"prepared");
     if(!desktop_events_start(match))desktop_finish_and_exit(181);
-    auto score_context=*(unsigned char**)(match+0x14ea0);auto result=*(void**)(score_context+0x18);
+    auto score_context=*(unsigned char**)(match+native_layout::match(0x14ea0));auto result=*(void**)(score_context+0x18);
     auto score=(unsigned char*(*)(void*,unsigned int))(*(void***)result)[5];
     desktop_episode_init();
     int previous_home=*score(result,0),previous_away=*score(result,1);
@@ -896,21 +899,24 @@ static int native_match(void* interface_object){
     if(previous_home||previous_away)desktop_finish_and_exit(97);
     int observed_setpiece[2]={-1,-1};
     int previous_phase[2]={-1,-1};unsigned phase_changes[2]={};uint64_t phase_samples[2][2]={};
-    const bool read_condition=player_state_audit && !desktop_event_details_disabled;
+    const bool season_audit=player_state_audit && !desktop_event_details_disabled;
+    const bool condition_endpoints=season_state_supported && !desktop_event_details_disabled;
     int condition_bucket=-1;
     DesktopMinutesObserver minutes;
-    if(read_condition)minutes.begin(match);
+    if(season_audit)minutes.begin(match);
     for(unsigned iteration=0;iteration<100000;iteration++){
-        int tick=*(int*)(match+0x154ec);unsigned flags=*(unsigned*)(match+0x15500);
-        int clock=*(int*)(match+0x15464);
-        if(read_condition)minutes.observe(match,clock);
-        if(read_condition && clock>=0 &&
-           (clock/(15*240)>condition_bucket || (flags&4))){
+        int tick=*(int*)(match+native_layout::match(0x154ec));unsigned flags=*(unsigned*)(match+native_layout::match(0x15500));
+        int clock=*(int*)(match+native_layout::match(0x15464));
+        if(season_audit)minutes.observe(match,clock);
+        // Full matches need only kickoff and final condition. Season runs also
+        // observe the intervening 15-minute samples for recovery analysis.
+        if(condition_endpoints && clock>=0 &&
+           (condition_bucket<0 || (flags&4) || (season_audit && clock/(15*240)>condition_bucket))){
             condition_bucket=clock/(15*240);
             desktop_live_condition(match,clock,tick,(flags&4)!=0);
         }
         for(unsigned side=0;side<2;side++){
-            auto team=*(unsigned char**)(match+0x15380+side*8);int code=*(int*)(team+0x718);unsigned phase=code==0?0:1;phase_samples[side][phase]++;
+            auto team=*(unsigned char**)(match+native_layout::match(0x15380)+side*8);int code=*(int*)(team+native_layout::team(0x718));unsigned phase=code==0?0:1;phase_samples[side][phase]++;
             if(previous_phase[side]!=(int)phase){
                 previous_phase[side]=phase;phase_changes[side]++;
                 if(phase_changes[side]<=8){
@@ -920,12 +926,12 @@ static int native_match(void* interface_object){
             }
         }
         int home=*score(result,0),away=*score(result,1);
-        unsigned deadball=match[0x12d70];
+        unsigned deadball=match[native_layout::match(0x12d70)];
         if(deadball>=1&&deadball<=13&&(0x1f99u>>(deadball-1)&1u)){
             unsigned attacking_type=((unsigned char*)at(0x4f437f0))[deadball-1];
-            auto taking=*(unsigned char**)(match+0x12d50);
+            auto taking=*(unsigned char**)(match+native_layout::match(0x12d50));
             for(unsigned side=0;side<2;side++){
-                auto team=*(unsigned char**)(match+0x15380+8*side);auto manager=*(unsigned char**)(team+0x630);
+                auto team=*(unsigned char**)(match+native_layout::match(0x15380)+8*side);auto manager=*(unsigned char**)(team+native_layout::team(0x630));
                 unsigned type=attacking_type-(team==taking?0:5);
                 unsigned variant=((unsigned(*)(void*,unsigned char))at(0x26b0c00))(manager,(unsigned char)type);
                 if(variant>=3)continue;auto obj=routine(manager,type*16+variant);if(!obj)continue;
@@ -937,7 +943,7 @@ static int native_match(void* interface_object){
             }
         }else observed_setpiece[0]=observed_setpiece[1]=-1;
         if(home!=previous_home||away!=previous_away){
-            fprintf(log_file,"{\"event\":\"observed_score_change\",\"tick\":%d,\"clock\":%d,\"score\":[%d,%d],\"observation_step\":%d}\n",tick,*(int*)(match+0x15464),home,away,tick_step);fflush(log_file);
+            fprintf(log_file,"{\"event\":\"observed_score_change\",\"tick\":%d,\"clock\":%d,\"score\":[%d,%d],\"observation_step\":%d}\n",tick,*(int*)(match+native_layout::match(0x15464)),home,away,tick_step);fflush(log_file);
             previous_home=home;previous_away=away;
         }
         desktop_check_cancel();
@@ -953,10 +959,10 @@ static int native_match(void* interface_object){
             micro_finish(match);
             auto now=GetTickCount64();
             fprintf(log_file,"{\"event\":\"native_timings\",\"load_ms\":%llu,\"activation_ms\":%llu,\"input_bootstrap_ms\":%llu,\"preparation_ms\":%llu,\"simulation_ms\":%llu,\"total_ms\":%llu}\n",timing_loaded-timing_start,timing_active-timing_loaded,timing_prepare-timing_active,timing_ready-timing_prepare,now-timing_ready,now-timing_start);
-            auto context=*(unsigned char**)(match+0x14ea0);auto result=*(void**)(context+0x18);
+            auto context=*(unsigned char**)(match+native_layout::match(0x14ea0));auto result=*(void**)(context+0x18);
             auto vtable=*(void***)result;auto score=(unsigned char*(*)(void*,unsigned int))vtable[5];
             auto home=score(result,0),away=score(result,1);
-            fprintf(log_file,"{\"event\":\"natural_match_finished\",\"full_match_completed\":true,\"runtime\":\"native_library_host\",\"extracted_engine\":false,\"tick\":%d,\"clock\":%d,\"score\":[%d,%d]}\n",tick,*(int*)(match+0x15464),home?*home:-1,away?*away:-1);fflush(log_file);
+            fprintf(log_file,"{\"event\":\"natural_match_finished\",\"full_match_completed\":true,\"runtime\":\"native_library_host\",\"extracted_engine\":false,\"tick\":%d,\"clock\":%d,\"score\":[%d,%d]}\n",tick,*(int*)(match+native_layout::match(0x15464)),home?*home:-1,away?*away:-1);fflush(log_file);
             // Native globals retain stack-owned ICU/context buffers. End the
             // isolated child after committing the result, before those buffers
             // are destroyed and before DLL detach can use invalid state.
@@ -982,8 +988,8 @@ static int native_match(void* interface_object){
         if(tick>=47995){fprintf(log_file,"{\"event\":\"watchdog_boundary_rejected\"}\n");fflush(log_file);desktop_finish_and_exit(90);}
         int target=std::min(tick+tick_step,47995);
         ((void(*)(void*,unsigned int,int))at(0x4764ac0))(match,1,target);
-        int after=*(int*)(match+0x154ec);
-        if(iteration%4096==0){fprintf(log_file,"{\"event\":\"native_match_progress\",\"tick\":%d,\"clock\":%d}\n",after,*(int*)(match+0x15464));fflush(log_file);}
+        int after=*(int*)(match+native_layout::match(0x154ec));
+        if(iteration%4096==0){fprintf(log_file,"{\"event\":\"native_match_progress\",\"tick\":%d,\"clock\":%d}\n",after,*(int*)(match+native_layout::match(0x15464)));fflush(log_file);}
         if(after==tick){fprintf(log_file,"{\"event\":\"native_match_stalled\",\"tick\":%d}\n",tick);fflush(log_file);desktop_finish_and_exit(91);}
     }
     desktop_finish_and_exit(92);

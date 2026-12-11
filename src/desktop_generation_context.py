@@ -44,11 +44,8 @@ def export(folder):
     import desktop_save_compat
     desktop_save_compat.install()
     import fmsave
-    from fmsave import _version
     from desktop_generation_team_table import from_save
     from desktop_storage import bounded_output
-    _version.FM27_FRAME_DECOMPRESSED_CAP=768*1024**2
-    _version.FM27_TOTAL_DECOMPRESSED_CAP=1536*1024**2
     folder=Path(folder);bounded_output(folder)
     inputs=json.loads((folder/'generation_inputs.json').read_text(encoding='utf8'))
     source=Path(inputs['source']);before=source.stat()

@@ -98,7 +98,7 @@ def main():
     app.event_telemetry_requested(dict(event_telemetry=args.event_telemetry), True)
     if not any(row.get("event") == "native_season_state_capability" and row.get("supported") is True
                for row in app.ENGINE_COMPATIBILITY.get("diagnostics", [])):
-        parser.error("当前游戏或运行时不支持赛季状态回读。请选择支持的 Steam 27.1.1 安装和带赛季组件的运行时。")
+        parser.error("当前游戏或运行时不支持赛季状态回读。请选择支持的 Steam 27.1.1 或 27.2.0 安装和带赛季组件的运行时。")
     from fm27_schedule_roster import select, RotationPolicy
     from fm27_schedule_recovery import predict, signed, models
     lib=app.SAVE_LIBRARY

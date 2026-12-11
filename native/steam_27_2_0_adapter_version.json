@@ -1,0 +1,14 @@
+{
+  "version": "27.2.0+2531741",
+  "reference_dll_sha256": "c986c4696bd672d0e78491d51fd5fb141268cfabc5fc13256879e54a1b2d95d4",
+  "mapped_references": 106,
+  "unmapped_references": [
+    "0xfb2580",
+    "0x4a7c550"
+  ],
+  "tactic_version": "1b020001",
+  "native_worker_protocol": 2,
+  "session_scope": "remaining_batch_lane",
+  "execution_context_reset": true,
+  "max_worker_jobs": 1000000
+}

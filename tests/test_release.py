@@ -6,6 +6,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +21,34 @@ class ReleaseTests(unittest.TestCase):
         cls.temp_root = ROOT / 'build/test-temp'
         cls.temp_root.mkdir(parents=True, exist_ok=True)
 
+    def test_packaging_rejects_wrong_save_reader(self):
+        import build_exe
+        with patch.object(build_exe, 'distribution') as package:
+            package.return_value.version = '0.9.0'
+            with self.assertRaisesRegex(ValueError, 'Unexpected fmsave'):
+                build_exe.checked_dependency('fmsave')
+
+    def test_detailed_logging_hosts_must_match_current_sources_and_binary(self):
+        import build_native
+        with tempfile.TemporaryDirectory(dir=self.temp_root) as folder:
+            root = Path(folder)
+            sources = root / 'native'
+            sources.mkdir()
+            host = root / 'FM27Simulator.exe'
+            header = sources / 'native_statistics.h'
+            for path in (host, header, root / 'engine_compat_profile.json', root / 'adapter_version.json'):
+                path.write_bytes(b'original')
+            receipt = root / 'host-build.json'
+            with patch.object(build_native, 'ROOT', root):
+                for platform in ('steam', 'steam_27_1_1', 'steam_27_2_0', 'epic_27_1', 'xbox_27_1_1'):
+                    receipt.write_text(json.dumps(build_native.host_hashes(sources, root)), encoding='utf8')
+                    build_native.check_host_build(platform, root)
+                    for path in (header, host):
+                        path.write_bytes(b'changed')
+                        with self.assertRaisesRegex(ValueError, platform):
+                            build_native.check_host_build(platform, root)
+                        path.write_bytes(b'original')
+
     def test_public_profile_contains_only_fingerprints(self):
         profile = json.loads((ROOT / 'native/profile_metadata.json').read_text(encoding='utf8'))
         self.assertTrue(profile['ranges'])
@@ -29,6 +58,16 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(len(item['sha256']), 64)
         with self.assertRaisesRegex(ValueError, 'SHA256 mismatch'):
             restore_profile(profile, b'Not the original supported DLL')
+
+    def test_every_public_adapter_profile_contains_only_fingerprints(self):
+        for path in sorted((ROOT / 'native').glob('*profile_metadata.json')):
+            profile = json.loads(path.read_text(encoding='utf8'))
+            with self.subTest(profile=path.name):
+                self.assertTrue(profile['ranges'])
+                for item in profile['ranges']:
+                    self.assertNotIn('hex', item)
+                    self.assertGreater(item['size'], 0)
+                    self.assertEqual(len(item['sha256']), 64)
 
     def test_reconstructs_mapped_bytes_and_rejects_tampering(self):
         # Small synthetic PE: a file-backed section at RVA 0x1000.
@@ -99,7 +138,8 @@ class ReleaseTests(unittest.TestCase):
             root = Path(folder)
             native = root / 'fm27_native'
             for variant, platform in (('epic', 'epic'), ('epic_27_1', 'epic'),
-                                      ('steam_27_1_1', 'steam'), ('xbox_27_1_1', 'xbox')):
+                                      ('steam_27_1_1', 'steam'), ('steam_27_2_0', 'steam'),
+                                      ('xbox_27_1_1', 'xbox')):
                 profile = ROOT / 'native' / f'{variant}_profile_metadata.json'
                 adapter = native / variant
                 adapter.mkdir(parents=True)

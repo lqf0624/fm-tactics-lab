@@ -10,7 +10,7 @@ import subprocess
 from xml.etree import ElementTree
 
 LEASES = []
-NATIVE_ADAPTER_VARIANTS = {'steam_27_1_1': 'steam', 'epic_27_1': 'epic', 'epic': 'epic', 'xbox_27_1_1': 'xbox'}
+NATIVE_ADAPTER_VARIANTS = {'steam_27_2_0': 'steam', 'steam_27_1_1': 'steam', 'epic_27_1': 'epic', 'epic': 'epic', 'xbox_27_1_1': 'xbox'}
 
 
 def close_leases():

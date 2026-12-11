@@ -427,9 +427,14 @@ def write_report(out, report):
     details=''.join(f"<tr><td>{r['day']}</td><td>{r['uid']}</td><td>{labels[r['field']]}</td>"
                     f"<td>{r['predicted']}</td><td>{r['actual']}</td><td>{r['predicted']-r['actual']:+d}</td></tr>"
                     for r in report['comparisons'])
+    coverage_note = ''
+    if report['games'] and not report['kickoffs']:
+        coverage_note = ('<p>未匹配到这支球队的开球状态，体能、疲劳和士气参数保持不变。'
+                         '如果保存了同一生涯分支的原始 PKM 录像，可以选择录像目录再次校准。</p>')
     html=f"""<!doctype html><meta charset="utf-8"><title>生涯校准</title><h1>{escape(report['career'])} · 校准 v{report['version']}</h1>
 <p>存档日期 {report['as_of']}，已踢 {report['games']} 场，其中 {report['kickoffs']} 场有开球回读。
 逐人回测使用实际出场分钟和更新前的 v{report['compared_against']}，v0 为随包基线。未覆盖的分钟和状态保留未知。</p>
+{coverage_note}
 <table><tr><th>字段</th><th>覆盖</th><th>原参数留出平均绝对误差</th><th>候选误差</th><th>决定及分档误差</th></tr>{''.join(summary)}</table>
 <p>赛程档位按开球间隔划分，极端密集 &lt;72 小时，密集 72 至不足 96 小时，正常 ≥96 小时。真实终场至开球的休息时数未知。</p>
 <h2>伤病</h2><p>生涯中能与出场分钟对齐的比赛伤病 {number(h['linked_cases'])} 次，覆盖 {h['known_player_minutes']} 球员分钟。

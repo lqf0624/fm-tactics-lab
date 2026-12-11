@@ -48,6 +48,25 @@ test('result overview identifies both tactic snapshots and compares B with a com
  assert.equal(c.historyBaseline(now,c.history,false),null);
  assert.match(c.resultDelta(.1,.2,2,'',false,false),/neutral/);
 });
+test('win rate comments use the completed current tactic and strict band boundaries',()=>{
+ const c=context({});
+ vm.runInContext(fragment('experiment-results.js','function completedMatchResult','function historyBaseline'),c);
+ const job={status:'complete',metrics:{A:{n:20,win_rate:1},B:{n:20,win_rate:0}}};
+ const bands=[0,.3,.4,.5,.6,.7,.8,.9,1].map(rate=>{
+  job.metrics.B.win_rate=rate;
+  return c.winRateComment(job);
+ });
+ assert.equal(bands[0],'你就是胡雪飞再世吧');
+ assert.equal(new Set(bands).size,9);
+ assert.ok(bands.every(Boolean));
+ job.metrics.B.win_rate=.29999;
+ assert.equal(c.winRateComment(job),bands[0]);
+ job.status='running';
+ assert.equal(c.winRateComment(job),'');
+ job.status='complete';
+ job.metrics.B.n=0;
+ assert.equal(c.winRateComment(job),'');
+});
 test('late save status cannot overwrite a new import of the same cached save',async()=>{
  let oldReply,rendered=0,loaded=0;
  const c=context({saveMode:'save',saveReadGeneration:2,saveInfo:{id:'save'},saveTimer:0,saveClub:99,careerLeague:'',

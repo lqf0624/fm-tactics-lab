@@ -31,6 +31,7 @@
 .metric-delta.up{color:#8ed0af}
 .metric-delta.down{color:#ff9ba8}
 .metric-delta.neutral{color:var(--muted)}
+.win-rate-comment{margin-top:8px;font-size:12px;line-height:1.5;color:#d8baff;overflow-wrap:anywhere}
 .experiment-picker{background:var(--panel,#22242d);color:var(--text,#eee);border:1px solid var(--line,#62606c);width:min(540px,92vw);max-width:92vw}
 .experiment-picker input,.experiment-picker-list{width:100%;margin-top:12px}
 .experiment-picker-list{display:grid;gap:5px;max-height:47vh;overflow:auto}

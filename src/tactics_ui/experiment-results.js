@@ -6,6 +6,21 @@ function completedMatchResult(job){
  return job?.status==='complete'&&Number.isFinite(job.metrics?.B?.win_rate)&&job.metrics.B.n>0;
 }
 
+function winRateComment(job){
+ if(!completedMatchResult(job))return '';
+ const rate=job.metrics.B.win_rate;
+ if(rate<0||rate>1)return '';
+ if(rate<.3)return '你就是胡雪飞再世吧';
+ if(rate<.4)return '董事会决定再给你三场';
+ if(rate<.5)return '球迷群里还在为你吵架';
+ if(rate<.6)return '这套战术值得另存一份';
+ if(rate<.7)return '董事会连夜上调了你的解约金';
+ if(rate<.8)return '全论坛都在等你发战术包';
+ if(rate<.9)return '对手开始研究怎么逼平你了';
+ if(rate<1)return '瓜迪奥拉发来了好友申请';
+ return '全胜！球场门口准备立雕像了';
+}
+
 function historyBaseline(job, jobs, choice){
  if(!completedMatchResult(job)||choice===false)return null;
  const candidates=jobs.filter(other=>other.id!==job.id&&completedMatchResult(other)
@@ -54,6 +69,7 @@ function experimentOverview(job){
  const difference=(value,base,digits,suffix='',lowerIsBetter=false)=>previous?
   resultDelta(value,base,digits,suffix,lowerIsBetter,comparable):'';
  const side=job.experiment_type==='save_opponents'?'己方胜率':'主队胜率';
+ const comment=winRateComment(job);
  const scope=careerResultScope(job);
  const mode=baseline?(sameSample?'相同种子及对手样本':comparable?'不同种子或对手抽样，按独立结果比较':
   '比赛设置不同或旧记录缺少校验信息'):'';
@@ -64,7 +80,8 @@ function experimentOverview(job){
  return `${scope?`<h3 class="result-round-scope">主统计 · ${scope}</h3>`:''}
   <div class="metric-grid">
    <div class="card metric"><small>${side}</small><strong>${pct(current.win_rate)}${difference(current.win_rate*100,previous?.win_rate*100,1,' 个百分点')}</strong>
-    <div class="sub">95% 区间 ${pct(current.win_interval[0])} — ${pct(current.win_interval[1])}</div></div>
+    <div class="sub">95% 区间 ${pct(current.win_interval[0])} — ${pct(current.win_interval[1])}</div>
+    ${comment?`<div class="win-rate-comment">${comment}</div>`:''}</div>
    <div class="card metric"><small>胜 / 平 / 负</small><strong>${current.wins} <span class="muted">/ ${current.draws} / ${current.losses}</span></strong>
     <div class="sub">${current.n} 场有效完整比赛</div></div>
    <div class="card metric"><small>场均进球 / 失球</small><strong>${fmt(current.goals_for)}${difference(current.goals_for,previous?.goals_for,2)}

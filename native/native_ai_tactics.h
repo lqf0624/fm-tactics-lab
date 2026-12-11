@@ -51,7 +51,7 @@ static void desktop_read_ai_tactics(unsigned char* match){
     fprintf(log_file,"{\"event\":\"ai_table_boundary\",\"offset\":%llu,\"count\":%u,\"end\":%llu}\n",(unsigned long long)table_offset,compact_count,(unsigned long long)stream.cursor);fflush(log_file);
     if(stream.cursor+2>stream.size)desktop_finish_and_exit(197);
     auto presets=*(uint16_t*)(bytes.data()+stream.cursor);stream.cursor+=2;if(presets>512)desktop_finish_and_exit(197);
-    auto team=*(unsigned char**)(match+0x15380);auto manager=*(unsigned char**)(team+0x630);
+    auto team=*(unsigned char**)(match+native_layout::match(0x15380));auto manager=*(unsigned char**)(team+native_layout::team(0x630));
     for(unsigned i=0;i<presets;i++){
         auto start=stream.cursor;
         if(!((unsigned char(*)(void*,void**,unsigned char))at(0x161d20))(manager+native_layout::manager(0x1818),&reference,0)||stream.error)desktop_finish_and_exit(197);

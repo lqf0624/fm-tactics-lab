@@ -45,7 +45,7 @@ class RetestSourceTests(unittest.TestCase):
                     enabled_pool=lambda _:False,worker_limits=lambda:{'recommended':1,'maximum':8},
                     desktop_engine=SimpleNamespace(require_available=lambda _:None,sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()),
                     native_host=lambda:native/'FM27Simulator.exe',match_seeds=lambda data:('fixed',data['seeds']),
-                    ENGINE_COMPATIBILITY={'resource_fingerprint':'fixture'},ENGINE_DLL_SHA256='fixture',TELEMETRY_DLL='fixture',
+                    ENGINE_COMPATIBILITY={'resource_fingerprint':'fixture'},ENGINE_DLL_SHA256='fixture',TELEMETRY_DLLS={'fixture'},
                     secrets=SimpleNamespace(token_hex=lambda _:str(len(jobs))),RUNS=root/'runs',NATIVE=native,
                     datetime=datetime,phase_inputs=SimpleNamespace(pack=lambda s,_:s),CATALOG={},time=time,copy=copy,
                     experiment_name=lambda n,f:n or f,experiment_context=desktop_experiment_context,

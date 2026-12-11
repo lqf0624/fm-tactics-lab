@@ -69,7 +69,7 @@ $calibrate.Text = '从本次存档校准（含赛季中途存档）'
 $calibrate.SetBounds(165,435,330,28)
 $form.Controls.Add($calibrate)
 $telemetry = New-Object Windows.Forms.CheckBox
-$telemetry.Text = '导出逐事件日志（已验证的 Steam 27.1.1）'
+$telemetry.Text = '导出逐事件日志（Steam 27.1.1 / 27.2.0）'
 $telemetry.SetBounds(165,462,340,28)
 $form.Controls.Add($telemetry)
 $calibrate.Add_CheckedChanged({ $telemetry.Enabled = !$calibrate.Checked })

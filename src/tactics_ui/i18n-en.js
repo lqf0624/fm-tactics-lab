@@ -1,5 +1,16 @@
 // English presentation catalogue. Keys are source UI phrases, never native IDs.
 window.FM27English = {
+ "你就是胡雪飞再世吧": "Hu Xuefei, is that you?",
+ "董事会决定再给你三场": "The board has given you three more games.",
+ "球迷群里还在为你吵架": "The fans are still arguing about you.",
+ "这套战术值得另存一份": "This tactic is worth saving.",
+ "董事会连夜上调了你的解约金": "The board just doubled your release clause.",
+ "全论坛都在等你发战术包": "The whole forum wants your tactic file.",
+ "对手开始研究怎么逼平你了": "Your opponents are playing for a draw.",
+ "瓜迪奥拉发来了好友申请": "Pep just sent you a friend request.",
+ "全胜！球场门口准备立雕像了": "Perfect record! Time for a statue outside the ground.",
+ "全胜": "Perfect record",
+ "球场门口准备立雕像了": "Time for a statue outside the ground.",
  "上次读取存档中断": "The previous save import was interrupted",
  "请重新读取": "Read the save again",
  "历史实验": "Experiment history",

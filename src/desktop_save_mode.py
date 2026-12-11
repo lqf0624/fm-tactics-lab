@@ -1351,7 +1351,7 @@ class SaveLibrary:
         team=copy.deepcopy(self.app.DEFAULT['teams'][1])
         raw=bytes.fromhex(original['manager_tactical_hex'])
         plan={'team_bits':original['creator_hex'][:32],'mentality':bytes.fromhex(original['creator_hex'])[37],
-              'mapping':list(raw[0x1fb4-0x2e0:0x1fb4-0x2e0+11]),'phases':[]}
+              'mapping':list(bytes.fromhex(original['oop_mapping_hex']) if 'oop_mapping_hex' in original else raw[0x1fb4-0x2e0:0x1fb4-0x2e0+11]),'phases':[]}
         for phase in range(2):
             cells=[]
             for j,h in enumerate(original['tactical_slots'][phase]):

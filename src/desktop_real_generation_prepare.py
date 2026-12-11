@@ -17,10 +17,7 @@ def prepare(source,folder):
     import desktop_save_compat
     desktop_save_compat.install()
     import fmsave
-    from fmsave import _version
     from desktop_storage import bounded_output
-    _version.FM27_FRAME_DECOMPRESSED_CAP=768*1024**2
-    _version.FM27_TOTAL_DECOMPRESSED_CAP=1536*1024**2
     source=Path(source);folder=Path(folder);bounded_output(folder);folder.mkdir(parents=True,exist_ok=True)
     inputs=json.loads((folder/'generation_inputs.json').read_text(encoding='utf8'))
     with Path(inputs['source']).open('rb')as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()

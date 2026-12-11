@@ -1,7 +1,7 @@
 """Observed FM27 save layouts; extends exact registrations, never disables checks.
 
-Supported saves include the verified 27.0.x builds and both 27.1 Steam builds.
-The later builds use summary/game/humans/tactics schemas 31/47/24/26. Plan flag 2 also occurs
+Supported saves include the verified 27.0.x builds, both 27.1 Steam builds and Steam 27.2.0.
+The later builds use summary/game/humans/tactics schemas 31/47/24/26 (tactics 27 on 27.2.0). Plan flag 2 also occurs
 in native standalone FMF plans, and does not change the slot layout.
 Nonempty counted secondary slot maps are walked without changing native bytes.
 This adapter is installed only inside the private save-reader process.
@@ -10,12 +10,13 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 
-PROFILE = 'fm27-save-2486695-2511875-v15'
+PROFILE = 'fm27-save-2486695-2531741-v18'
 TACTIC_REVISIONS = {
     '27.0.1+2494687': b'\x00\x01\x00',
     '27.0.1+2503222': b'\x00\x01\x00',
     '27.1.0+2505117': b'\x01\x00\x00',
     '27.1.1+2511875': b'\x01\x00\x01',
+    '27.2.0+2531741': b'\x02\x00\x01',
 }
 LATER_BUILDS = ('27.0.0+2493426', *TACTIC_REVISIONS)
 FRAME_DECOMPRESSED_CAP = 768 * 1024**2
@@ -26,14 +27,23 @@ def install():
     vendor = Path(__file__).with_name('vendor')
     if vendor.is_dir() and str(vendor) not in sys.path:
         sys.path.insert(0, str(vendor))
-    from fmsave import _layouts, _version
-    from fmsave._layouts import ClubTableLayout, GameInfoLayout, HumansLayout, StaffLayout, TacticsLayout
+    from fmsave import _container, _layouts, _save, _version
+    from fmsave._layouts import ClubTableLayout, GameInfoLayout, HumansLayout, TacticsLayout
     if getattr(_layouts,'_fm27_desktop_profile',None)==PROFILE:
         return
-    _version.FM27_FRAME_DECOMPRESSED_CAP = FRAME_DECOMPRESSED_CAP
-    _version.FM27_TOTAL_DECOMPRESSED_CAP = TOTAL_DECOMPRESSED_CAP
-    original=_layouts.registered_layouts()
-    entries=[]
+    # fmsave now accepts absolute bounds on the container index.
+    read_index = _save.read_index
+    limits = _container.ContainerLimits(frame_decompressed_cap=FRAME_DECOMPRESSED_CAP,
+                                        total_decompressed_cap=TOTAL_DECOMPRESSED_CAP)
+
+    def read_desktop_index(path):
+        return read_index(path, limits=limits)
+
+    _save.read_index = read_desktop_index
+    original = _layouts.registered_layouts()
+    # Preserve the exact upstream overrides (including the 27.2 stadium table).
+    upstream = {(e.build, e.region, e.schema, type(e.layout)) for e in original}
+    entries = []
     for entry in original:
         if entry.build!='27.0.0+2486695':
             entries.append(entry)
@@ -45,17 +55,14 @@ def install():
             layout=replace(layout,alternate_signature=layout.user_signature[:-1]+b'\x02',
                            named_routines_supported=True)
         entries.append(replace(entry,layout=layout))
-        if isinstance(layout,GameInfoLayout) and entry.schema==47:
-            # Schema 47 in this build places the filename count two bytes later.
-            # Empty lists hid the offset error in earlier samples.
-            layout=replace(layout,filename_count_offset_after_db_version=167)
         for build in LATER_BUILDS:
+            if (build, entry.region, entry.schema, type(layout)) in upstream:
+                continue
             later=layout
-            if isinstance(layout,ClubTableLayout) and build.startswith('27.1.'):
-                # The full finance payload ends five bytes later in 27.1.
-                finance = layout.full_finance
-                tail = replace(finance[-1], lead_bytes=finance[-1].lead_bytes + 5)
-                later = replace(layout, full_finance=(*finance[:-1], tail))
+            if isinstance(layout,ClubTableLayout) and build.startswith('27.2.'):
+                # 27.2 uses the full finance tail already registered for 27.1.1.
+                later = next(e.layout for e in original if e.build == '27.1.1+2511875'
+                             and isinstance(e.layout, ClubTableLayout))
             if isinstance(layout,TacticsLayout) and build in TACTIC_REVISIONS:
                 # Match all three build bytes, separately from the plan flags.
                 revision = TACTIC_REVISIONS[build]
@@ -64,21 +71,39 @@ def install():
                 later=replace(layout,user_signature=signature(layout.user_signature),
                               preset_signature=signature(layout.preset_signature),
                               alternate_signature=signature(layout.alternate_signature))
-                if build.startswith('27.1.'):
+                if build.startswith(('27.1.', '27.2.')):
                     later = replace(later, routine_area_header_bytes=587)
+            if isinstance(layout,TacticsLayout) and build.startswith('27.2.'):
+                # 27.2.0 stores tactics_man as schema 27: the same block layout, the new build bytes
+                # in each signature, and two more bytes in an area the block walk does not parse.
+                entries.append(replace(entry,build=build,schema=27,layout=later))
+                continue
             entries.append(replace(entry,build=build,layout=later))
     registered=tuple(entries)
     _layouts.registered_layouts=lambda:registered
+    # fmsave can borrow another FM27 build's layout. Only accept the verified
+    # schema for a known build, as the plan signatures differ between patches.
+    from fmsave._errors import UnsupportedGameError
+    from fmsave.readers import tactics
+    schemas = {e.build: e.schema for e in registered
+               if isinstance(e.layout, TacticsLayout) and e.build in ('27.0.0+2486695', *LATER_BUILDS)}
+    find_tactics_layout = tactics.find_tactics_layout
+
+    def checked_tactics_layout(schema, build):
+        if build in schemas and schema is not None and schema != schemas[build]:
+            raise UnsupportedGameError(f'tactics_man schema {schema} is unsupported for build {build}')
+        return find_tactics_layout(schema, build)
+
+    tactics.find_tactics_layout = checked_tactics_layout
+    _save.find_tactics_layout = checked_tactics_layout
     _install_slot_map_reader(tuple(e.layout for e in registered
                                   if isinstance(e.layout,TacticsLayout)
                                   and e.build in ('27.0.0+2486695', *LATER_BUILDS)))
     _install_tactic_section_reader(tuple(e.layout for e in registered
                                        if isinstance(e.layout,TacticsLayout)
                                        and e.build in LATER_BUILDS))
-    _install_staff_code_reader(tuple(e.layout for e in registered
-                                    if isinstance(e.layout, StaffLayout)
-                                    and e.build in ('27.0.0+2486695', *LATER_BUILDS)))
     _install_calendar_reader()
+    _install_person_reader()
     read_game_info_facts=_version.read_game_info_facts
 
     def read_registered_game_info(container, schemas, version, known_build):
@@ -92,19 +117,12 @@ def install():
 
     _version.read_game_info_facts=read_registered_game_info
     from desktop_save_draft import read_summary
-    from desktop_save_multiplayer import install_staff_reader, read_career_summary
+    from desktop_save_multiplayer import install_staff_reader
     install_staff_reader(tuple(entry.layout for entry in registered
                                if isinstance(entry.layout, HumansLayout)
                                and entry.schema == 24 and entry.build in LATER_BUILDS))
-    original_clock = _version.read_summary_clock
+    # Upstream now reads the clock after all manager profiles.
     original_summary = _version.read_summary_facts
-
-    def read_registered_clock(data, layout, version):
-        if version.build in LATER_BUILDS:
-            career = read_career_summary(data, layout, version.build)
-            if career is not None:
-                return career.clock
-        return original_clock(data, layout, version)
 
     def read_registered_summary(container):
         try:
@@ -115,9 +133,37 @@ def install():
                 raise
             return draft[0]
 
-    _version.read_summary_clock = read_registered_clock
     _version.read_summary_facts = read_registered_summary
     _layouts._fm27_desktop_profile=PROFILE
+
+
+def _install_person_reader():
+    from fmsave.readers.players import PlayerDecoder
+    from fmsave.readers.player_scan import closing_person_header
+
+    decode_person = PlayerDecoder.decode_person
+
+    def read_person(self, game_db, record_offset, record_window_end, closing_header, *, pindex, uid):
+        person = decode_person(self, game_db, record_offset, record_window_end, closing_header,
+                               pindex=pindex, uid=uid)
+        if (person is not None or closing_header is None or closing_header.offset is not None
+                or not self.person_decoder.require_unique_candidate):
+            return person
+        # fmsave recovered a generated UID but left the end of the object unknown.
+        # A following type-4 object can add a second person to the search window.
+        # Narrow only the person lookup, never the contract or the UID checks.
+        following = closing_person_header(
+            game_db, pindex, record_offset + self.layout.decode_extent, record_window_end,
+            0, None, allocated_uid_minimum=self.layout.allocated_uid_minimum)
+        if following is None or following.uid != closing_header.uid or following.offset is None:
+            return None
+        kind_at = following.offset + 12
+        if kind_at >= record_window_end or game_db[kind_at] != 4:
+            return None
+        start = record_offset + self.person_window_start_offset
+        return self.person_decoder.decode(game_db, start, following.offset)
+
+    PlayerDecoder.decode_person = read_person
 
 
 def _install_calendar_reader():
@@ -131,10 +177,12 @@ def _install_calendar_reader():
             return decode_span(context)
         index = context._container_index
         limits = index.limits
-        # The named-entry total was checked when the save was opened. Its
-        # entries are not decompressed as part of this streamed calendar pass.
+        # The named entries have already passed their separate budget. fmsave
+        # now counts them again even for bounded reads. Keep the fingerprint,
+        # regions and all absolute/relative limits for this calendar-only pass.
+        calendar_index = replace(index, entries=())
         frames = _container.read_region_frames_bounded(
-            index, _context.SPAN_REGION,
+            calendar_index, _context.SPAN_REGION,
             maximum_compressed_bytes=limits.total_decompressed_cap,
             maximum_compressed_frame_bytes=limits.frame_decompressed_cap,
             maximum_frames=_container.MAX_FRAMES_PER_REGION,
@@ -150,19 +198,11 @@ def _install_tactic_section_reader(layouts):
     from fmsave.readers import tactics
     from desktop_save_setpieces import routine_header_bytes
 
-    read_text = tactics._read_text
     find_signature = tactics._next_signature
     find_starts = tactics._stored_block_starts
     find_club_starts = tactics._block_starts
     read_selection = tactics._read_selection_part
     read_routine_groups = tactics._read_routine_groups
-
-    def text(section, cursor, end, layout, filename, what):
-        if layout in layouts and what in ('a tactic style label', 'style'):
-            # A customized style label is a bounded UTF-8 string, independent of
-            # the shorter team selection label and tactic name fields.
-            layout = replace(layout, name_length_range=(layout.name_length_range[0], 16384))
-        return read_text(section, cursor, end, layout, filename, what)
 
     def signature(section, cursor, end, layout):
         offset, is_user = find_signature(section, cursor, end, layout)
@@ -215,7 +255,6 @@ def _install_tactic_section_reader(layouts):
                     result[team_id] = hits[0]
         return result
 
-    tactics._read_text = text
     tactics._next_signature = signature
     tactics._read_selection_part = selection
     tactics._read_routine_groups = routines
@@ -246,23 +285,6 @@ def _extended_tactic_selection(reader, read_selection, section, start, end, layo
     return replace(part, end=record_start)
 
 
-def _install_staff_code_reader(layouts):
-    from fmsave.readers import staff
-    read_ability = staff._read_ability_block
-
-    def ability(db, header, layout):
-        block, slots_ok, codes_ok, further_ok = read_ability(db, header, layout)
-        if block is not None and not codes_ok and layout in layouts:
-            # As in fmsave 0.9.3+, an entirely zero code list is unset in FM27.
-            # Mixed or unknown codes still count against the existing check.
-            entries = db[header + layout.entry_count_offset]
-            start = header + layout.ability_base_offset + layout.entry_bytes * entries + layout.codes_offset
-            codes_ok = not any(db[start:start + layout.code_count])
-        return block, slots_ok, codes_ok, further_ok
-
-    staff._read_ability_block = ability
-
-
 def _install_slot_map_reader(layouts):
     """Walk the counted secondary map before the final eight-byte role flags.
 
@@ -275,9 +297,9 @@ def _install_slot_map_reader(layouts):
     from fmsave.readers import tactics
     original=getattr(tactics._read_slot_block,'_fm27_original',tactics._read_slot_block)
 
-    def read_slot(section,cursor,record_end,layout,*,with_index_byte):
+    def read_slot(section,cursor,record_end,layout,*,with_index_byte,any_separator=False):
         if layout not in layouts:
-            return original(section,cursor,record_end,layout,with_index_byte=with_index_byte)
+            return original(section,cursor,record_end,layout,with_index_byte=with_index_byte,any_separator=any_separator)
         header=len(layout.slot_tag)+4+len(layout.slot_constant)+4
         if cursor<0 or record_end>len(section) or cursor+header>record_end:
             return None
@@ -292,13 +314,13 @@ def _install_slot_map_reader(layouts):
         if extra<0 or extra>(record_end-fixed_end)//12:
             return None
         if not extra:
-            return original(section,cursor,record_end,layout,with_index_byte=with_index_byte)
+            return original(section,cursor,record_end,layout,with_index_byte=with_index_byte,any_separator=any_separator)
         map_end=map_at+4+extra*12
         block_end=fixed_end+extra*12
         # Normalize only this bounded slot for the legacy descriptive decoder;
         # never alter the saved raw plan handed to the native TAC reader.
         normalized=section[cursor:map_at+4]+section[map_end:block_end]
-        slot=original(normalized,0,len(normalized),layout,with_index_byte=with_index_byte)
+        slot=original(normalized,0,len(normalized),layout,with_index_byte=with_index_byte,any_separator=any_separator)
         if slot is None or slot.end!=len(normalized):
             return None
         return replace(slot,end=block_end)
