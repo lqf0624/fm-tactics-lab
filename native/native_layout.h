@@ -2,7 +2,9 @@
 
 #include "engine_compat_profile.h"
 
-#ifdef FM27_STEAM_27_2_0
+#ifdef FM27_STEAM_27_2_1
+#include "steam_27_2_1_rvas.h"
+#elif defined(FM27_STEAM_27_2_0)
 #include "steam_27_2_0_rvas.h"
 #elif defined(FM27_XBOX_27_1_1)
 #include "xbox_27_1_1_rvas.h"
@@ -14,6 +16,12 @@
 
 // Object offsets are independent of the absolute DLL locations above.
 namespace native_layout {
+// Steam 27.2.1 is a 27.2.0 hotfix: it builds with FM27_STEAM_27_2_0 as well and only overrides what moved.
+#ifdef FM27_STEAM_27_2_1
+constexpr bool steam_27_2_1 = true;
+#else
+constexpr bool steam_27_2_1 = false;
+#endif
 #ifdef FM27_STEAM_27_2_0
 constexpr bool steam_27_2_0 = true;
 #else
@@ -36,7 +44,9 @@ constexpr bool steam_27_1 = false;
 #endif
 
 constexpr uintptr_t rva(uintptr_t value) {
-#ifdef FM27_STEAM_27_2_0
+#ifdef FM27_STEAM_27_2_1
+    return steam_27_2_1_rva(value);
+#elif defined(FM27_STEAM_27_2_0)
     return steam_27_2_0_rva(value);
 #elif defined(FM27_XBOX_27_1_1)
     return xbox_27_1_1_rva(value);
@@ -54,10 +64,15 @@ constexpr uintptr_t rva(uintptr_t value) {
 // (27.1.1 0x10f1..) moves forward 0x18; the runtime region moves 0x10 up to 27.1.1 ~0x2368 (27.0.1 ~0x1dc8;
 // the tail with morale and the active slot moves 0xc from ~0x2394); statistics records are
 // unchanged.
+// Steam 27.2.1 moves the whole player input and runtime region back 0x20 against 27.2.0 (measured on ~170 player
+// fields across 1,100 aligned functions); manager, team, match and statistics records are unchanged.
+constexpr unsigned player_shift_27_2_1 = steam_27_2_1 ? 0x20 : 0;
 constexpr unsigned manager(unsigned offset) { return steam_27_2_0 ? offset - 0x10 : offset + (steam_27_1 ? 8 : 0); }
-constexpr unsigned player_input(unsigned offset) { return offset + (steam_27_2_0 ? 0x5b0 : (steam_27_1 ? 0x598 : 0)); }
+constexpr unsigned player_input(unsigned offset) {
+    return offset + (steam_27_2_0 ? 0x5b0 - player_shift_27_2_1 : (steam_27_1 ? 0x598 : 0));
+}
 constexpr unsigned player_runtime(unsigned offset) {
-    if (steam_27_2_0) return offset + (offset >= 0x1df4 ? 0x5ac : 0x5b0);
+    if (steam_27_2_0) return offset + (offset >= 0x1df4 ? 0x5ac : 0x5b0) - player_shift_27_2_1;
     return offset + (steam_27_1 ? 0x5a0 : 0);
 }
 constexpr unsigned player_statistics(unsigned offset) { return offset + (steam_27_1 ? 4 : 0); }
