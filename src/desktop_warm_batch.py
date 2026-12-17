@@ -26,7 +26,37 @@ def sha(path):
 
 def read_rows(path,live=False):
     lines=path.read_text(encoding='utf8').splitlines(keepends=True)
-    return [json.loads(line)for i,line in enumerate(lines)if line.strip()and not(live and i==len(lines)-1 and not line.endswith('\n'))]
+    rows=[]
+    i=0
+    n=len(lines)
+    while i<n:
+        line=lines[i]
+        if not line.strip() or (live and i==n-1 and not line.endswith('\n')):
+            i+=1
+            continue
+        try:
+            rows.append(json.loads(line))
+            i+=1
+        except json.JSONDecodeError:
+            # Native VEH handler can rarely write {"event":"exception",...}\n mid-line
+            # without a write mutex, splitting a valid JSON object across two lines.
+            marker='{"event":"exception",'
+            idx=line.find(marker)
+            if idx>0:
+                exc_part=line[idx:].strip()
+                prefix=line[:idx]
+                exc_obj=json.loads(exc_part)
+                rows.append(exc_obj)
+                if i+1<n:
+                    combined=prefix+lines[i+1]
+                    rows.append(json.loads(combined))
+                    i+=2
+                    continue
+                rows.append(json.loads(prefix))
+                i+=1
+                continue
+            raise
+    return rows
 
 
 def merged_rows(receipt,rows):

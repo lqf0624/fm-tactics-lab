@@ -24,6 +24,21 @@ def require_available(status):
         raise ValueError('暂不能模拟：'+status.get('message','请设置游戏目录并检查诊断'))
 
 
+def native_activation_error(returncode, rows):
+    """Translate native host exit code 82 (Steam/platform activation failure) into a clear user message."""
+    if returncode != 82:
+        return None
+    if any(
+        row.get('event') == 'native_debug_text'
+        and 'did not locate a running instance of Steam' in str(row.get('text', ''))
+        for row in (rows or ())
+    ):
+        return '原版引擎未连接到 Steam。请在同一 Windows 用户下启动并登录拥有 FM27 的 Steam 客户端后重试。'
+    if any(row.get('event') == 'activation_still_pending' for row in (rows or ())):
+        return '原版引擎激活超时（退出码 82）。请确认已启动并登录拥有 FM27 的游戏平台客户端后重试。'
+    return '原版引擎未完成授权激活（退出码 82）。请先启动并登录拥有 FM27 的 Steam/游戏平台客户端后重试。'
+
+
 def sha(path):
     with Path(path).open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()

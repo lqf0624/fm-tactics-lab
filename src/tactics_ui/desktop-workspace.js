@@ -9,7 +9,7 @@ toolbar=function(){
   const t=state.teams[s],teamLabel=singleTeam?'己方':s?'客队':'主队';
   const edit=singleTeam?'':`<button class="button small" data-edit-team="${s}">${s===side?'正在编辑':'编辑此队'}</button>`;
   const name=setpiece?t.setpieces.routines[spType].map(r=>r.name).join(' ／ '):t.tactic_name||'默认／手动设置';
-  const actions=setpiece?'<p class="tiny muted">下方编辑该球队的定位球。</p>':`<div class="team-load-actions"><button class="button" data-match-import="${s}">导入${teamLabel}比赛战术 FMF</button><button class="button" data-match-export="${s}">另存战术 FMF</button></div><p class="tiny muted">已加载的比赛战术可继续修改；定位球在定位球页单独导入。</p>`;
+  const actions=setpiece?'<p class="tiny muted">下方编辑该球队的定位球。</p>':`<div class="team-load-actions"><button class="button" data-match-import="${s}" title="直接导入外部 .fmf 游戏战术；存档对战模式下将自动套用到当前球队真实阵容">导入${teamLabel}游戏战术 (.fmf)</button><button class="button" data-match-export="${s}" title="导出为 FM27 游戏可直接读取的 .fmf 文件（支持引擎更新时自动离线降级）">导出游戏战术 (.fmf)</button></div>`;
   return `<section class="team-load-card ${s===side?'editing':''}" data-loaded-team="${s}"><div class="team-load-heading"><span class="tag">${teamLabel}</span><b>${esc(t.name)}</b>${edit}</div><small>${esc(label)}</small><strong class="loaded-tactic-name">${esc(name)}</strong>${actions}${!singleTeam&&!setpiece?boardRosterControls(s):''}${!setpiece&&state.teams[s].players.some(p=>p.source_uid!=null)?rosterFileButton(s):''}</section>`;
  });
  return base+`<div class="team-load-grid${singleTeam?' single-team':''}">${cards.join('')}</div>`;
@@ -25,7 +25,33 @@ $('#match-file').onchange=async e=>{
  const file=e.target.files[0],target=matchImportSide;if(!file)return;
  try{clearActionError();if(!/\.fmf$/i.test(file.name))throw Error('请选择比赛战术 FMF 文件');if(file.size>4*1024*1024)throw Error('FMF 文件超过 4 MB');matchImportBusy=true;render();
  const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
- const result=await api('/api/import-fmf',{side:target,scenario:state,file_base64:btoa(binary)});state=result.scenario;side=target;save();toast(`${target?'客队':'主队'}已加载比赛战术：${state.teams[target].tactic_name||file.name}`);
+ const result=await api('/api/import-fmf',{side:target,scenario:state,file_base64:btoa(binary)});state=result.scenario;side=target;
+ const importedName=state.teams[target].tactic_name||file.name;
+ if(target===0&&typeof saveMode!=='undefined'&&saveMode==='save'&&typeof saveInfo!=='undefined'&&saveInfo?.status==='complete'&&typeof saveClub!=='undefined'&&saveClub!=null){
+  const alreadyLoaded=typeof saveLoaded!=='undefined'&&saveLoaded&&saveLoaded.save_id===saveInfo.id&&saveLoaded.club_uid===saveClub;
+  if(alreadyLoaded){
+   saveLoaded={...saveLoaded,tactic_index:'board',tactic_name:importedName,notice:'已载入外部 .fmf 战术，沿用当前存档球队真实球员名单。'};
+   if(typeof saveRoster!=='undefined'&&saveRoster)saveRoster.tacticChoice='board';
+   if(typeof saveModeDraft==='function')saveModeDraft();
+   if(typeof drawSaveMode==='function')drawSaveMode();
+  }else if(typeof saveRoster!=='undefined'&&saveRoster){
+   const bound=await api('/api/save/load',{id:saveInfo.id,club_uid:saveClub,tactic_index:'board',
+    lineup:saveRoster.manualSelection?saveRoster.picks:null,
+    bench:(saveRoster.manualSelection||saveRoster.savedBench?.length)?saveRoster.bench:null,scenario:state});
+   state=bound.scenario;
+   if(importedName&&(!state.teams[target].tactic_name||state.teams[target].tactic_name==='当前战术板 · 存档真实阵容')){
+    state.teams[target].tactic_name=importedName;
+   }
+   if(typeof reference!=='undefined')reference=clone(state);
+   saveLoaded={...bound.source,tactic_index:'board',tactic_name:state.teams[target].tactic_name||importedName};
+   saveRoster.tacticChoice='board';
+   localStorage.setItem('fm27-career-original',JSON.stringify(state.teams[0]));
+   if(typeof storeComparisonReference==='function')storeComparisonReference();
+   if(typeof saveModeDraft==='function')saveModeDraft();
+   if(typeof drawSaveMode==='function')drawSaveMode();
+  }
+ }
+ save();toast(`${target?'客队':'主队'}已加载比赛战术：${importedName}`);
  }catch(e){showActionError('比赛战术导入失败',file.name+' · '+e.message);}finally{matchImportBusy=false;e.target.value='';render();}
 };
 // Document leases survive navigation/reload without leaving a separate service window.

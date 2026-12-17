@@ -12,11 +12,13 @@ function showEngineStatus(status){
  if(typeof updateMatchImportanceAvailability==='function')updateMatchImportanceAvailability(e.match_importance_available===true);
 }
 window.addEventListener('DOMContentLoaded',async()=>{
+ const section=document.querySelector('#data-settings');
+ const path=document.querySelector('#data-path');
+ const button=document.querySelector('#change-data-directory');
+ const openBtn=document.querySelector('#open-data-directory');
+ const clearBtn=document.querySelector('#clear-data-cache');
+ const notice=document.querySelector('#data-status');
  if(desktopInvoke){
-  const section=document.querySelector('#data-settings');
-  const path=document.querySelector('#data-path');
-  const button=document.querySelector('#change-data-directory');
-  const notice=document.querySelector('#data-status');
   section.hidden=false;
   try{path.value=await desktopInvoke('editor_data_directory');button.disabled=false;}
   catch(e){notice.textContent=String(e?.message||e);}
@@ -30,6 +32,42 @@ window.addEventListener('DOMContentLoaded',async()=>{
    }catch(e){notice.textContent=String(e?.message||e);}
    finally{button.disabled=false;}
   };
+ }else if(section&&path&&button){
+  try{
+   const info=await api('/api/data-directory');
+   if(info?.path){
+    section.hidden=false;
+    path.value=info.path;
+    if(openBtn){
+     openBtn.hidden=false;
+     openBtn.onclick=async()=>{try{await api('/api/data-directory/open',{});}catch(e){notice.textContent=String(e?.message||e);}};
+    }
+    if(clearBtn){
+     clearBtn.hidden=false;
+     clearBtn.onclick=async()=>{
+      clearBtn.disabled=true;
+      try{
+       const res=await api('/api/data-directory/clear-cache',{});
+       notice.textContent=`已清理 ${res?.removed||0} 项错误与临时缓存`;
+      }catch(e){notice.textContent=String(e?.message||e);}
+      finally{clearBtn.disabled=false;}
+     };
+    }
+    button.disabled=!info.can_change;
+    button.onclick=async()=>{
+     button.disabled=true;
+     notice.textContent='请选择新的数据目录…';
+     try{
+      const res=await api('/api/data-directory/change',{});
+      if(res?.changed){
+       path.value=res.path;
+       notice.textContent='新数据目录已保存，请关闭并重新打开工具生效。';
+      }else{notice.textContent='';}
+     }catch(e){notice.textContent=String(e?.message||e);}
+     finally{button.disabled=!info.can_change;}
+    };
+   }
+  }catch(_){}
  }
  try{showEngineStatus(await api('/api/status'));}catch(e){document.querySelector('#engine-summary').textContent='引擎诊断读取失败：'+e.message;}
  document.querySelector('#engine-check').onclick=async()=>{
