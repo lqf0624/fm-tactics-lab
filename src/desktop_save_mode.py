@@ -397,7 +397,8 @@ class SaveLibrary:
             if state.get('status')=='error':
                 try:progress.unlink()
                 except OSError:pass
-                return {'status':'error','stage':state.get('stage')or'联赛战术读取失败'}
+                if state.get('pid') == os.getpid():
+                    return {'status':'error','stage':state.get('stage')or'联赛战术读取失败'}
         with self.lock:
             if self.active:
                 stage=folder/'league_presets'/self._league_token(league)/'static_coaches/progress.json'
@@ -405,13 +406,13 @@ class SaveLibrary:
                 except (ValueError,KeyError):current='正在读取联赛教练偏好'
                 return {'status':'reading','stage':current}
             self.active=key
-            self.write(progress,{'status':'reading','stage':'正在读取联赛球队与主教练'})
+            self.write(progress,{'status':'reading','stage':'正在读取联赛球队与主教练','pid':os.getpid()})
             def scan():
                 try:
                     self.build_league_report(key,league)
                     self.write(progress,{'status':'complete'})
                 except Exception as error:
-                    self.write(progress,{'status':'error','stage':str(error)})
+                    self.write(progress,{'status':'error','stage':str(error),'pid':os.getpid()})
                 finally:
                     with self.lock:self.active=None
             self.pool.submit(scan)
@@ -522,7 +523,12 @@ class SaveLibrary:
         if state.get('status')=='reading':return state
         if active:return {'status':'reading','done':state.get('done')or 0,
             'total':state.get('total')or 0,'stage':'正在生成真实AI战术'}
-        if state.get('status')=='error':return state
+        if state.get('status')=='error':
+            try: progress.unlink()
+            except OSError: pass
+            if state.get('pid') == os.getpid():
+                return state
+            state={}
         library=self.real_library(key,league)
         if library is not None:return {'status':'complete',**desktop_real_library.summary(library)}
         if state.get('status')=='complete':state={}
@@ -595,7 +601,7 @@ class SaveLibrary:
             try:value=self._run_real_batch(key,league,own,missing,progress)
             except Exception as error:
                 self._real_finish(token,progress,{'status':'error','done':0,'total':total,
-                    'stage':str(error),'failures':[]})
+                    'stage':str(error),'failures':[],'pid':os.getpid()})
                 return
             self._real_finish(token,progress,{'status':'complete','done':total,'total':total,
                 'stage':'生成完成','elapsed_seconds':time.monotonic()-started,
@@ -910,6 +916,9 @@ class SaveLibrary:
         discovered=(discover_tactic_boundary and result.returncode==173 and parsed.get('accepted') and
                     not parsed.get('stream_error') and 0<parsed.get('consumed',0)<parsed.get('size',0))
         if result.returncode and not discovered:
+            activation_msg = self.app.desktop_engine.native_activation_error(result.returncode, rows)
+            if activation_msg:
+                raise ValueError(activation_msg)
             if not log.is_file():
                 log.with_suffix('.host.log').write_bytes(result.stdout + result.stderr)
                 if result.returncode in (83, 84, 102):
@@ -1293,9 +1302,15 @@ class SaveLibrary:
         retained=self.opponent_report(path)
         if retained is not None:return {'status':'complete',**retained}
         if progress.exists():
-            state=read(progress)
+            try: state=read(progress)
+            except (OSError,ValueError): state={}
             if state.get('status')=='error'and state.get('profile')==self.OPPONENT_PROFILE:
-                return state
+                try: progress.unlink()
+                except OSError: pass
+                # Only surface an error once to the active session's poll loop;
+                # discard stale errors left on disk from earlier runs so retrying works immediately.
+                if state.get('pid') == os.getpid():
+                    return state
         with self.lock:
             if self.active:
                 stage=folder/'coach_presets/static_coaches/progress.json'
@@ -1304,17 +1319,46 @@ class SaveLibrary:
                 except (ValueError,KeyError):current='正在读取同联赛教练偏好'
                 return {'status':'reading','stage':current}
             self.active=key
-            self.write(progress,{'status':'reading','profile':self.OPPONENT_PROFILE,'stage':'正在读取同联赛教练偏好'})
+            self.write(progress,{'status':'reading','profile':self.OPPONENT_PROFILE,'stage':'正在读取同联赛教练偏好','pid':os.getpid()})
             def scan():
                 try:
                     self.inspect_opponents(key,club)
                     self.write(progress,{'status':'complete','profile':self.OPPONENT_PROFILE})
                 except Exception as error:
-                    self.write(progress,{'status':'error','profile':self.OPPONENT_PROFILE,'stage':str(error)})
+                    self.write(progress,{'status':'error','profile':self.OPPONENT_PROFILE,'stage':str(error),'pid':os.getpid()})
                 finally:
                     with self.lock: self.active=None
             self.pool.submit(scan)
         return {'status':'reading','stage':'正在读取教练偏好并匹配原装预设，不模拟比赛'}
+
+    def cleanup_stale_progress(self):
+        """Remove transient error/interrupted progress markers and .tmp files on startup or manual reset."""
+        removed = 0
+        if not self.root.is_dir():
+            return removed
+        patterns = ('opponent_progress_*.json', 'league_progress_*.json', 'real_progress_*.json')
+        for folder in self.root.iterdir():
+            if not folder.is_dir():
+                continue
+            for pat in patterns:
+                for p in folder.glob(pat):
+                    try:
+                        st = read(p)
+                    except (OSError, ValueError):
+                        st = {'status': 'error'}
+                    if st.get('status') in ('error', 'reading'):
+                        try:
+                            p.unlink()
+                            removed += 1
+                        except OSError:
+                            pass
+            for tmp in folder.rglob('*.tmp'):
+                try:
+                    tmp.unlink()
+                    removed += 1
+                except OSError:
+                    pass
+        return removed
 
     def opponent_team(self, key, candidate, side, own_team):
         if str(candidate).startswith('draft:'):

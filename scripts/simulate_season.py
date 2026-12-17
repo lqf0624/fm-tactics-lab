@@ -9,7 +9,13 @@ from pathlib import Path
 import sys
 import time
 
-LEAGUE_THRESHOLDS = {'7': [[5,19,1],[10,32,2],[15,38,3]], '51': [[n,38,1] for n in range(5,39,5)]}
+LEAGUE_THRESHOLDS = {
+    '7': [[5, 19, 1], [10, 32, 2], [15, 38, 3]],  # Premier League
+    '51': [[n, 38, 1] for n in range(5, 39, 5)],   # La Liga
+    '32': [[5, 38, 1], [10, 38, 1], [15, 38, 1], [19, 38, 1], [23, 38, 1], [26, 38, 1], [29, 38, 1]],  # Serie A
+    '22': [[n, 34, 1] for n in range(5, 35, 5)],   # Bundesliga
+    '16': [[n, 34, 1] for n in range(5, 35, 5)],   # Ligue 1
+}
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))

@@ -63,7 +63,11 @@ def load_board(lib,key,club,scenario,side=0,selected=None,substitutes=None):
         values,profile=lib.player_values(person)
         team['squad'].append({'name':person['name'],'source_uid':person['unique_id'],'attributes':values,
                               'initial_attributes':values[:],'native_profile':profile})
-    team['tactic_name']='当前战术板 · 存档真实阵容'
+    existing_name = str(team.get('tactic_name') or '').strip()
+    if existing_name in ('', '默认／手动设置', '默认/手动设置', '手动战术', '当前战术板 · 存档真实阵容'):
+        team['tactic_name'] = '当前战术板 · 存档真实阵容'
+    else:
+        team['tactic_name'] = existing_name
     scenario['teams'][side]=team
     if selected is not None:
         scenario=lib.select_squad(scenario,side,selected,bench_for_selection(team,selected,substitutes),initial=True)

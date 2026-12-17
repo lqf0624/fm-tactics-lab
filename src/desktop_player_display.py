@@ -293,7 +293,10 @@ def generate(folder, source, data, lang, club=None):
         if hashlib.file_digest(stream,'sha256').hexdigest() != data['source_sha256']:
             raise ValueError('存档已更新，请重新读取存档')
     clubs = {c['uid']: c for c in data['clubs']}
-    if club is not None:
+    if isinstance(club, (list, tuple, set)):
+        league_clubs = data.get('league_clubs', {})
+        clubs = {int(uid): league_clubs[str(int(uid))] for uid in club if str(int(uid)) in league_clubs}
+    elif club is not None:
         clubs = {club:data['league_clubs'][str(club)]}
     with fmsave.open(source) as save:
         people = [p for p in selected_players(save,set(clubs),True)[0] if p.unique_id is not None]
@@ -428,19 +431,79 @@ def import_rows(lib, key, club, payload):
         return {'matched':len(changes),'total':len(rows)}
 
 
+def _apply_imports(folder, rows):
+    path = folder/'player_display_imports.json'
+    if path.exists():
+        for uid,extra in json.loads(path.read_text('utf8')).items():
+            if uid in rows:
+                row = rows[uid]
+                if extra.get('zh'):
+                    row['zh'] = extra['zh']
+                if row.get('number_source')!='registration':
+                    row.update(number=extra.get('number'),date=None,number_source='import',imported=True)
+    return rows
+
+
 def current_rows(lib,key, *, force=False,club=None):
     rows = read_labels(lib,key,force=force,club=club)
     with LOCK:
-        path = lib.folder(key)/'player_display_imports.json'
-        if path.exists():
-            for uid,extra in json.loads(path.read_text('utf8')).items():
-                if uid in rows:
-                    row = rows[uid]
-                    if extra.get('zh'):
-                        row['zh'] = extra['zh']
-                    if row.get('number_source')!='registration':
-                        row.update(number=extra.get('number'),date=None,number_source='import',imported=True)
+        _apply_imports(lib.folder(key), rows)
     return rows
+
+
+def read_labels_batch(lib, key, clubs, *, force=False):
+    """Resolve display labels for multiple clubs in a single save parse."""
+    folder = lib.folder(key)
+    data = lib.index_data(folder)
+    base_uids = {c['uid'] for c in data['clubs']}
+    league_clubs = data.get('league_clubs', {})
+    # Map each requested club to its canonical cache slot (None for base clubs, int for league_clubs).
+    slot_for = {}
+    for c in clubs:
+        if c is None or (isinstance(c, int) and c in base_uids):
+            slot_for[c] = None
+        elif isinstance(c, int) and str(c) in league_clubs:
+            slot_for[c] = c
+    results = {}
+    with LOCK:
+        lang = _lang_db_path(os.environ.get('FM27_GAME_ROOT'))
+        stamp = [VERSION, data['source_sha256'], str(lang), lang.stat().st_mtime_ns if lang else 0]
+        missing_base = False
+        missing_league = []
+        for slot in dict.fromkeys(slot_for.values()):
+            path = folder/('player_display.json' if slot is None else f'player_display_{slot}.json')
+            cached_rows = None
+            if path.exists() and not force:
+                try:
+                    cached = json.loads(path.read_text('utf8'))
+                except (UnicodeError,ValueError):
+                    cached = None
+                if isinstance(cached,dict) and cached.get('stamp') == stamp:
+                    cached_rows = cached['rows']
+            if cached_rows is not None:
+                results[slot] = _apply_imports(folder, dict(cached_rows))
+            elif slot is None:
+                missing_base = True
+            else:
+                missing_league.append(slot)
+        if missing_base:
+            results[None] = current_rows(lib, key, force=force, club=None)
+        if missing_league:
+            source = Path(lib._source(key,folder,data)['source'])
+            arg = 'batch:' + ','.join(str(u) for u in missing_league)
+            with (folder/'player_display.log').open('w',encoding='utf8') as log:
+                run = subprocess.run(
+                    [os.environ.get('FM27_SAVE_PYTHON',sys.executable),'-B','-u','-X','utf8',str(Path(__file__).resolve()),
+                     str(folder),str(source),str(lang or ''),arg],
+                    stdout=log,stderr=log,timeout=180,creationflags=subprocess.CREATE_NO_WINDOW)
+            if run.returncode:
+                raise ValueError('暂时无法读取球员译名和号码，详情见 player_display.log')
+            for slot in missing_league:
+                path = folder/f'player_display_{slot}.json'
+                rows = json.loads(path.read_text('utf8'))['rows'] if path.exists() else {}
+                results[slot] = _apply_imports(folder, rows)
+    return {c: results.get(slot, {}) for c, slot in slot_for.items()}
+
 
 def result_labels(lib, directory, variants):
     """Match event IDs against the exact side and roster used for each fixture."""
@@ -452,8 +515,8 @@ def result_labels(lib, directory, variants):
         return {}
     meta = json.loads(provenance.read_text('utf8'))
     source = (meta.get('save_source') or {}).get('id')
-    labels = {}
-    result = {}
+    loaded_scenarios = {}
+    needed_by_key = defaultdict(list)
     complete = True
     for variant in variants:
         if not re.fullmatch(r'(?:A|B)(?:_\d+_[HA])?',variant):
@@ -463,27 +526,45 @@ def result_labels(lib, directory, variants):
             complete = False
             continue
         scenario = json.loads(snapshot.read_text('utf8'))
+        loaded_scenarios[variant] = scenario
+        for team in scenario['teams']:
+            binding = team.get('roster_source') or {}
+            key = binding.get('id') or source
+            if not key or not any(p.get('source_uid') is not None for p in team['players']):
+                continue
+            club = binding.get('club_uid')
+            if club not in needed_by_key[key]:
+                needed_by_key[key].append(club)
+    labels = {}
+    for key, clubs in needed_by_key.items():
+        if len(clubs) > 1:
+            try:
+                batch = read_labels_batch(lib, key, clubs)
+                for club in clubs:
+                    labels[(key, club)] = batch.get(club, {})
+                continue
+            except (FileNotFoundError, ValueError, OSError):
+                pass
+        for club in clubs:
+            try:
+                labels[(key, club)] = current_rows(lib, key, club=club)
+            except (FileNotFoundError, ValueError, OSError):
+                labels[(key, club)] = {}
+                complete = False
+    result = {}
+    for variant, scenario in loaded_scenarios.items():
         sides = []
         for team in scenario['teams']:
             names = {}
             sides.append(names)
             binding = team.get('roster_source') or {}
             key = binding.get('id') or source
-            if not key:
+            if not key or not any(p.get('source_uid') is not None for p in team['players']):
                 continue
-            club = binding.get('club_uid')
-            if not any(p.get('source_uid') is not None for p in team['players']):
-                continue
-            lookup = (key,club)
-            if lookup not in labels:
-                try:
-                    labels[lookup] = current_rows(lib,key,club=club)
-                except (FileNotFoundError, ValueError, OSError):
-                    labels[lookup] = {}
-                    complete = False
+            lookup = (key, binding.get('club_uid'))
             for player in team['players'][:team.get('roster_size')]:
                 uid = player.get('source_uid')
-                row = labels[lookup].get(str(uid))
+                row = labels.get(lookup, {}).get(str(uid))
                 if row and row.get('zh') and player['name'] in (row['raw'],row['zh']):
                     event_id = uid if 'native_generation' in scenario else player['native_id']
                     names[str(event_id)] = [player['name'],row['zh']]
@@ -498,10 +579,24 @@ if __name__ == '__main__':
     folder, source = map(Path,sys.argv[1:3])
     lang = Path(sys.argv[3]) if sys.argv[3] else None
     data = json.loads((folder/'dataset.json').read_text('utf8'))
-    club = int(sys.argv[4]) if len(sys.argv)>4 and sys.argv[4] else None
-    rows = generate(folder,source,data,lang,club)
-    result = {'stamp':[VERSION,data['source_sha256'],str(lang),lang.stat().st_mtime_ns if lang else 0],'rows':rows}
-    path = folder/('player_display.json' if club is None else f'player_display_{club}.json')
-    tmp = path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
-    tmp.replace(path)
+    stamp = [VERSION,data['source_sha256'],str(lang),lang.stat().st_mtime_ns if lang else 0]
+    raw_arg = sys.argv[4] if len(sys.argv)>4 and sys.argv[4] else ''
+    if raw_arg.startswith('batch:'):
+        club_ids = [int(x) for x in raw_arg[6:].split(',') if x.strip().isdigit()]
+        all_rows = generate(folder,source,data,lang,club_ids) if club_ids else {}
+        by_club = defaultdict(dict)
+        for uid, row in all_rows.items():
+            by_club[row.get('club')][uid] = row
+        for cid in club_ids:
+            path = folder/f'player_display_{cid}.json'
+            tmp = path.with_suffix('.tmp')
+            tmp.write_text(json.dumps({'stamp':stamp,'rows':by_club.get(cid,{})},ensure_ascii=False),encoding='utf8')
+            tmp.replace(path)
+    else:
+        club = int(raw_arg) if raw_arg else None
+        rows = generate(folder,source,data,lang,club)
+        result = {'stamp':stamp,'rows':rows}
+        path = folder/('player_display.json' if club is None else f'player_display_{club}.json')
+        tmp = path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(result,ensure_ascii=False),encoding='utf8')
+        tmp.replace(path)
