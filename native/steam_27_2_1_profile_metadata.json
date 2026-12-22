@@ -1,0 +1,4822 @@
+{
+  "id": "fm27_desktop_56f41570_adapter_v1",
+  "reference_sha256": "56f41570fc37ef339e31fa95646b5247c1c3d7fe2aea69f701a43d17783eb0e5",
+  "native_layout": "steam_27_2_1",
+  "image_base": 6442450944,
+  "entrypoint_rva": 250086400,
+  "minimum_image_size": 412086272,
+  "activation_flag_rva": 102678800,
+  "sections": [
+    {
+      "rva": 4096,
+      "memory_flags": 1610612736
+    },
+    {
+      "rva": 80273408,
+      "memory_flags": 1073741824
+    },
+    {
+      "rva": 92557312,
+      "memory_flags": 3221225472
+    },
+    {
+      "rva": 93577216,
+      "memory_flags": 1073741824
+    },
+    {
+      "rva": 95326208,
+      "memory_flags": 3221225472
+    },
+    {
+      "rva": 95379456,
+      "memory_flags": 1073741824
+    },
+    {
+      "rva": 95383552,
+      "memory_flags": 1073741824
+    },
+    {
+      "rva": 95719424,
+      "memory_flags": 3758096384
+    },
+    {
+      "rva": 408666112,
+      "memory_flags": 1073741824
+    },
+    {
+      "rva": 408731648,
+      "memory_flags": 3221225472
+    },
+    {
+      "rva": 408735744,
+      "memory_flags": 1073741824
+    },
+    {
+      "rva": 408756224,
+      "memory_flags": 1073741824
+    },
+    {
+      "rva": 410505216,
+      "memory_flags": 1073741824
+    }
+  ],
+  "tls": {
+    "raw_rva": 408666224,
+    "raw_size": 59504,
+    "index_rva": 93127120,
+    "zero_fill": 0
+  },
+  "tls_callbacks": [
+    137555040,
+    197776651,
+    119633856,
+    108316672,
+    283261536,
+    332628096,
+    259726944,
+    255942208,
+    176112624,
+    398404800,
+    102760128,
+    77524608,
+    77524880
+  ],
+  "imports": [
+    {
+      "dll": "msvcp140.dll",
+      "name": "??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IEAA@XZ",
+      "rva": 87187928
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??0_Locinfo@std@@QEAA@PEBD@Z",
+      "rva": 87187936
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??0_Lockit@std@@QEAA@H@Z",
+      "rva": 87187944
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??0facet@locale@std@@IEAA@_K@Z",
+      "rva": 87187952
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??0ios_base@std@@IEAA@XZ",
+      "rva": 87187960
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAA@XZ",
+      "rva": 87187968
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??1_Locinfo@std@@QEAA@XZ",
+      "rva": 87187976
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??1_Lockit@std@@QEAA@XZ",
+      "rva": 87187984
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??1facet@locale@std@@MEAA@XZ",
+      "rva": 87187992
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??1ios_base@std@@UEAA@XZ",
+      "rva": 87188000
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "??6?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV01@_K@Z",
+      "rva": 87188008
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Decref@facet@locale@std@@UEAAPEAV_Facet_base@3@XZ",
+      "rva": 87188016
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Fiopen@std@@YAPEAU_iobuf@@PEBDHH@Z",
+      "rva": 87188024
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+      "rva": 87188032
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Getcat@?$ctype@D@std@@SA_KPEAPEBVfacet@locale@2@PEBV42@@Z",
+      "rva": 87188040
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Getcoll@_Locinfo@std@@QEBA?AU_Collvec@@XZ",
+      "rva": 87188048
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Getgloballocale@locale@std@@CAPEAV_Locimp@12@XZ",
+      "rva": 87188056
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Id_cnt@id@locale@std@@0HA",
+      "rva": 87188064
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Incref@facet@locale@std@@UEAAXXZ",
+      "rva": 87188072
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Init@locale@std@@CAPEAV_Locimp@12@_N@Z",
+      "rva": 87188080
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Lock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+      "rva": 87188088
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAXXZ",
+      "rva": 87188096
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Raise_handler@std@@3P6AXAEBVexception@stdext@@@ZEA",
+      "rva": 87188104
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Random_device@std@@YAIXZ",
+      "rva": 87188112
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Syserror_map@std@@YAPEBDH@Z",
+      "rva": 87188120
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Throw_Cpp_error@std@@YAXH@Z",
+      "rva": 87188128
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Unlock@?$basic_streambuf@DU?$char_traits@D@std@@@std@@UEAAXXZ",
+      "rva": 87188136
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Winerror_map@std@@YAHH@Z",
+      "rva": 87188144
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Xbad_alloc@std@@YAXXZ",
+      "rva": 87188152
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Xbad_function_call@std@@YAXXZ",
+      "rva": 87188160
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Xlength_error@std@@YAXPEBD@Z",
+      "rva": 87188168
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Xout_of_range@std@@YAXPEBD@Z",
+      "rva": 87188176
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?_Xregex_error@std@@YAXW4error_type@regex_constants@1@@Z",
+      "rva": 87188184
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?__ExceptionPtrAssign@@YAXPEAXPEBX@Z",
+      "rva": 87188192
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?__ExceptionPtrCopy@@YAXPEAXPEBX@Z",
+      "rva": 87188200
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?__ExceptionPtrCopyException@@YAXPEAXPEBX1@Z",
+      "rva": 87188208
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?__ExceptionPtrCreate@@YAXPEAX@Z",
+      "rva": 87188216
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?__ExceptionPtrDestroy@@YAXPEAX@Z",
+      "rva": 87188224
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?__ExceptionPtrRethrow@@YAXPEBX@Z",
+      "rva": 87188232
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?__ExceptionPtrToBool@@YA_NPEBX@Z",
+      "rva": 87188240
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QEAAXH_N@Z",
+      "rva": 87188248
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?fail@ios_base@std@@QEBA_NXZ",
+      "rva": 87188256
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QEAAAEAV12@XZ",
+      "rva": 87188264
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEBA?AVlocale@2@XZ",
+      "rva": 87188272
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?good@ios_base@std@@QEBA_NXZ",
+      "rva": 87188280
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A",
+      "rva": 87188288
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?id@?$collate@D@std@@2V0locale@2@A",
+      "rva": 87188296
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?id@?$ctype@D@std@@2V0locale@2@A",
+      "rva": 87188304
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?imbue@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAXAEBVlocale@2@@Z",
+      "rva": 87188312
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IEAAXPEAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z",
+      "rva": 87188320
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?set_new_handler@std@@YAP6AXXZP6AXXZ@Z",
+      "rva": 87188328
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?setbuf@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAPEAV12@PEAD_J@Z",
+      "rva": 87188336
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JXZ",
+      "rva": 87188344
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QEAAHD@Z",
+      "rva": 87188352
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?sync@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+      "rva": 87188360
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?uflow@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAAHXZ",
+      "rva": 87188368
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?uncaught_exceptions@std@@YAHXZ",
+      "rva": 87188376
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEAD_J@Z",
+      "rva": 87188384
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MEAA_JPEBD_J@Z",
+      "rva": 87188392
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Cnd_broadcast",
+      "rva": 87188400
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Cnd_do_broadcast_at_thread_exit",
+      "rva": 87188408
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Cnd_register_at_thread_exit",
+      "rva": 87188416
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Cnd_unregister_at_thread_exit",
+      "rva": 87188424
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Cnd_wait",
+      "rva": 87188432
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Mtx_lock",
+      "rva": 87188440
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Mtx_unlock",
+      "rva": 87188448
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Query_perf_counter",
+      "rva": 87188456
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Query_perf_frequency",
+      "rva": 87188464
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Strcoll",
+      "rva": 87188472
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Strxfrm",
+      "rva": 87188480
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Thrd_detach",
+      "rva": 87188488
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "_Thrd_yield",
+      "rva": 87188496
+    },
+    {
+      "dll": "msvcp140.dll",
+      "name": "__crtLCMapStringA",
+      "rva": 87188504
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "AcquireSRWLockExclusive",
+      "rva": 87188520
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "AcquireSRWLockShared",
+      "rva": 87188528
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "AddVectoredExceptionHandler",
+      "rva": 87188536
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "AreFileApisANSI",
+      "rva": 87188544
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CloseHandle",
+      "rva": 87188552
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CopyFileW",
+      "rva": 87188560
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CreateDirectoryW",
+      "rva": 87188568
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CreateEventW",
+      "rva": 87188576
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CreateFile2",
+      "rva": 87188584
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CreateFileMappingA",
+      "rva": 87188592
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CreateFileW",
+      "rva": 87188600
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CreateMutexW",
+      "rva": 87188608
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CreateSemaphoreA",
+      "rva": 87188616
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CreateThread",
+      "rva": 87188624
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "DeleteCriticalSection",
+      "rva": 87188632
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "DeleteFileW",
+      "rva": 87188640
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "DeviceIoControl",
+      "rva": 87188648
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "EnterCriticalSection",
+      "rva": 87188656
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FileTimeToLocalFileTime",
+      "rva": 87188664
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FileTimeToSystemTime",
+      "rva": 87188672
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FindClose",
+      "rva": 87188680
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FindFirstFileExW",
+      "rva": 87188688
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FindFirstFileW",
+      "rva": 87188696
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FindNextFileW",
+      "rva": 87188704
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FormatMessageA",
+      "rva": 87188712
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FreeLibrary",
+      "rva": 87188720
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetACP",
+      "rva": 87188728
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetComputerNameW",
+      "rva": 87188736
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetConsoleMode",
+      "rva": 87188744
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetCurrentProcess",
+      "rva": 87188752
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetCurrentProcessId",
+      "rva": 87188760
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetCurrentThread",
+      "rva": 87188768
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetCurrentThreadId",
+      "rva": 87188776
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetDiskFreeSpaceExW",
+      "rva": 87188784
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetDriveTypeW",
+      "rva": 87188792
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetEnvironmentVariableA",
+      "rva": 87188800
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetEnvironmentVariableW",
+      "rva": 87188808
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetExitCodeThread",
+      "rva": 87188816
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetFileAttributesExW",
+      "rva": 87188824
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetFileAttributesW",
+      "rva": 87188832
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetFileSizeEx",
+      "rva": 87188840
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetFileType",
+      "rva": 87188848
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetFinalPathNameByHandleW",
+      "rva": 87188856
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetFirmwareType",
+      "rva": 87188864
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetFullPathNameW",
+      "rva": 87188872
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetLastError",
+      "rva": 87188880
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetLocaleInfoEx",
+      "rva": 87188888
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetLogicalDrives",
+      "rva": 87188896
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetLogicalProcessorInformation",
+      "rva": 87188904
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetLogicalProcessorInformationEx",
+      "rva": 87188912
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetModuleFileNameA",
+      "rva": 87188920
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetModuleFileNameW",
+      "rva": 87188928
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetModuleHandleA",
+      "rva": 87188936
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetModuleHandleExA",
+      "rva": 87188944
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetModuleHandleExW",
+      "rva": 87188952
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetModuleHandleW",
+      "rva": 87188960
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetPhysicallyInstalledSystemMemory",
+      "rva": 87188968
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetProcAddress",
+      "rva": 87188976
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetProductInfo",
+      "rva": 87188984
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetStdHandle",
+      "rva": 87188992
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetSystemDirectoryA",
+      "rva": 87189000
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetSystemInfo",
+      "rva": 87189008
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetSystemPowerStatus",
+      "rva": 87189016
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetSystemTime",
+      "rva": 87189024
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetSystemTimeAsFileTime",
+      "rva": 87189032
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetThreadErrorMode",
+      "rva": 87189040
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetVersionExW",
+      "rva": 87189048
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetVolumeInformationW",
+      "rva": 87189056
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetVolumeNameForVolumeMountPointW",
+      "rva": 87189064
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetVolumePathNameW",
+      "rva": 87189072
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GlobalMemoryStatusEx",
+      "rva": 87189080
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "InitializeConditionVariable",
+      "rva": 87189088
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "InitializeCriticalSection",
+      "rva": 87189096
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "InitializeCriticalSectionEx",
+      "rva": 87189104
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "InitializeSListHead",
+      "rva": 87189112
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "InitializeSRWLock",
+      "rva": 87189120
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "InterlockedPopEntrySList",
+      "rva": 87189128
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "InterlockedPushEntrySList",
+      "rva": 87189136
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "IsDebuggerPresent",
+      "rva": 87189144
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "IsProcessorFeaturePresent",
+      "rva": 87189152
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "K32EnumProcessModules",
+      "rva": 87189160
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "K32EnumProcesses",
+      "rva": 87189168
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "K32GetModuleBaseNameW",
+      "rva": 87189176
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "LeaveCriticalSection",
+      "rva": 87189184
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "LoadLibraryA",
+      "rva": 87189192
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "LoadLibraryW",
+      "rva": 87189200
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "LocalFileTimeToFileTime",
+      "rva": 87189208
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "LocalFree",
+      "rva": 87189216
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "MapViewOfFile",
+      "rva": 87189224
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "MoveFileExW",
+      "rva": 87189232
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "MoveFileW",
+      "rva": 87189240
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "MultiByteToWideChar",
+      "rva": 87189248
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "OpenProcess",
+      "rva": 87189256
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "OutputDebugStringA",
+      "rva": 87189264
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "PrefetchVirtualMemory",
+      "rva": 87189272
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "QueryPerformanceCounter",
+      "rva": 87189280
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "QueryPerformanceFrequency",
+      "rva": 87189288
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "ReadConsoleA",
+      "rva": 87189296
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "ReadConsoleW",
+      "rva": 87189304
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "ReadFile",
+      "rva": 87189312
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "ReleaseMutex",
+      "rva": 87189320
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "ReleaseSRWLockExclusive",
+      "rva": 87189328
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "ReleaseSRWLockShared",
+      "rva": 87189336
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "ReleaseSemaphore",
+      "rva": 87189344
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "RemoveDirectoryW",
+      "rva": 87189352
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "RemoveVectoredExceptionHandler",
+      "rva": 87189360
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "RtlCaptureContext",
+      "rva": 87189368
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "RtlLookupFunctionEntry",
+      "rva": 87189376
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "RtlUnwindEx",
+      "rva": 87189384
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "RtlVirtualUnwind",
+      "rva": 87189392
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetConsoleMode",
+      "rva": 87189400
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetEvent",
+      "rva": 87189408
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetFileAttributesW",
+      "rva": 87189416
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetFilePointer",
+      "rva": 87189424
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetFileTime",
+      "rva": 87189432
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetLastError",
+      "rva": 87189440
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetThreadAffinityMask",
+      "rva": 87189448
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetThreadErrorMode",
+      "rva": 87189456
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetThreadPriority",
+      "rva": 87189464
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SetUnhandledExceptionFilter",
+      "rva": 87189472
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "Sleep",
+      "rva": 87189480
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SleepConditionVariableCS",
+      "rva": 87189488
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SleepConditionVariableSRW",
+      "rva": 87189496
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SleepEx",
+      "rva": 87189504
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SwitchToThread",
+      "rva": 87189512
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "SystemTimeToFileTime",
+      "rva": 87189520
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "TerminateProcess",
+      "rva": 87189528
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "TlsAlloc",
+      "rva": 87189536
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "TlsFree",
+      "rva": 87189544
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "TlsGetValue",
+      "rva": 87189552
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "TlsSetValue",
+      "rva": 87189560
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "TryEnterCriticalSection",
+      "rva": 87189568
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "UnmapViewOfFile",
+      "rva": 87189576
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "VerSetConditionMask",
+      "rva": 87189584
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "VerifyVersionInfoW",
+      "rva": 87189592
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "VirtualFree",
+      "rva": 87189600
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "WaitForSingleObject",
+      "rva": 87189608
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "WaitForSingleObjectEx",
+      "rva": 87189616
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "WakeAllConditionVariable",
+      "rva": 87189624
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "WakeConditionVariable",
+      "rva": 87189632
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "WideCharToMultiByte",
+      "rva": 87189640
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "WriteConsoleW",
+      "rva": 87189648
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "WriteFile",
+      "rva": 87189656
+    },
+    {
+      "dll": "winmm.dll",
+      "name": "timeBeginPeriod",
+      "rva": 87189672
+    },
+    {
+      "dll": "winmm.dll",
+      "name": "timeEndPeriod",
+      "rva": 87189680
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamAPI_GetHSteamUser",
+      "rva": 87189696
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamAPI_RegisterCallResult",
+      "rva": 87189704
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamAPI_RegisterCallback",
+      "rva": 87189712
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamAPI_RunCallbacks",
+      "rva": 87189720
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamAPI_Shutdown",
+      "rva": 87189728
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamAPI_UnregisterCallResult",
+      "rva": 87189736
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamAPI_UnregisterCallback",
+      "rva": 87189744
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamInternal_ContextInit",
+      "rva": 87189752
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamInternal_CreateInterface",
+      "rva": 87189760
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamInternal_FindOrCreateUserInterface",
+      "rva": 87189768
+    },
+    {
+      "dll": "steam_api64.dll",
+      "name": "SteamInternal_SteamAPI_Init",
+      "rva": 87189776
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptAcquireContextW",
+      "rva": 87189792
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptCreateHash",
+      "rva": 87189800
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptDecrypt",
+      "rva": 87189808
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptDestroyHash",
+      "rva": 87189816
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptDestroyKey",
+      "rva": 87189824
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptEnumProvidersW",
+      "rva": 87189832
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptExportKey",
+      "rva": 87189840
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptGenRandom",
+      "rva": 87189848
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptGetHashParam",
+      "rva": 87189856
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptGetProvParam",
+      "rva": 87189864
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptGetUserKey",
+      "rva": 87189872
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptHashData",
+      "rva": 87189880
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptReleaseContext",
+      "rva": 87189888
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptSetHashParam",
+      "rva": 87189896
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptSignHashW",
+      "rva": 87189904
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "DeregisterEventSource",
+      "rva": 87189912
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "RegCloseKey",
+      "rva": 87189920
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "RegOpenKeyExA",
+      "rva": 87189928
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "RegOpenKeyExW",
+      "rva": 87189936
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "RegQueryValueExA",
+      "rva": 87189944
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "RegQueryValueExW",
+      "rva": 87189952
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "RegisterEventSourceW",
+      "rva": 87189960
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "ReportEventW",
+      "rva": 87189968
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "RtlGetDeviceFamilyInfoEnum",
+      "rva": 87189984
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#116",
+      "rva": 87190000
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "WSACloseEvent",
+      "rva": 87190008
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "WSACreateEvent",
+      "rva": 87190016
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "WSAEnumNetworkEvents",
+      "rva": 87190024
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "WSAEventSelect",
+      "rva": 87190032
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#111",
+      "rva": 87190040
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "WSAIoctl",
+      "rva": 87190048
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "WSAResetEvent",
+      "rva": 87190056
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#112",
+      "rva": 87190064
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#115",
+      "rva": 87190072
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "WSAWaitForMultipleEvents",
+      "rva": 87190080
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#151",
+      "rva": 87190088
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#1",
+      "rva": 87190096
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#2",
+      "rva": 87190104
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#3",
+      "rva": 87190112
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#4",
+      "rva": 87190120
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "freeaddrinfo",
+      "rva": 87190128
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "getaddrinfo",
+      "rva": 87190136
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#51",
+      "rva": 87190144
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#52",
+      "rva": 87190152
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#5",
+      "rva": 87190160
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#55",
+      "rva": 87190168
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#56",
+      "rva": 87190176
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#6",
+      "rva": 87190184
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#7",
+      "rva": 87190192
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#8",
+      "rva": 87190200
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#9",
+      "rva": 87190208
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#11",
+      "rva": 87190216
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#12",
+      "rva": 87190224
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#10",
+      "rva": 87190232
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#15",
+      "rva": 87190240
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#16",
+      "rva": 87190248
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#17",
+      "rva": 87190256
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#18",
+      "rva": 87190264
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#19",
+      "rva": 87190272
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#20",
+      "rva": 87190280
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#21",
+      "rva": 87190288
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#22",
+      "rva": 87190296
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#23",
+      "rva": 87190304
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0ByteSink@icu_65@@QEAA@XZ",
+      "rva": 87190320
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0CheckedArrayByteSink@icu_65@@QEAA@PEADH@Z",
+      "rva": 87190328
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0Locale@icu_65@@QEAA@AEBV01@@Z",
+      "rva": 87190336
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0Locale@icu_65@@QEAA@PEBD000@Z",
+      "rva": 87190344
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0StringPiece@icu_65@@QEAA@PEBD@Z",
+      "rva": 87190352
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0StringPiece@icu_65@@QEAA@PEBDH@Z",
+      "rva": 87190360
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0UnicodeString@icu_65@@QEAA@CVConstChar16Ptr@1@H@Z",
+      "rva": 87190368
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0UnicodeString@icu_65@@QEAA@H@Z",
+      "rva": 87190376
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0UnicodeString@icu_65@@QEAA@PEBD@Z",
+      "rva": 87190384
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??0UnicodeString@icu_65@@QEAA@XZ",
+      "rva": 87190392
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??1ByteSink@icu_65@@UEAA@XZ",
+      "rva": 87190400
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??1CheckedArrayByteSink@icu_65@@UEAA@XZ",
+      "rva": 87190408
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??1Locale@icu_65@@UEAA@XZ",
+      "rva": 87190416
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??1UnicodeString@icu_65@@UEAA@XZ",
+      "rva": 87190424
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??2UMemory@icu_65@@SAPEAX_K@Z",
+      "rva": 87190432
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??3UMemory@icu_65@@SAXPEAX@Z",
+      "rva": 87190440
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??4Locale@icu_65@@QEAAAEAV01@$$QEAV01@@Z",
+      "rva": 87190448
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??4Locale@icu_65@@QEAAAEAV01@AEBV01@@Z",
+      "rva": 87190456
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??4UnicodeString@icu_65@@QEAAAEAV01@$$QEAV01@@Z",
+      "rva": 87190464
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "??8Locale@icu_65@@QEBACAEBV01@@Z",
+      "rva": 87190472
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?Flush@ByteSink@icu_65@@UEAAXXZ",
+      "rva": 87190480
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?GetAppendBuffer@ByteSink@icu_65@@UEAAPEADHHPEADHPEAH@Z",
+      "rva": 87190488
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?char32At@UnicodeString@icu_65@@QEBAHH@Z",
+      "rva": 87190496
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?countChar32@UnicodeString@icu_65@@QEBAHHH@Z",
+      "rva": 87190504
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?createWordInstance@BreakIterator@icu_65@@SAPEAV12@AEBVLocale@2@AEAW4UErrorCode@@@Z",
+      "rva": 87190512
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?doCaseCompare@UnicodeString@icu_65@@AEBACHHPEB_SHHI@Z",
+      "rva": 87190520
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?doCompare@UnicodeString@icu_65@@AEBACHHPEB_SHH@Z",
+      "rva": 87190528
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?fromUTF8@UnicodeString@icu_65@@SA?AV12@VStringPiece@2@@Z",
+      "rva": 87190536
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getFrench@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190544
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getGerman@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190552
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getItalian@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190560
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getJapanese@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190568
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getKorean@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190576
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getNFCInstance@Normalizer2@icu_65@@SAPEBV12@AEAW4UErrorCode@@@Z",
+      "rva": 87190584
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getRoot@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190592
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getSimplifiedChinese@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190600
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getTraditionalChinese@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190608
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getUK@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190616
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?getUS@Locale@icu_65@@SAAEBV12@XZ",
+      "rva": 87190624
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?toLower@UnicodeString@icu_65@@QEAAAEAV12@AEBVLocale@2@@Z",
+      "rva": 87190632
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?toTitle@UnicodeString@icu_65@@QEAAAEAV12@PEAVBreakIterator@2@AEBVLocale@2@@Z",
+      "rva": 87190640
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?toUTF8@UnicodeString@icu_65@@QEBAXAEAVByteSink@2@@Z",
+      "rva": 87190648
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "?toUpper@UnicodeString@icu_65@@QEAAAEAV12@AEBVLocale@2@@Z",
+      "rva": 87190656
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "u_charType_65",
+      "rva": 87190664
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "u_cleanup_65",
+      "rva": 87190672
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "u_hasBinaryProperty_65",
+      "rva": 87190680
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "u_init_65",
+      "rva": 87190688
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "u_ispunct_65",
+      "rva": 87190696
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "u_tolower_65",
+      "rva": 87190704
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "u_toupper_65",
+      "rva": 87190712
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "udata_setCommonData_65",
+      "rva": 87190720
+    },
+    {
+      "dll": "icuuc65.dll",
+      "name": "utf8_back1SafeBody_65",
+      "rva": 87190728
+    },
+    {
+      "dll": "icuin65.dll",
+      "name": "??0AlphabeticIndex@icu_65@@QEAA@AEBVLocale@1@AEAW4UErrorCode@@@Z",
+      "rva": 87190744
+    },
+    {
+      "dll": "icuin65.dll",
+      "name": "??1AlphabeticIndex@icu_65@@UEAA@XZ",
+      "rva": 87190752
+    },
+    {
+      "dll": "icuin65.dll",
+      "name": "?buildImmutableIndex@AlphabeticIndex@icu_65@@QEAAPEAVImmutableIndex@12@AEAW4UErrorCode@@@Z",
+      "rva": 87190760
+    },
+    {
+      "dll": "icuin65.dll",
+      "name": "?createInstance@Collator@icu_65@@SAPEAV12@AEBVLocale@2@AEAW4UErrorCode@@@Z",
+      "rva": 87190768
+    },
+    {
+      "dll": "icuin65.dll",
+      "name": "?createInstance@Transliterator@icu_65@@SAPEAV12@AEBVUnicodeString@2@W4UTransDirection@@AEAW4UErrorCode@@@Z",
+      "rva": 87190776
+    },
+    {
+      "dll": "icuin65.dll",
+      "name": "?getBucket@ImmutableIndex@AlphabeticIndex@icu_65@@QEBAPEBVBucket@23@H@Z",
+      "rva": 87190784
+    },
+    {
+      "dll": "icuin65.dll",
+      "name": "?getBucketIndex@ImmutableIndex@AlphabeticIndex@icu_65@@QEBAHAEBVUnicodeString@3@AEAW4UErrorCode@@@Z",
+      "rva": 87190792
+    },
+    {
+      "dll": "powrprof.dll",
+      "name": "PowerDeterminePlatformRoleEx",
+      "rva": 87190808
+    },
+    {
+      "dll": "version.dll",
+      "name": "GetFileVersionInfoA",
+      "rva": 87190824
+    },
+    {
+      "dll": "version.dll",
+      "name": "GetFileVersionInfoSizeA",
+      "rva": 87190832
+    },
+    {
+      "dll": "version.dll",
+      "name": "VerQueryValueA",
+      "rva": 87190840
+    },
+    {
+      "dll": "shell32.dll",
+      "name": "SHFileOperationW",
+      "rva": 87190856
+    },
+    {
+      "dll": "shell32.dll",
+      "name": "SHGetKnownFolderPath",
+      "rva": 87190864
+    },
+    {
+      "dll": "shell32.dll",
+      "name": "ShellExecuteW",
+      "rva": 87190872
+    },
+    {
+      "dll": "ole32.dll",
+      "name": "CoCreateGuid",
+      "rva": 87190888
+    },
+    {
+      "dll": "ole32.dll",
+      "name": "CoCreateInstance",
+      "rva": 87190896
+    },
+    {
+      "dll": "ole32.dll",
+      "name": "CoInitializeEx",
+      "rva": 87190904
+    },
+    {
+      "dll": "ole32.dll",
+      "name": "CoTaskMemFree",
+      "rva": 87190912
+    },
+    {
+      "dll": "ole32.dll",
+      "name": "CoUninitialize",
+      "rva": 87190920
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Achievements_CopyPlayerAchievementByIndex",
+      "rva": 87190936
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Achievements_GetPlayerAchievementCount",
+      "rva": 87190944
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Achievements_PlayerAchievement_Release",
+      "rva": 87190952
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Achievements_QueryPlayerAchievements",
+      "rva": 87190960
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Achievements_UnlockAchievements",
+      "rva": 87190968
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Auth_AddNotifyLoginStatusChanged",
+      "rva": 87190976
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Auth_CopyIdToken",
+      "rva": 87190984
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Auth_CopyUserAuthToken",
+      "rva": 87190992
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Auth_GetLoginStatus",
+      "rva": 87191000
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Auth_IdToken_Release",
+      "rva": 87191008
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Auth_Login",
+      "rva": 87191016
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Auth_Logout",
+      "rva": 87191024
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Auth_RemoveNotifyLoginStatusChanged",
+      "rva": 87191032
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Auth_Token_Release",
+      "rva": 87191040
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Connect_AddNotifyAuthExpiration",
+      "rva": 87191048
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Connect_CreateUser",
+      "rva": 87191056
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Connect_GetExternalAccountMapping",
+      "rva": 87191064
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Connect_GetLoginStatus",
+      "rva": 87191072
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Connect_Login",
+      "rva": 87191080
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Connect_QueryExternalAccountMappings",
+      "rva": 87191088
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Connect_RemoveNotifyAuthExpiration",
+      "rva": 87191096
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_EResult_IsOperationComplete",
+      "rva": 87191104
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_EResult_ToString",
+      "rva": 87191112
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_CatalogItem_Release",
+      "rva": 87191120
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_CatalogOffer_Release",
+      "rva": 87191128
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_Checkout",
+      "rva": 87191136
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_CopyEntitlementByNameAndIndex",
+      "rva": 87191144
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_CopyItemById",
+      "rva": 87191152
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_CopyOfferByIndex",
+      "rva": 87191160
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_CopyTransactionById",
+      "rva": 87191168
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_Entitlement_Release",
+      "rva": 87191176
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_GetOfferCount",
+      "rva": 87191184
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_QueryOffers",
+      "rva": 87191192
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_QueryOwnership",
+      "rva": 87191200
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_RedeemEntitlements",
+      "rva": 87191208
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_Transaction_CopyEntitlementByIndex",
+      "rva": 87191216
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_Transaction_GetEntitlementsCount",
+      "rva": 87191224
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Ecom_Transaction_Release",
+      "rva": 87191232
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_EpicAccountId_IsValid",
+      "rva": 87191240
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_EpicAccountId_ToString",
+      "rva": 87191248
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Friends_AddNotifyFriendsUpdate",
+      "rva": 87191256
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Friends_GetFriendAtIndex",
+      "rva": 87191264
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Friends_GetFriendsCount",
+      "rva": 87191272
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Friends_GetStatus",
+      "rva": 87191280
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Friends_QueryFriends",
+      "rva": 87191288
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Friends_RemoveNotifyFriendsUpdate",
+      "rva": 87191296
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Initialize",
+      "rva": 87191304
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Leaderboards_CopyLeaderboardRecordByIndex",
+      "rva": 87191312
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Leaderboards_GetLeaderboardRecordCount",
+      "rva": 87191320
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Leaderboards_LeaderboardRecord_Release",
+      "rva": 87191328
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Leaderboards_QueryLeaderboardRanks",
+      "rva": 87191336
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbyDetails_CopyAttributeByIndex",
+      "rva": 87191344
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbyDetails_CopyInfo",
+      "rva": 87191352
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbyDetails_GetAttributeCount",
+      "rva": 87191360
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbyDetails_Info_Release",
+      "rva": 87191368
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbyDetails_Release",
+      "rva": 87191376
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbyModification_AddAttribute",
+      "rva": 87191384
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbyModification_Release",
+      "rva": 87191392
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbySearch_CopySearchResultByIndex",
+      "rva": 87191400
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbySearch_Find",
+      "rva": 87191408
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbySearch_GetSearchResultCount",
+      "rva": 87191416
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbySearch_Release",
+      "rva": 87191424
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_LobbySearch_SetLobbyId",
+      "rva": 87191432
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_AddNotifyJoinLobbyAccepted",
+      "rva": 87191440
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_AddNotifyLobbyInviteAccepted",
+      "rva": 87191448
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_AddNotifyLobbyInviteReceived",
+      "rva": 87191456
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_AddNotifyLobbyUpdateReceived",
+      "rva": 87191464
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_Attribute_Release",
+      "rva": 87191472
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_CopyLobbyDetailsHandleByInviteId",
+      "rva": 87191480
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_CopyLobbyDetailsHandleByUiEventId",
+      "rva": 87191488
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_CreateLobby",
+      "rva": 87191496
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_CreateLobbySearch",
+      "rva": 87191504
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_DestroyLobby",
+      "rva": 87191512
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_JoinLobby",
+      "rva": 87191520
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_LeaveLobby",
+      "rva": 87191528
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_RemoveNotifyJoinLobbyAccepted",
+      "rva": 87191536
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_RemoveNotifyLobbyInviteAccepted",
+      "rva": 87191544
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_RemoveNotifyLobbyInviteReceived",
+      "rva": 87191552
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_RemoveNotifyLobbyUpdateReceived",
+      "rva": 87191560
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_SendInvite",
+      "rva": 87191568
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_UpdateLobby",
+      "rva": 87191576
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Lobby_UpdateLobbyModification",
+      "rva": 87191584
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Logging_SetCallback",
+      "rva": 87191592
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Logging_SetLogLevel",
+      "rva": 87191600
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_Create",
+      "rva": 87191608
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetAchievementsInterface",
+      "rva": 87191616
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetAuthInterface",
+      "rva": 87191624
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetConnectInterface",
+      "rva": 87191632
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetEcomInterface",
+      "rva": 87191640
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetFriendsInterface",
+      "rva": 87191648
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetLeaderboardsInterface",
+      "rva": 87191656
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetLobbyInterface",
+      "rva": 87191664
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetPresenceInterface",
+      "rva": 87191672
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetReportsInterface",
+      "rva": 87191680
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetStatsInterface",
+      "rva": 87191688
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_GetUserInfoInterface",
+      "rva": 87191696
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_Release",
+      "rva": 87191704
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_SetNetworkStatus",
+      "rva": 87191712
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Platform_Tick",
+      "rva": 87191720
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_PresenceModification_Release",
+      "rva": 87191728
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_PresenceModification_SetRawRichText",
+      "rva": 87191736
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Presence_CreatePresenceModification",
+      "rva": 87191744
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Presence_SetPresence",
+      "rva": 87191752
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_ProductUserId_ToString",
+      "rva": 87191760
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Shutdown",
+      "rva": 87191768
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_Stats_IngestStat",
+      "rva": 87191776
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_UserInfo_CopyUserInfo",
+      "rva": 87191784
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_UserInfo_QueryUserInfo",
+      "rva": 87191792
+    },
+    {
+      "dll": "eossdk-win64-shipping.dll",
+      "name": "EOS_UserInfo_Release",
+      "rva": 87191800
+    },
+    {
+      "dll": "user32.dll",
+      "name": "DisplayConfigGetDeviceInfo",
+      "rva": 87191816
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetDisplayConfigBufferSizes",
+      "rva": 87191824
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetKeyboardLayout",
+      "rva": 87191832
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetProcessWindowStation",
+      "rva": 87191840
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetUserObjectInformationW",
+      "rva": 87191848
+    },
+    {
+      "dll": "user32.dll",
+      "name": "MessageBeep",
+      "rva": 87191856
+    },
+    {
+      "dll": "user32.dll",
+      "name": "MessageBoxW",
+      "rva": 87191864
+    },
+    {
+      "dll": "user32.dll",
+      "name": "QueryDisplayConfig",
+      "rva": 87191872
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyGetConnectionString",
+      "rva": 87191888
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyGetLobbyId",
+      "rva": 87191896
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyGetLobbyProperty",
+      "rva": 87191904
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyGetLobbyPropertyKeys",
+      "rva": 87191912
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyGetMembers",
+      "rva": 87191920
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyGetOwner",
+      "rva": 87191928
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyGetSearchProperty",
+      "rva": 87191936
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyGetSearchPropertyKeys",
+      "rva": 87191944
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyLeave",
+      "rva": 87191952
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFLobbyPostUpdate",
+      "rva": 87191960
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFMultiplayerCreateAndJoinLobby",
+      "rva": 87191968
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFMultiplayerFindLobbies",
+      "rva": 87191976
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFMultiplayerFinishProcessingLobbyStateChanges",
+      "rva": 87191984
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFMultiplayerGetErrorMessage",
+      "rva": 87191992
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFMultiplayerInitialize",
+      "rva": 87192000
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFMultiplayerJoinLobby",
+      "rva": 87192008
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFMultiplayerSetEntityToken",
+      "rva": 87192016
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFMultiplayerStartProcessingLobbyStateChanges",
+      "rva": 87192024
+    },
+    {
+      "dll": "playfabmultiplayerwin.dll",
+      "name": "PFMultiplayerUninitialize",
+      "rva": 87192032
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyCleanup",
+      "rva": 87192048
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyConnectToNetwork",
+      "rva": 87192056
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyCreateLocalUser",
+      "rva": 87192064
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyCreateNewNetwork",
+      "rva": 87192072
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyDeserializeNetworkDescriptor",
+      "rva": 87192080
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyDestroyLocalUser",
+      "rva": 87192088
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyEndpointGetEntityId",
+      "rva": 87192096
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyEndpointSendMessage",
+      "rva": 87192104
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyFinishProcessingStateChanges",
+      "rva": 87192112
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyGetErrorMessage",
+      "rva": 87192120
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyGetWorkMode",
+      "rva": 87192128
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyInitialize",
+      "rva": 87192136
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyLocalUserUpdateEntityToken",
+      "rva": 87192144
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyNetworkAuthenticateLocalUser",
+      "rva": 87192152
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyNetworkCreateEndpoint",
+      "rva": 87192160
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyNetworkGetNetworkDescriptor",
+      "rva": 87192168
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyNetworkGetNetworkStatistics",
+      "rva": 87192176
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyNetworkLeaveNetwork",
+      "rva": 87192184
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartySerializeNetworkDescriptor",
+      "rva": 87192192
+    },
+    {
+      "dll": "partywin.dll",
+      "name": "PartyStartProcessingStateChanges",
+      "rva": 87192200
+    },
+    {
+      "dll": "dbghelp.dll",
+      "name": "SymGetTypeInfo",
+      "rva": 87192216
+    },
+    {
+      "dll": "setupapi.dll",
+      "name": "SetupDiCreateDeviceInfoList",
+      "rva": 87192232
+    },
+    {
+      "dll": "setupapi.dll",
+      "name": "SetupDiDestroyDeviceInfoList",
+      "rva": 87192240
+    },
+    {
+      "dll": "setupapi.dll",
+      "name": "SetupDiGetDevicePropertyW",
+      "rva": 87192248
+    },
+    {
+      "dll": "setupapi.dll",
+      "name": "SetupDiOpenDeviceInfoW",
+      "rva": 87192256
+    },
+    {
+      "dll": "bcrypt.dll",
+      "name": "BCryptGenRandom",
+      "rva": 87192272
+    },
+    {
+      "dll": "iphlpapi.dll",
+      "name": "if_nametoindex",
+      "rva": 87192288
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertAddCertificateContextToStore",
+      "rva": 87192304
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertCloseStore",
+      "rva": 87192312
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertCreateCertificateChainEngine",
+      "rva": 87192320
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertDuplicateCertificateContext",
+      "rva": 87192328
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertEnumCertificatesInStore",
+      "rva": 87192336
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertFindCertificateInStore",
+      "rva": 87192344
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertFindExtension",
+      "rva": 87192352
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertFreeCRLContext",
+      "rva": 87192360
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertFreeCTLContext",
+      "rva": 87192368
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertFreeCertificateChain",
+      "rva": 87192376
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertFreeCertificateChainEngine",
+      "rva": 87192384
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertFreeCertificateContext",
+      "rva": 87192392
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertGetCertificateChain",
+      "rva": 87192400
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertGetCertificateContextProperty",
+      "rva": 87192408
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertGetNameStringW",
+      "rva": 87192416
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertOpenStore",
+      "rva": 87192424
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CertOpenSystemStoreW",
+      "rva": 87192432
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CryptDecodeObjectEx",
+      "rva": 87192440
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CryptQueryObject",
+      "rva": 87192448
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "CryptStringToBinaryW",
+      "rva": 87192456
+    },
+    {
+      "dll": "crypt32.dll",
+      "name": "PFXImportCertStore",
+      "rva": 87192464
+    },
+    {
+      "dll": "secur32.dll",
+      "name": "InitSecurityInterfaceW",
+      "rva": 87192480
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "_CxxThrowException",
+      "rva": 87192496
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__C_specific_handler",
+      "rva": 87192504
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__CxxFrameHandler3",
+      "rva": 87192512
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__RTDynamicCast",
+      "rva": 87192520
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__RTtypeid",
+      "rva": 87192528
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__std_exception_copy",
+      "rva": 87192536
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__std_exception_destroy",
+      "rva": 87192544
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__std_terminate",
+      "rva": 87192552
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__std_type_info_compare",
+      "rva": 87192560
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__std_type_info_destroy_list",
+      "rva": 87192568
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "__std_type_info_name",
+      "rva": 87192576
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "_purecall",
+      "rva": 87192584
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "memchr",
+      "rva": 87192592
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "memcmp",
+      "rva": 87192600
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "memcpy",
+      "rva": 87192608
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "memmove",
+      "rva": 87192616
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "memset",
+      "rva": 87192624
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "strchr",
+      "rva": 87192632
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "strrchr",
+      "rva": 87192640
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "strstr",
+      "rva": 87192648
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "wcschr",
+      "rva": 87192656
+    },
+    {
+      "dll": "vcruntime140.dll",
+      "name": "wcsstr",
+      "rva": 87192664
+    },
+    {
+      "dll": "vcruntime140_1.dll",
+      "name": "__CxxFrameHandler4",
+      "rva": 87192680
+    },
+    {
+      "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+      "name": "___lc_codepage_func",
+      "rva": 87192696
+    },
+    {
+      "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+      "name": "___lc_collate_cp_func",
+      "rva": 87192704
+    },
+    {
+      "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+      "name": "___lc_locale_name_func",
+      "rva": 87192712
+    },
+    {
+      "dll": "api-ms-win-crt-locale-l1-1-0.dll",
+      "name": "setlocale",
+      "rva": 87192720
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "__acrt_iob_func",
+      "rva": 87192736
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "__stdio_common_vfprintf",
+      "rva": 87192744
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "__stdio_common_vsprintf",
+      "rva": 87192752
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "__stdio_common_vsprintf_s",
+      "rva": 87192760
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "__stdio_common_vswprintf",
+      "rva": 87192768
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "__stdio_common_vswprintf_s",
+      "rva": 87192776
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "_close",
+      "rva": 87192784
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "_fileno",
+      "rva": 87192792
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "_fseeki64",
+      "rva": 87192800
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "_ftelli64",
+      "rva": 87192808
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "_get_stream_buffer_pointers",
+      "rva": 87192816
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "_setmode",
+      "rva": 87192824
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "_wfopen",
+      "rva": 87192832
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "_wfsopen",
+      "rva": 87192840
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "_wsopen_s",
+      "rva": 87192848
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fclose",
+      "rva": 87192856
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "feof",
+      "rva": 87192864
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "ferror",
+      "rva": 87192872
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fflush",
+      "rva": 87192880
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fgetc",
+      "rva": 87192888
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fgetpos",
+      "rva": 87192896
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fgets",
+      "rva": 87192904
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fopen",
+      "rva": 87192912
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fputc",
+      "rva": 87192920
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fputs",
+      "rva": 87192928
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fread",
+      "rva": 87192936
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fseek",
+      "rva": 87192944
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fsetpos",
+      "rva": 87192952
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "ftell",
+      "rva": 87192960
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "fwrite",
+      "rva": 87192968
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "setvbuf",
+      "rva": 87192976
+    },
+    {
+      "dll": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "name": "ungetc",
+      "rva": 87192984
+    },
+    {
+      "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+      "name": "_aligned_free",
+      "rva": 87193000
+    },
+    {
+      "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+      "name": "_aligned_malloc",
+      "rva": 87193008
+    },
+    {
+      "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+      "name": "_callnewh",
+      "rva": 87193016
+    },
+    {
+      "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+      "name": "calloc",
+      "rva": 87193024
+    },
+    {
+      "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+      "name": "free",
+      "rva": 87193032
+    },
+    {
+      "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+      "name": "malloc",
+      "rva": 87193040
+    },
+    {
+      "dll": "api-ms-win-crt-heap-l1-1-0.dll",
+      "name": "realloc",
+      "rva": 87193048
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_beginthreadex",
+      "rva": 87193064
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_cexit",
+      "rva": 87193072
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_configure_narrow_argv",
+      "rva": 87193080
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_crt_atexit",
+      "rva": 87193088
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_errno",
+      "rva": 87193096
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_execute_onexit_table",
+      "rva": 87193104
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_exit",
+      "rva": 87193112
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_initialize_narrow_environment",
+      "rva": 87193120
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_initialize_onexit_table",
+      "rva": 87193128
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_initterm",
+      "rva": 87193136
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_initterm_e",
+      "rva": 87193144
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_invalid_parameter_noinfo",
+      "rva": 87193152
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_register_onexit_function",
+      "rva": 87193160
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "_seh_filter_dll",
+      "rva": 87193168
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "abort",
+      "rva": 87193176
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "raise",
+      "rva": 87193184
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "signal",
+      "rva": 87193192
+    },
+    {
+      "dll": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "name": "strerror_s",
+      "rva": 87193200
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "_fdopen",
+      "rva": 87193216
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "_fdsign",
+      "rva": 87193224
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "acosf",
+      "rva": 87193232
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "asinf",
+      "rva": 87193240
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "atan2f",
+      "rva": 87193248
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "cos",
+      "rva": 87193256
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "cosf",
+      "rva": 87193264
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "exp",
+      "rva": 87193272
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "exp2",
+      "rva": 87193280
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "expf",
+      "rva": 87193288
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "fmod",
+      "rva": 87193296
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "fmodf",
+      "rva": 87193304
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "ilogbf",
+      "rva": 87193312
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "ldexp",
+      "rva": 87193320
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "lgamma",
+      "rva": 87193328
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "llround",
+      "rva": 87193336
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "log",
+      "rva": 87193344
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "log10",
+      "rva": 87193352
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "logf",
+      "rva": 87193360
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "lroundf",
+      "rva": 87193368
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "modff",
+      "rva": 87193376
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "pow",
+      "rva": 87193384
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "powf",
+      "rva": 87193392
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "scalbnf",
+      "rva": 87193400
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "sin",
+      "rva": 87193408
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "sinf",
+      "rva": 87193416
+    },
+    {
+      "dll": "api-ms-win-crt-math-l1-1-0.dll",
+      "name": "tan",
+      "rva": 87193424
+    },
+    {
+      "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "name": "_fstat64",
+      "rva": 87193440
+    },
+    {
+      "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "name": "_fullpath",
+      "rva": 87193448
+    },
+    {
+      "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "name": "_lock_file",
+      "rva": 87193456
+    },
+    {
+      "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "name": "_stat64",
+      "rva": 87193464
+    },
+    {
+      "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "name": "_stat64i32",
+      "rva": 87193472
+    },
+    {
+      "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "name": "_unlink",
+      "rva": 87193480
+    },
+    {
+      "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "name": "_unlock_file",
+      "rva": 87193488
+    },
+    {
+      "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "name": "_wstat64",
+      "rva": 87193496
+    },
+    {
+      "dll": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "name": "rename",
+      "rva": 87193504
+    },
+    {
+      "dll": "api-ms-win-crt-time-l1-1-0.dll",
+      "name": "_gmtime64_s",
+      "rva": 87193520
+    },
+    {
+      "dll": "api-ms-win-crt-time-l1-1-0.dll",
+      "name": "_localtime64",
+      "rva": 87193528
+    },
+    {
+      "dll": "api-ms-win-crt-time-l1-1-0.dll",
+      "name": "_time64",
+      "rva": 87193536
+    },
+    {
+      "dll": "api-ms-win-crt-time-l1-1-0.dll",
+      "name": "strftime",
+      "rva": 87193544
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "_strdup",
+      "rva": 87193560
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "isdigit",
+      "rva": 87193568
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "isspace",
+      "rva": 87193576
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strcat_s",
+      "rva": 87193584
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strcmp",
+      "rva": 87193592
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strcpy",
+      "rva": 87193600
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strcpy_s",
+      "rva": 87193608
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strcspn",
+      "rva": 87193616
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strlen",
+      "rva": 87193624
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strncmp",
+      "rva": 87193632
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strncpy",
+      "rva": 87193640
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strncpy_s",
+      "rva": 87193648
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "strspn",
+      "rva": 87193656
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "tolower",
+      "rva": 87193664
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "wcscmp",
+      "rva": 87193672
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "wcscpy_s",
+      "rva": 87193680
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "wcslen",
+      "rva": 87193688
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "wcsncmp",
+      "rva": 87193696
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "wcsncpy",
+      "rva": 87193704
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "wcsncpy_s",
+      "rva": 87193712
+    },
+    {
+      "dll": "api-ms-win-crt-string-l1-1-0.dll",
+      "name": "wcsnlen",
+      "rva": 87193720
+    },
+    {
+      "dll": "api-ms-win-crt-environment-l1-1-0.dll",
+      "name": "_wgetcwd",
+      "rva": 87193736
+    },
+    {
+      "dll": "api-ms-win-crt-environment-l1-1-0.dll",
+      "name": "getenv",
+      "rva": 87193744
+    },
+    {
+      "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+      "name": "atoi",
+      "rva": 87193760
+    },
+    {
+      "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+      "name": "strtod",
+      "rva": 87193768
+    },
+    {
+      "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+      "name": "strtol",
+      "rva": 87193776
+    },
+    {
+      "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+      "name": "strtoll",
+      "rva": 87193784
+    },
+    {
+      "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+      "name": "strtoul",
+      "rva": 87193792
+    },
+    {
+      "dll": "api-ms-win-crt-convert-l1-1-0.dll",
+      "name": "strtoull",
+      "rva": 87193800
+    },
+    {
+      "dll": "api-ms-win-crt-utility-l1-1-0.dll",
+      "name": "bsearch",
+      "rva": 87193816
+    },
+    {
+      "dll": "api-ms-win-crt-utility-l1-1-0.dll",
+      "name": "div",
+      "rva": 87193824
+    },
+    {
+      "dll": "api-ms-win-crt-utility-l1-1-0.dll",
+      "name": "qsort",
+      "rva": 87193832
+    },
+    {
+      "dll": "api-ms-win-crt-utility-l1-1-0.dll",
+      "name": "rand_s",
+      "rva": 87193840
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "CryptAcquireContextA",
+      "rva": 408731648
+    },
+    {
+      "dll": "advapi32.dll",
+      "name": "GetUserNameW",
+      "rva": 408731656
+    },
+    {
+      "dll": "gdi32.dll",
+      "name": "CreateFontIndirectW",
+      "rva": 408731664
+    },
+    {
+      "dll": "gdi32.dll",
+      "name": "DeleteObject",
+      "rva": 408731672
+    },
+    {
+      "dll": "gdi32.dll",
+      "name": "GetObjectW",
+      "rva": 408731680
+    },
+    {
+      "dll": "gdi32.dll",
+      "name": "GetStockObject",
+      "rva": 408731688
+    },
+    {
+      "dll": "gdi32.dll",
+      "name": "GetTextExtentPoint32W",
+      "rva": 408731696
+    },
+    {
+      "dll": "gdi32.dll",
+      "name": "SelectObject",
+      "rva": 408731704
+    },
+    {
+      "dll": "gdi32.dll",
+      "name": "SetBkMode",
+      "rva": 408731712
+    },
+    {
+      "dll": "gdi32.dll",
+      "name": "SetTextColor",
+      "rva": 408731720
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "CreateToolhelp32Snapshot",
+      "rva": 408731728
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "ExitProcess",
+      "rva": 408731736
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "ExpandEnvironmentStringsA",
+      "rva": 408731744
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FlushViewOfFile",
+      "rva": 408731752
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FormatMessageW",
+      "rva": 408731760
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FreeEnvironmentStringsA",
+      "rva": 408731768
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "FreeEnvironmentStringsW",
+      "rva": 408731776
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetCommandLineW",
+      "rva": 408731784
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetEnvironmentStrings",
+      "rva": 408731792
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetEnvironmentStringsW",
+      "rva": 408731800
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetFileAttributesA",
+      "rva": 408731808
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetFileSize",
+      "rva": 408731816
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetLocalTime",
+      "rva": 408731824
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetProcessHeap",
+      "rva": 408731832
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetSystemDirectoryW",
+      "rva": 408731840
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetUserDefaultUILanguage",
+      "rva": 408731848
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetUserPreferredUILanguages",
+      "rva": 408731856
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GetWindowsDirectoryW",
+      "rva": 408731864
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GlobalAlloc",
+      "rva": 408731872
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GlobalFree",
+      "rva": 408731880
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GlobalLock",
+      "rva": 408731888
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "GlobalUnlock",
+      "rva": 408731896
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "HeapAlloc",
+      "rva": 408731904
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "HeapFree",
+      "rva": 408731912
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "LoadLibraryExW",
+      "rva": 408731920
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "LocalAlloc",
+      "rva": 408731928
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "OpenThread",
+      "rva": 408731936
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "RegCloseKey",
+      "rva": 408731944
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "RegOpenKeyExA",
+      "rva": 408731952
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "RegQueryValueExA",
+      "rva": 408731960
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "Thread32First",
+      "rva": 408731968
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "Thread32Next",
+      "rva": 408731976
+    },
+    {
+      "dll": "kernel32.dll",
+      "name": "WriteConsoleA",
+      "rva": 408731984
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtClose",
+      "rva": 408731992
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtCreateSection",
+      "rva": 408732000
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtCreateThreadEx",
+      "rva": 408732008
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtGetContextThread",
+      "rva": 408732016
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtMapViewOfSection",
+      "rva": 408732024
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtOpenFile",
+      "rva": 408732032
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtProtectVirtualMemory",
+      "rva": 408732040
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtQueryInformationThread",
+      "rva": 408732048
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtQuerySystemInformation",
+      "rva": 408732056
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtQuerySystemInformationEx",
+      "rva": 408732064
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtReadVirtualMemory",
+      "rva": 408732072
+    },
+    {
+      "dll": "ntdll.dll",
+      "name": "NtUnmapViewOfSection",
+      "rva": 408732088
+    },
+    {
+      "dll": "shell32.dll",
+      "name": "CommandLineToArgvW",
+      "rva": 408732096
+    },
+    {
+      "dll": "shell32.dll",
+      "name": "SHGetFolderPathW",
+      "rva": 408732104
+    },
+    {
+      "dll": "shlwapi.dll",
+      "name": "PathFileExistsW",
+      "rva": 408732112
+    },
+    {
+      "dll": "tbs.dll",
+      "name": "Tbsip_Submit_Command",
+      "rva": 408732120
+    },
+    {
+      "dll": "user32.dll",
+      "name": "AdjustWindowRectEx",
+      "rva": 408732128
+    },
+    {
+      "dll": "user32.dll",
+      "name": "AppendMenuW",
+      "rva": 408732136
+    },
+    {
+      "dll": "user32.dll",
+      "name": "CallWindowProcW",
+      "rva": 408732144
+    },
+    {
+      "dll": "user32.dll",
+      "name": "ClientToScreen",
+      "rva": 408732152
+    },
+    {
+      "dll": "user32.dll",
+      "name": "CloseClipboard",
+      "rva": 408732160
+    },
+    {
+      "dll": "user32.dll",
+      "name": "CreatePopupMenu",
+      "rva": 408732168
+    },
+    {
+      "dll": "user32.dll",
+      "name": "CreateWindowExW",
+      "rva": 408732176
+    },
+    {
+      "dll": "user32.dll",
+      "name": "DefWindowProcW",
+      "rva": 408732184
+    },
+    {
+      "dll": "user32.dll",
+      "name": "DestroyMenu",
+      "rva": 408732192
+    },
+    {
+      "dll": "user32.dll",
+      "name": "DestroyWindow",
+      "rva": 408732200
+    },
+    {
+      "dll": "user32.dll",
+      "name": "DispatchMessageW",
+      "rva": 408732208
+    },
+    {
+      "dll": "user32.dll",
+      "name": "DrawTextW",
+      "rva": 408732216
+    },
+    {
+      "dll": "user32.dll",
+      "name": "EmptyClipboard",
+      "rva": 408732224
+    },
+    {
+      "dll": "user32.dll",
+      "name": "EnableWindow",
+      "rva": 408732232
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetClassLongPtrW",
+      "rva": 408732240
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetClipboardData",
+      "rva": 408732248
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetDC",
+      "rva": 408732256
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetDesktopWindow",
+      "rva": 408732264
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetDlgItem",
+      "rva": 408732272
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetMessageW",
+      "rva": 408732280
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetSysColorBrush",
+      "rva": 408732288
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetWindowLongPtrW",
+      "rva": 408732296
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetWindowRect",
+      "rva": 408732304
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetWindowTextLengthW",
+      "rva": 408732312
+    },
+    {
+      "dll": "user32.dll",
+      "name": "GetWindowTextW",
+      "rva": 408732320
+    },
+    {
+      "dll": "user32.dll",
+      "name": "LoadCursorA",
+      "rva": 408732328
+    },
+    {
+      "dll": "user32.dll",
+      "name": "LoadIconA",
+      "rva": 408732336
+    },
+    {
+      "dll": "user32.dll",
+      "name": "MessageBoxA",
+      "rva": 408732344
+    },
+    {
+      "dll": "user32.dll",
+      "name": "OpenClipboard",
+      "rva": 408732352
+    },
+    {
+      "dll": "user32.dll",
+      "name": "PostQuitMessage",
+      "rva": 408732360
+    },
+    {
+      "dll": "user32.dll",
+      "name": "RegisterClassExW",
+      "rva": 408732368
+    },
+    {
+      "dll": "user32.dll",
+      "name": "ReleaseDC",
+      "rva": 408732376
+    },
+    {
+      "dll": "user32.dll",
+      "name": "SendMessageW",
+      "rva": 408732384
+    },
+    {
+      "dll": "user32.dll",
+      "name": "SetClipboardData",
+      "rva": 408732392
+    },
+    {
+      "dll": "user32.dll",
+      "name": "SetCursor",
+      "rva": 408732400
+    },
+    {
+      "dll": "user32.dll",
+      "name": "SetWindowLongPtrW",
+      "rva": 408732408
+    },
+    {
+      "dll": "user32.dll",
+      "name": "SetWindowTextA",
+      "rva": 408732416
+    },
+    {
+      "dll": "user32.dll",
+      "name": "TrackMouseEvent",
+      "rva": 408732424
+    },
+    {
+      "dll": "user32.dll",
+      "name": "TrackPopupMenu",
+      "rva": 408732432
+    },
+    {
+      "dll": "user32.dll",
+      "name": "TranslateMessage",
+      "rva": 408732440
+    },
+    {
+      "dll": "user32.dll",
+      "name": "UnregisterClassW",
+      "rva": 408732448
+    },
+    {
+      "dll": "wininet.dll",
+      "name": "HttpOpenRequestA",
+      "rva": 408732456
+    },
+    {
+      "dll": "wininet.dll",
+      "name": "HttpQueryInfoA",
+      "rva": 408732464
+    },
+    {
+      "dll": "wininet.dll",
+      "name": "HttpSendRequestA",
+      "rva": 408732472
+    },
+    {
+      "dll": "wininet.dll",
+      "name": "InternetCloseHandle",
+      "rva": 408732480
+    },
+    {
+      "dll": "wininet.dll",
+      "name": "InternetConnectA",
+      "rva": 408732488
+    },
+    {
+      "dll": "wininet.dll",
+      "name": "InternetOpenA",
+      "rva": 408732496
+    },
+    {
+      "dll": "wininet.dll",
+      "name": "InternetReadFile",
+      "rva": 408732504
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#115",
+      "rva": 408732512
+    },
+    {
+      "dll": "ws2_32.dll",
+      "name": "#116",
+      "rva": 408732520
+    }
+  ],
+  "ranges": [
+    {
+      "rva": 20928,
+      "size": 1264,
+      "sha256": "6c3a63d34abf8b89926ddd7a8abf46eb56d84a34efce3fc5b1fc77633c14f9b2",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 616144,
+      "size": 33,
+      "sha256": "58a40169400eff083429789b0871f379ccde53c72a79a3790979a39dd497b1cd",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 253312,
+      "size": 15938,
+      "sha256": "30fdc9e4d2f1d4e4138c93c717bc86bab89c62c3ca693a5a954e2e4159891163",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 810400,
+      "size": 253,
+      "sha256": "7ead51d0d9c941d1e056f6433d28e7cf32ddccac74075f86a85d46fcfc1f2471",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 814048,
+      "size": 5,
+      "sha256": "e19068a60b01a5caf121af99411cc38604edfc34cb5c3981dd3e23c2657c503c",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 844192,
+      "size": 1497,
+      "sha256": "c3dc7c2f1f3efd448212ae7ab070506470af6fbbab1119557f9d28b797c6d45c",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 899360,
+      "size": 736,
+      "sha256": "818c60a68c84fef0472095085e166f54b8a47d6e05991670a5c47505e1604deb",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 914112,
+      "size": 387,
+      "sha256": "6753f16dab841c7fb9a5021ebafb3073304ea0c59e0941a28c6f6ae25cffb114",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 923360,
+      "size": 28,
+      "sha256": "a6763a9d2acdb77352a81703729973755b350d66adeeecb821d3f12e34bba71e",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 947712,
+      "size": 357,
+      "sha256": "dfcf83a90de33d8f6a3c9d104ccc1c8bc9458466ef768c42f638c4b197c8b2bb",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 727248,
+      "size": 186,
+      "sha256": "71fb4580632e6d5d3e237bc9f28b4f75e7aac7a1ebb1e29c05401685b02d6ab9",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 742912,
+      "size": 195,
+      "sha256": "404639f9a9f059bcc2abccbebe310a79c363388a72f0b2d668556f699e2ab668",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 1408464,
+      "size": 178,
+      "sha256": "2e96647914faa47f594f9499446e79c2888f00f11c0cc3dbd62ffe01337cf24f",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 1425216,
+      "size": 41,
+      "sha256": "1de202ca7c9994996e94422280d3cf15405c1a175b2d8107bcf10b441510af77",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 1426576,
+      "size": 5,
+      "sha256": "14ccf6a4570152537a3de0f7a94da8353adec98ad0e8e8c376d96dac6545c467",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 1465936,
+      "size": 744,
+      "sha256": "844832c17226e42b41ab1aed250c3872da5bf71f301dc571f47a802a52effb90",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 1632304,
+      "size": 1470,
+      "sha256": "6f6df9d7412d3acde44ad30374079935bdcd28417b0142f74d5940c456ab6312",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 1549760,
+      "size": 1629,
+      "sha256": "9b58161b80643448e6ca3b7ebeb11f9e1ee01b00e800e9bee7c1954007509caf",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 1659024,
+      "size": 413,
+      "sha256": "df98d8fe436365cd5fa2ca637172d39cfaace88c47608698947d3a8f1eab629c",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 2031344,
+      "size": 178,
+      "sha256": "d1546ff7ab05fdb10fdc41408683344f08e131839c30750038d0acaee773919e",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 6872816,
+      "size": 98,
+      "sha256": "b6158c56e3966dcdc556660078ec1ed8bf1378aa5504b58536d8c2bbe6076b89",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 8297888,
+      "size": 291,
+      "sha256": "50367daad5c34d73d593fac975453a6e853ad6a2ea333fbfca181168b191ba00",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 10510528,
+      "size": 219,
+      "sha256": "a3f9c9e1173974ec8c34e337429c08a037fb11b05258131100041e8924bf25f4",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 10825552,
+      "size": 1489,
+      "sha256": "910ac4009e96173c2ec752ca554fd7a1e9dccffbf677307e108521c15e33a1bc",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 13109248,
+      "size": 5,
+      "sha256": "7f7b0917702faa61512a2bbdf9423a61d9237bcaf37f8ddce2ff493150ecfc53",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 13345808,
+      "size": 5,
+      "sha256": "dd5dc048c56d23d485810b4babf04082973888bde72befcb7037685659b2ee2a",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15006848,
+      "size": 5,
+      "sha256": "350292e931c35aad40cd5b5a808a9e8af6b7767e52b5cad81b031e233861c23e",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15032816,
+      "size": 1009,
+      "sha256": "97e0795246512c32937e8ae7bb9a9da162354476aad63b97fe37c719b7a7be68",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15038352,
+      "size": 5,
+      "sha256": "ecd0bf1fa4ba3e72bebd45a351b7b7789100517f9e6fbafba44cb396b6f0596b",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15039648,
+      "size": 109,
+      "sha256": "719b9b41a2a544ef09851a666b3eabe700305b259eb37627d343a481fb682051",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15039808,
+      "size": 2207,
+      "sha256": "5e221b353a2fcf7dcfe31d0edcb84a239f26dff12bff2a38030ceb80dceacb5b",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15043760,
+      "size": 519,
+      "sha256": "160c7cb87102e2b18007530c6d1aef534e57db5b4e8161c7f5a8d293c96ac803",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15045520,
+      "size": 5,
+      "sha256": "0f0597e5f8fde0a7a9bdb6b375e06e593395571ae100d5637a98d61af50462df",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15149744,
+      "size": 5,
+      "sha256": "d811cd59b7092f79c32374f588ccb288eaa6fef9f4a2fc1c81a486a9e9dfdf19",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15150064,
+      "size": 293,
+      "sha256": "21a6132d98984af841263027aaa87060a3421170d923d3a0a16fc90124c42f50",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15213504,
+      "size": 1095,
+      "sha256": "29c0e572d116c3838e5774ec914dcba8a0d705dacd190cbaa7087804d73207c3",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 15459392,
+      "size": 6999,
+      "sha256": "9239518af07f7e90d11625b952063f2cf06e4753cc1169f7d72ee35c7da9edde",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 21871472,
+      "size": 162,
+      "sha256": "75483801048a6c14798422e9a05e1db5c248bdc9f69766187e8e5da7da4600f5",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 22120480,
+      "size": 220,
+      "sha256": "db6a829f71388155e932f2590ba1021eb4fd6930d5ccf6e4082de9bd13542185",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 24860144,
+      "size": 105,
+      "sha256": "54f06e3d31acb097d19638760882308287622a8a0a1b7f46ead9e2a64648a6c6",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 25885648,
+      "size": 6865,
+      "sha256": "497d792260e507b8189d838f21dd14d487bb2c64193aaa0eca12e655ce63b74d",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 29420800,
+      "size": 406,
+      "sha256": "54bc08f92fc7768e57f51c7657436ac2c294aaa642ae6918d5c4e76ab577d98d",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 29517360,
+      "size": 1412,
+      "sha256": "eba7e4cc29ac522817d1b439d8feb34cf18b0f62b51b5414e783bd34fe033186",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 29610608,
+      "size": 33,
+      "sha256": "466ab034655c7e9d556be64cfe53efc65702e30bccaec709c762d56e287a4f0f",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 35662912,
+      "size": 1038,
+      "sha256": "8a403f0f4bdb194a9be06c3d35b18b4ce46716619f5385bf5080d50ca0b447f0",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 40799264,
+      "size": 4672,
+      "sha256": "eec745c9cd53afad99e5b47dc3c377461ce7a8b1e380c7c5f279af89512bc55d",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 41314832,
+      "size": 28,
+      "sha256": "3da776005c9e0c0ee7aa769b53e438e51158e179db9682687dec06dcd2efa40e",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 51533856,
+      "size": 29,
+      "sha256": "ef4302a69f503e9a3c12bd9670fee8869b52927b73d58b3df7a9f21fa90bea45",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 53003632,
+      "size": 38,
+      "sha256": "45bb8af1ee8affb1158dd415c27867b7b3c6e1f1bf5ba9ce72005a9fa0806af1",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 54121584,
+      "size": 2382,
+      "sha256": "c85f4b04ebe45da3dbe18b19d73ce0508602d4a3e55fba37dbf2be5f76e58510",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 54124000,
+      "size": 89,
+      "sha256": "f941d3f773a8c4bdd32264b86e3266e37c8f6c807b2b2f31d345a7fa728a737d",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 56654912,
+      "size": 1483,
+      "sha256": "fbc966b3e6dd2bc1cc30980319643186d7d4954305428a6221c64c756076e370",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 56967472,
+      "size": 37,
+      "sha256": "b236f5453c8d14378f67dad515cb129220c5f982954edfeca8c903fe272f0add",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 58195760,
+      "size": 901,
+      "sha256": "39c9923e76e97b0b502777a18febb017e90da7a0df8f1688060816adf7b3ab35",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 61060208,
+      "size": 1166,
+      "sha256": "bcbfc164ffe0602cb7d809b58c12df281e1dbdf20d02c13b18499cdd960689f6",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 61945600,
+      "size": 1182,
+      "sha256": "9418ff87175def30f96805e01a3b62cfb7100d8ff47d30f7510802e55c4f0f53",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 69339168,
+      "size": 3092,
+      "sha256": "ae2c83296aa4fc93ab8b852c48be32f0e5634998c04316afdc6c45e57397549c",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 75510464,
+      "size": 1391,
+      "sha256": "1353d321478942aecdecece74ac93564cf912901ecf0f62bdc3b98425c00201d",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 75785904,
+      "size": 6759,
+      "sha256": "3a072df63bbe417a8f56a03c3c5c3dec3dada95993f03a408db0b1e21a31bb50",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 77482848,
+      "size": 57,
+      "sha256": "ae8dc2ab6fb745bf8df44b132cc620b98a592b5f9acce64ad4db61c210dd6167",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 77524016,
+      "size": 68,
+      "sha256": "e327797e984ab91477802c731faa588220d400928c55f6eeffc517e32bbcbf87",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 77524720,
+      "size": 98,
+      "sha256": "d479fa2097aaf38cf1ddb3ac4ad148814294f42605a45b9168384eda9d4ed6ed",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 80020752,
+      "size": 5,
+      "sha256": "d1b419fe01ca04a7d616d264419e8dd0ca17ebfe9086350918affd41e67c35a5",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 80044064,
+      "size": 205,
+      "sha256": "26c86bfeebd14f1d1edc3b31f25adf5a8c3e3629f3c8c7c31931932e2e66a848",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 80047232,
+      "size": 5,
+      "sha256": "78dafe44d6bb12f5fb2d2cb01e447f053af05b052de8c9bdf1c4db81e17659e4",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 80065584,
+      "size": 610,
+      "sha256": "3625b176bd443098bc5a51e94c05ac2a35e23aa94a0ecb26482c91081ddcc65d",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 80073904,
+      "size": 130,
+      "sha256": "d2892f870feab1e1d21d0fc0743f443a5cb348b37aaaa85a1e532be57c39ba09",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 80077088,
+      "size": 889,
+      "sha256": "7ee56dd158d9d3615b44a650e0e63a6de956fe314cb502574ef514e53ff1bfe2",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 80110880,
+      "size": 376,
+      "sha256": "88d2616fda535670cacf0560ded5722fdf5291e40fceba2c7fac1c046b1934ac",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 79989488,
+      "size": 276,
+      "sha256": "f11c100dc70aa350803c947617f5b3f78091b27d01bee737ff3f1056fc087a44",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 80216992,
+      "size": 347,
+      "sha256": "a82256bb92bb08a4f393dfeeec112be728f573a363c6bce9c014a029bedbda3c",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 80221840,
+      "size": 325,
+      "sha256": "652bdf0e3dac7c3f8e04940c7c911aa985e1bfbaa87cdc125b7a5e0e61d2ba89",
+      "purpose": "native interface"
+    },
+    {
+      "rva": 82152008,
+      "size": 64,
+      "sha256": "84841ca2937baac84035d1196fb3a241367398e2f027e0c7843789bd08db783e",
+      "purpose": "native vtable identity"
+    },
+    {
+      "rva": 83140152,
+      "size": 64,
+      "sha256": "86b0b6764bde323ac6edf9dfa99f46f1d4ebc9229eb8f45ab489aedc481ab6d7",
+      "purpose": "native vtable identity"
+    },
+    {
+      "rva": 83140184,
+      "size": 64,
+      "sha256": "e4b8cb886373c3cd6b6a3ec7f219aee211f289a26f7184b070f1601ac373dbf9",
+      "purpose": "native vtable identity"
+    },
+    {
+      "rva": 83140264,
+      "size": 64,
+      "sha256": "20a6a01c306320118218ade69ea820550e47bf9c83a51167552ac868c7a8243b",
+      "purpose": "native vtable identity"
+    },
+    {
+      "rva": 250086400,
+      "size": 32,
+      "sha256": "3b9cf5d71750fb959aef1907d137a6d90e4db8662beed7322fad23bef8933156",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 137555040,
+      "size": 32,
+      "sha256": "813082f28c86804582f9d6a88e2ec3b97cc47d933ea424965b6ab89c2fa0b71f",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 197776651,
+      "size": 32,
+      "sha256": "b9f32bb8bc09f152c2a1b28baa5b9d540ee9801f49f2769a1770b8954bc05aba",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 119633856,
+      "size": 32,
+      "sha256": "e340432b63c18484ec094aeb122e7a306b45c4e907aef930dc81edab8ca8cb7f",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 108316672,
+      "size": 32,
+      "sha256": "ef2059ad5401e2df68e1cc565f7c3e60df4791e15990602df83ddfb5d8ba9057",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 283261536,
+      "size": 32,
+      "sha256": "12fd9ea5ba588837f64bf05700e808ffe21acb20f501a85b7fa9a8bc0d8d2a67",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 332628096,
+      "size": 32,
+      "sha256": "834c93c104788982c5f3690da5864618e1c23aada91c075632c45b8bf8665e6b",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 259726944,
+      "size": 32,
+      "sha256": "283b43e253660a8f91a228baac482b1eab9316fccf7837a7215c28c29337cef9",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 255942208,
+      "size": 32,
+      "sha256": "5909994807140cd6e39d475eab8aebad33b15b1cc5446f9cd8808e9cbdf115ca",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 176112624,
+      "size": 32,
+      "sha256": "15c4c1baecbe3f29d3c4e29e9cbe64467a9ae6d8dff193bbcbbeaf39501cabe8",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 398404800,
+      "size": 32,
+      "sha256": "6946dcdace4a362371e413fe797fbc5b45e7acd11897e4734a007d1aca931b35",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 102760128,
+      "size": 32,
+      "sha256": "306833f975bae6d757ef73b0c28eb00f571b0bd6414847ed92d1b93033ea5a64",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 77524608,
+      "size": 32,
+      "sha256": "001b1d6217a8229b41eec428750949d7653013ae0c0645f79af06b381d36efcb",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 77524880,
+      "size": 32,
+      "sha256": "c3c28daad9469583243e92ef11806f7d77e6522d94877e07ec3a385275a6814b",
+      "purpose": "native DLL startup"
+    },
+    {
+      "rva": 315526,
+      "size": 16,
+      "sha256": "8a44101e05c189933ee16db0645526773b2cf6261f88a706b9b7ab783140160e",
+      "purpose": "native event accumulator observation"
+    },
+    {
+      "rva": 1324592,
+      "size": 18,
+      "sha256": "ff8cd6e364630c1fabee95db1eaf8ed230bbcb75ef50adedbb138b068593aba4",
+      "purpose": "native match importance entry"
+    },
+    {
+      "rva": 1314941,
+      "size": 28,
+      "sha256": "0564859f581f1ea709191390e82b6c4dabdfa7413a05622df53b4b8e9e519235",
+      "purpose": "native match importance caller"
+    }
+  ],
+  "data_addresses": [
+    {
+      "rva": 80426937,
+      "size": 8
+    },
+    {
+      "rva": 83867808,
+      "size": 8
+    },
+    {
+      "rva": 87193032,
+      "size": 8
+    },
+    {
+      "rva": 93099408,
+      "size": 8
+    },
+    {
+      "rva": 93100016,
+      "size": 8
+    },
+    {
+      "rva": 93100024,
+      "size": 8
+    },
+    {
+      "rva": 93100208,
+      "size": 8
+    },
+    {
+      "rva": 93100336,
+      "size": 8
+    },
+    {
+      "rva": 93152104,
+      "size": 8
+    },
+    {
+      "rva": 93167936,
+      "size": 8
+    },
+    {
+      "rva": 93167944,
+      "size": 8
+    },
+    {
+      "rva": 93168048,
+      "size": 8
+    },
+    {
+      "rva": 93174848,
+      "size": 8
+    },
+    {
+      "rva": 93164436,
+      "size": 8
+    },
+    {
+      "rva": 93166874,
+      "size": 8
+    },
+    {
+      "rva": 93166875,
+      "size": 8
+    },
+    {
+      "rva": 93176104,
+      "size": 8
+    },
+    {
+      "rva": 93176240,
+      "size": 8
+    },
+    {
+      "rva": 93190432,
+      "size": 8
+    },
+    {
+      "rva": 93226072,
+      "size": 8
+    },
+    {
+      "rva": 93238656,
+      "size": 8
+    },
+    {
+      "rva": 93240456,
+      "size": 8
+    },
+    {
+      "rva": 93240640,
+      "size": 8
+    },
+    {
+      "rva": 93243104,
+      "size": 8
+    },
+    {
+      "rva": 93243112,
+      "size": 8
+    },
+    {
+      "rva": 93249232,
+      "size": 8
+    }
+  ]
+}

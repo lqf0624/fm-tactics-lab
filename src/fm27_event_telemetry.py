@@ -13,6 +13,7 @@ VERSION=1
 SUPPORTED_DLLS = frozenset({
     '4781439443abfb4b8197de03f1bed5b76063c862d014cfe01c5f54d83c9875ee',
     'c986c4696bd672d0e78491d51fd5fb141268cfabc5fc13256879e54a1b2d95d4',
+    '56f41570fc37ef339e31fa95646b5247c1c3d7fe2aea69f701a43d17783eb0e5',
 })
 TABLES=('shots','passes','turnovers','discipline','pressure_and_saves','unresolved_goals')
 

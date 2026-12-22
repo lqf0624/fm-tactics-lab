@@ -79,7 +79,7 @@ def read_dataset(save, folder, source, digest):
     if draft is None:
         return None
     _, entries = draft
-    from desktop_save_worker import plain, write
+    from desktop_save_worker import plain, selected_plan_index, write
     from desktop_save_setpieces import read_team_routines
 
     info = save.info
@@ -153,6 +153,7 @@ def read_dataset(save, folder, source, digest):
             start = by_team[team_id]
             end = next((value for value in starts if value > start), len(section))
             selection = _read_selection_part(section, start, end, layout, source.name)
+            selected = selected_plan_index(section, selection, range(len(block.tactics)))
             _, _, tactic_end = _read_routines(section, selection.end, end, layout)
             cursor = selection.end
             for index, tactic in enumerate(block.tactics):
@@ -162,7 +163,8 @@ def read_dataset(save, folder, source, digest):
                 cursor = at + len(layout.user_signature)
                 after, _ = _next_signature(section, cursor, tactic_end, layout)
                 item = {'club_uid': uid, 'club_name': name, 'team_id': team_id, 'team_slot': 0,
-                        'index': index, 'name': tactic.name, 'slots': plain(tactic.slots)}
+                        'index': index, 'selected': index == selected,
+                        'name': tactic.name, 'slots': plain(tactic.slots)}
                 if tactic.walk_complete and tactic.oop_index_permutation:
                     raw_path = folder / f'tactic_{len(tactics)}.bin'
                     raw_path.write_bytes(section[at:after if after is not None else tactic_end])

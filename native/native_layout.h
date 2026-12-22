@@ -2,7 +2,9 @@
 
 #include "engine_compat_profile.h"
 
-#ifdef FM27_STEAM_27_2_0
+#ifdef FM27_STEAM_27_2_1
+#include "steam_27_2_1_rvas.h"
+#elif defined(FM27_STEAM_27_2_0)
 #include "steam_27_2_0_rvas.h"
 #elif defined(FM27_XBOX_27_1_1)
 #include "xbox_27_1_1_rvas.h"
@@ -14,6 +16,11 @@
 
 // Object offsets are independent of the absolute DLL locations above.
 namespace native_layout {
+#ifdef FM27_STEAM_27_2_1
+constexpr bool steam_27_2_1 = true;
+#else
+constexpr bool steam_27_2_1 = false;
+#endif
 #ifdef FM27_STEAM_27_2_0
 constexpr bool steam_27_2_0 = true;
 #else
@@ -36,7 +43,9 @@ constexpr bool steam_27_1 = false;
 #endif
 
 constexpr uintptr_t rva(uintptr_t value) {
-#ifdef FM27_STEAM_27_2_0
+#ifdef FM27_STEAM_27_2_1
+    return steam_27_2_1_rva(value);
+#elif defined(FM27_STEAM_27_2_0)
     return steam_27_2_0_rva(value);
 #elif defined(FM27_XBOX_27_1_1)
     return xbox_27_1_1_rva(value);
@@ -55,9 +64,11 @@ constexpr uintptr_t rva(uintptr_t value) {
 // the tail with morale and the active slot moves 0xc from ~0x2394); statistics records are
 // unchanged.
 constexpr unsigned manager(unsigned offset) { return steam_27_2_0 ? offset - 0x10 : offset + (steam_27_1 ? 8 : 0); }
-constexpr unsigned player_input(unsigned offset) { return offset + (steam_27_2_0 ? 0x5b0 : (steam_27_1 ? 0x598 : 0)); }
+// In 27.2.1 the preparation, phase and live slot fields are 0x20 earlier.
+constexpr unsigned player_27_2_shift = steam_27_2_1 ? 0x590 : 0x5b0;
+constexpr unsigned player_input(unsigned offset) { return offset + (steam_27_2_0 ? player_27_2_shift : (steam_27_1 ? 0x598 : 0)); }
 constexpr unsigned player_runtime(unsigned offset) {
-    if (steam_27_2_0) return offset + (offset >= 0x1df4 ? 0x5ac : 0x5b0);
+    if (steam_27_2_0) return offset + player_27_2_shift - (offset >= 0x1df4 ? 4 : 0);
     return offset + (steam_27_1 ? 0x5a0 : 0);
 }
 constexpr unsigned player_statistics(unsigned offset) { return offset + (steam_27_1 ? 4 : 0); }

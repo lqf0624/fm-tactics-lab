@@ -164,9 +164,29 @@ function setSaveMode(value){
  if(value==='save')pollSave();
  if(value==='free')initializeBoardRoster().then(render);
 }
+function storedTacticChoice(roster,loaded){
+ const available=roster.tactics.filter(t=>t.available);
+ const stored=available.filter(t=>t.index!=='board');
+ if(loaded&&available.some(t=>t.index===loaded.tactic_index))return String(loaded.tactic_index);
+ const selected=stored.filter(t=>t.selected);
+ if(selected.length===1)return String(selected[0].index);
+ if(stored.length===1&&!roster.tactics.some(t=>t.selected&&!t.available))return String(stored[0].index);
+ return !stored.length&&available.some(t=>t.index==='board')?'board':'';
+}
+function storedTacticOptions(roster){
+ const prompt=roster.tacticChoice===''?'<option value="" selected disabled>请选择存档战术</option>':'';
+ return prompt+roster.tactics.filter(t=>t.available).map(t=>{
+  const label=(t.selected?'存档选中 · ':'')+t.name;
+  const selected=String(t.index)===roster.tacticChoice?' selected':'';
+  return '<option value="'+esc(String(t.index))+'"'+selected+'>'+esc(label)+'</option>';
+ }).join('');
+}
+function unappliedTactic(){
+ return saveLoaded&&saveRoster?.tacticChoice!=null&&saveRoster.tacticChoice!==String(saveLoaded.tactic_index);
+}
 function drawSaveMode(){
  const status=saveInfo?.status;
- modePanel.innerHTML=`<div class="save-mode-top"><div class="segmented"><button data-mode="free" class="${saveMode==='free'?'active':''}">自由推演</button><button data-mode="save" class="${saveMode==='save'?'active':''}">存档对战</button></div>${saveMode==='save'?'<span class="tiny muted">真实属性 · 两阶段战术 · 多对手主客场测试</span>':''}</div>${saveMode==='save'?`<div class="save-mode-body"><label>存档完整路径<input id="career-path" value="${esc(saveInfo?.source||'')}" placeholder="例如 D:\\存档\\生涯.fm"></label><button id="career-pick" class="button">选择存档…</button><button id="career-read" class="button" ${status==='reading'?'disabled':''}>读取存档</button><span class="tiny" role="status">${esc(saveInfo?.stage||'请选择 .fm 存档；战术 FMF 仍在战术板导入')}</span>${status==='complete'?`<p class="tiny muted">存档日期 ${esc(saveInfo.date)} · 构建 ${esc(saveInfo.build)} · 当前存档属性与教练偏好</p><div class="save-team-controls">${careerLeagueControls()}<label>测试球队<select id="career-club">${careerClubs().map(c=>`<option value="${c.uid}" ${c.uid===saveClub?'selected':''}>${esc(c.name)}${c.players!=null?'（'+c.players+'人）':' · 名单按需读取'}${saveInfo.managed.some(m=>m.club_uid===c.uid)?' · 人类经理执教':''}</option>`).join('')}</select></label>${saveRoster?`<label>存储战术<select id="career-tactic">${saveRoster.tactics.filter(t=>t.available).map(t=>`<option value="${t.index}">${esc(t.name)}</option>`).join('')}</select></label><button id="career-load" class="button primary" ${saveRoster.tactics.some(t=>t.available)?'':'disabled'}>载入战术板</button><button id="career-lineup-open" class="button">一线队／比赛名单</button>`:''}${saveLoaded?'<button id="league-round" class="button primary">跑一圈联赛</button>':''}<button id="career-opponents" class="button">选择存档对手</button></div>${saveLoaded?`<p class="tiny">已载入：${esc(state?.teams[0]?.name||'')} · ${esc(saveLoaded.tactic_name)} <button id="career-restore" class="button small">恢复导入方案</button></p><p class="tiny muted">${esc(saveLoaded.notice)}</p>`:''}${saveInfo.warnings?.length?`<details><summary>解析提示（${saveInfo.warnings.length}）</summary>${saveInfo.warnings.map(w=>`<p class="tiny">${esc(w)}</p>`).join('')}</details>`:''}<p class="tiny">已选 ${saveChosen.size} 个对手方案。对手使用所选的存档方案。</p>`:''}</div>`:''}`;
+ modePanel.innerHTML=`<div class="save-mode-top"><div class="segmented"><button data-mode="free" class="${saveMode==='free'?'active':''}">自由推演</button><button data-mode="save" class="${saveMode==='save'?'active':''}">存档对战</button></div>${saveMode==='save'?'<span class="tiny muted">真实属性 · 两阶段战术 · 多对手主客场测试</span>':''}</div>${saveMode==='save'?`<div class="save-mode-body"><label>存档完整路径<input id="career-path" value="${esc(saveInfo?.source||'')}" placeholder="例如 D:\\存档\\生涯.fm"></label><button id="career-pick" class="button">选择存档…</button><button id="career-read" class="button" ${status==='reading'?'disabled':''}>读取存档</button><span class="tiny" role="status">${esc(saveInfo?.stage||'请选择 .fm 存档；战术 FMF 仍在战术板导入')}</span>${status==='complete'?`<p class="tiny muted">存档日期 ${esc(saveInfo.date)} · 构建 ${esc(saveInfo.build)} · 当前存档属性与教练偏好</p><div class="save-team-controls">${careerLeagueControls()}<label>测试球队<select id="career-club">${careerClubs().map(c=>`<option value="${c.uid}" ${c.uid===saveClub?'selected':''}>${esc(c.name)}${c.players!=null?'（'+c.players+'人）':' · 名单按需读取'}${saveInfo.managed.some(m=>m.club_uid===c.uid)?' · 人类经理执教':''}</option>`).join('')}</select></label>${saveRoster?`<label>存储战术<select id="career-tactic">${storedTacticOptions(saveRoster)}</select></label><button id="career-load" class="button primary" ${saveRoster.tactics.some(t=>t.available)?'':'disabled'}>载入战术板</button><button id="career-lineup-open" class="button">一线队／比赛名单</button>`:''}${saveLoaded?'<button id="league-round" class="button primary">跑一圈联赛</button>':''}<button id="career-opponents" class="button">选择存档对手</button></div>${saveLoaded?`<p class="tiny">已载入：${esc(state?.teams[0]?.name||'')} · ${esc(saveLoaded.tactic_name)} <button id="career-restore" class="button small">恢复导入方案</button></p><p class="tiny muted">${esc(saveLoaded.notice)}</p>`:''}${saveInfo.warnings?.length?`<details><summary>解析提示（${saveInfo.warnings.length}）</summary>${saveInfo.warnings.map(w=>`<p class="tiny">${esc(w)}</p>`).join('')}</details>`:''}<p class="tiny">已选 ${saveChosen.size} 个对手方案。对手使用所选的存档方案。</p>`:''}</div>`:''}`;
  modePanel.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setSaveMode(b.dataset.mode));
  if($('#career-pick'))$('#career-pick').onclick=async()=>{try{const r=await api('/api/save/pick',{});if(r.path){$('#career-path').value=r.path;$('#career-read').click();}}catch(e){toast(e.message)}};
  const readButton=$('#career-read');if(readButton)readButton.onclick=async()=>{
@@ -188,7 +208,19 @@ function drawSaveMode(){
  };
  if($('#career-club'))$('#career-club').onchange=async e=>{if(activeJob){e.target.value=saveClub;return toast('请等待当前实验结束');}saveClub=+e.target.value;clearCareerSelection();drawSaveMode();await readSaveClub();};
  if($('#league-round'))$('#league-round').onclick=previewLeagueRound;
- if($('#career-load'))$('#career-load').onclick=loadSaveTeam;
+ if($('#career-tactic'))$('#career-tactic').onchange=e=>{
+  saveRoster.tacticChoice=e.target.value;
+  drawSaveMode();
+  $('#career-tactic')?.focus({preventScroll:true});
+ };
+ const loadButton=$('#career-load');
+ if(loadButton){
+  loadButton.onclick=loadSaveTeam;
+  if(unappliedTactic()){
+   loadButton.textContent='载入所选战术';
+   loadButton.title='所选战术尚未载入战术板';
+  }
+ }
  if($('#career-lineup-open'))$('#career-lineup-open').onclick=showSaveLineup;
  if($('#career-opponents'))$('#career-opponents').onclick=()=>discoverSaveOpponents();
  if(saveMode==='save'&&saveLoaded&&state){const t=state.teams[0];const note=document.createElement('span');note.textContent=' · '+t.lineup.length+' 名首发 + '+((t.roster_size??t.players.length)-t.lineup.length)+' 名替补';$('#career-restore')?.before(note);}
@@ -255,6 +287,8 @@ async function readSaveClub(){
   }
   roster.savedPicks=picks;roster.savedBench=roster.bench.slice();
   roster.picks=picks.slice();roster.manualSelection=false;
+  const loaded=saveLoaded?.save_id===id&&saveLoaded.club_uid===club?saveLoaded:null;
+  roster.tacticChoice=storedTacticChoice(roster,loaded);
   saveRoster=roster;drawSaveMode();
   await initializeBoardRoster();
   if(current()&&state)render();
@@ -262,16 +296,17 @@ async function readSaveClub(){
 }
 async function loadSaveTeam(){
  try{
-  if(!$('#career-tactic')?.value)throw Error('该队没有可完整解析的存储战术');
+  const choice=$('#career-tactic')?.value;
+  if(!choice)throw Error('请先选择存档战术');
   if(!confirm('用此队的存档阵容和所选战术替换当前主队？'))return;
   const id=saveInfo.id,club=saveClub;
   const current=saveLoaded?.save_id===id&&saveLoaded.club_uid===club&&state.teams[0].squad;
   const lineup=current?state.teams[0].lineup.map(i=>state.teams[0].players[i].source_uid):saveRoster.picks;
   const bench=current?state.teams[0].players.slice(0,state.teams[0].roster_size).filter((_,i)=>!state.teams[0].lineup.includes(i)).map(p=>p.source_uid):saveRoster.bench;
-  const r=await api('/api/save/load',{id,club_uid:club,tactic_index:$('#career-tactic').value==='board'?'board':Number($('#career-tactic').value),
+  const r=await api('/api/save/load',{id,club_uid:club,tactic_index:choice==='board'?'board':Number(choice),
    lineup:(current||saveRoster.manualSelection)?lineup:null,
    bench:(current||saveRoster.manualSelection||saveRoster.savedBench?.length)?bench:null,scenario:state});
-  if(saveMode!=='save'||saveInfo?.id!==id||saveClub!==club)return;
+  if(saveMode!=='save'||saveInfo?.id!==id||saveClub!==club||saveRoster?.tacticChoice!==choice)return;
   state=r.scenario;reference=clone(state);saveLoaded=r.source;
   localStorage.setItem('fm27-career-original',JSON.stringify(state.teams[0]));
   storeComparisonReference();
@@ -291,6 +326,7 @@ function showSaveLineup(){
 async function previewLeagueRound(){
  const id=saveInfo?.id,club=saveClub,button=$('#league-round');
  if(!id||!state||saveLoaded?.save_id!==id||saveLoaded.club_uid!==club)return toast('请先将所选球队载入战术板');
+ if(unappliedTactic())return toast('请先将所选战术载入战术板');
  button.disabled=true;
  try{
   let report;
@@ -439,6 +475,7 @@ api=async function(url,data){
   if(url==='/api/run'&&saveMode==='save'){
    delete data.scenario.away_tactic_pool;if(data.reference)delete data.reference.away_tactic_pool;
    if(!saveLoaded||saveLoaded.club_uid!==saveClub||saveLoaded.save_id!==saveInfo.id)throw Error('请先将所选球队载入战术板');
+   if(unappliedTactic())throw Error('请先将所选战术载入战术板');
    const {leagueRun,...request}=data;
    if(!leagueRun&&careerTwoRounds&&!$('#career-retest').checkValidity())throw Error('复测每队场数必须为 2–10000 的偶数');
    const options=leagueRun??{two_rounds:careerTwoRounds,retest_count:careerRetest,

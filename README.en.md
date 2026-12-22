@@ -50,9 +50,16 @@ Each batch uses a sequence of random seeds. When comparing a saved reference wit
 
 Download the unified Windows EXE from [GitHub Releases](https://github.com/lqf0624/fm-tactics-lab/releases). Quit the previous version before launching the update, then read your save again in Save Matchups.
 
-The latest verified Steam build is `27.2.0+2531741`. For Steam, open the client and sign in to the account that owns the game. The app looks for the installation automatically. You can also select the game root containing `fm_Data` and `shared` in Engine Settings.
+The latest verified Steam build is `27.2.1+2536568`. For Steam, open the client and sign in to the account that owns the game. The app looks for the installation automatically. You can also select the game root containing `fm_Data` and `shared` in Engine Settings.
 
 The EXE includes its Python runtime. Players do not need Python or a compiler. The interface follows the Windows display language and supports Chinese and English. Source setup is described in the [developer guide](docs/DEVELOPMENT.md).
+
+## [v1216](https://github.com/lqf0624/fm-tactics-lab/releases/tag/v1216)
+
+- Added the original match engine and save reader support for Steam FM27 `27.2.1+2536568`, including Free Simulation, Save Matchups, experimental tactical execution, match importance and detailed event export.
+- Save Matchups now preselects the tactic selected in the save, preserves manual tactic choices, and prompts you to choose when the active slot cannot be verified.
+- Fixed missing shirt numbers in newer saves and a missing player name interrupting Chinese name generation for an entire batch.
+- Updated the save reader's fixture and league detection for the latest build and retained compatibility with older saves.
 
 ## [v1211 · December 11, 2026](https://github.com/lqf0624/fm-tactics-lab/releases/tag/v1211)
 
@@ -64,10 +71,10 @@ The EXE includes its Python runtime. Players do not need Python or a compiler. T
 
 ### Single-club seasons
 
-On supported Steam 27.1.1 and 27.2.0 builds, open PowerShell in the folder containing the EXE and run the following command. The separate season window currently uses Chinese labels.
+On supported Steam 27.1.1, 27.2.0 and 27.2.1 builds, open PowerShell in the folder containing the EXE and run the following command. The separate season window currently uses Chinese labels. Native match tests pass on 27.2.1. A full-season play-test on this build is still pending.
 
 ```powershell
-.\FM27-Tactics-Lab-v1211.exe --season
+.\FM27-Tactics-Lab-v1216.exe --season
 ```
 
 Select a save from before your first league match. The simulator can automatically identify the Premier League and La Liga. It follows one club through the league schedule and saves an HTML report in the data folder under `seasons`. Matches use the native engine. Between matches, the tool estimates recovery and fatigue from a model.
@@ -183,7 +190,7 @@ The random away tactic pool can be combined with experimental tactical execution
 
 ## Save and export
 
-On the verified Steam FM27 27.1.1 and 27.2.0 builds, **Export detailed match events** adds a per-match JSONL download in full-match simulations. This option is off by default. The single-club season window offers the same option, also available as `--event-telemetry` in its Python entry point, and links the compressed match files from the season report.
+On the verified Steam FM27 27.1.1, 27.2.0 and 27.2.1 builds, **Export detailed match events** adds a per-match JSONL download in full-match simulations. This option is off by default. The single-club season window offers the same option, also available as `--event-telemetry` in its Python entry point, and links the compressed match files from the season report.
 
 The export includes shot xG and coordinates, passes, possession changes, and disciplinary records. Each event has a match identifier and an engine tick when available. Unknown fields are left empty.
 

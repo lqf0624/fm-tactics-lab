@@ -6,6 +6,26 @@ const vm=require('node:vm');
 const ui=path.join(__dirname,'../src/tactics_ui');
 function fragment(file,start,end){const text=fs.readFileSync(path.join(ui,file),'utf8');return text.slice(text.indexOf(start),end?text.indexOf(end,text.indexOf(start)):undefined);}
 function context(values){return vm.createContext(values);}
+test('the active tactic uses the global list index and a manual choice survives redraws',()=>{
+ const saveRoster={tactics:[
+  {index:4,name:'4-3-3-0',available:true},
+  {index:5,name:'4-1-5-0',available:true,selected:true},
+  {index:'board',name:'Board',available:true},
+ ]};
+ const c=context({saveRoster,saveLoaded:{tactic_index:5},esc:String});
+ vm.runInContext(fragment('save-mode.js','function storedTacticChoice','function drawSaveMode'),c);
+ saveRoster.tacticChoice=c.storedTacticChoice(saveRoster,null);
+ assert.equal(saveRoster.tacticChoice,'5');
+ assert.match(c.storedTacticOptions(saveRoster),/value="5" selected>存档选中 · 4-1-5-0/);
+ assert.equal(c.unappliedTactic(),false);
+ saveRoster.tacticChoice='4';
+ assert.match(c.storedTacticOptions(saveRoster),/value="4" selected>4-3-3-0/);
+ assert.equal(c.unappliedTactic(),true);
+ assert.equal(c.storedTacticChoice(saveRoster,{tactic_index:4}),'4');
+ assert.equal(c.storedTacticChoice(saveRoster,{tactic_index:'board'}),'board');
+ delete saveRoster.tactics[1].selected;
+ assert.equal(c.storedTacticChoice(saveRoster,null),'');
+});
 test('a saved reference follows the experiment mode across restarts',async()=>{
  const legacy={teams:[{tactic_name:'Free tactic'}]};
  const saveReference={teams:[{tactic_name:'Imported plan',roster_source:{id:'save',club_uid:1}}]};
@@ -147,6 +167,9 @@ test('free and save matches share the preset, and only custom requires a valid n
  vm.runInContext(fragment('save-mode.js','function updateMatchImportanceAvailability','function updateExecutionAvailability'),c);
  c.updateMatchImportanceAvailability(true);
  assert.equal(controls['#match-importance-custom-label'].hidden,true);
+ c.saveRoster={tacticChoice:'1'};
+ c.saveLoaded.tactic_index=1;
+ vm.runInContext(fragment('save-mode.js','function unappliedTactic','function drawSaveMode'),c);
  vm.runInContext(fragment('save-mode.js','api=async function(url,data){','const saveResultsPrevious'),c);
  const input={scenario:{},reference:{}};
  const free=await c.api('/api/run',input);
@@ -158,6 +181,9 @@ test('free and save matches share the preset, and only custom requires a valid n
  const save=await c.api('/api/run',input);
  assert.equal(save.url,'/api/save/run');
  assert.equal(save.data.scenario.match_importance,19);
+ c.saveRoster.tacticChoice='0';
+ await assert.rejects(c.api('/api/run',input),/请先将所选战术载入战术板/);
+ c.saveRoster.tacticChoice='1';
  controls['#match-importance'].value='custom';
  controls['#match-importance'].onchange();
  assert.equal(controls['#match-importance-custom-label'].hidden,false);

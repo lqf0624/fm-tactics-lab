@@ -281,7 +281,8 @@ class SaveLibrary:
         if len(players)<11:
             raise ValueError('该队不足11名已解析球员')
         return {'players':[{'uid':p['unique_id'],'name':p['name'],'positions':p['positions'],'ca':p['ability']['current']} for p in players],
-                'tactics':[{'index':i,'name':t['name'],'team_id':t['team_id'],'available':bool(t.get('raw_plan'))}
+                'tactics':[{'index':i,'name':t['name'],'team_id':t['team_id'],'available':bool(t.get('raw_plan')),
+                            'selected':t.get('selected') is True}
                            for i,t in enumerate(data['tactics']) if t.get('club_uid')==club and t.get('team_slot')==0]+[{'index':'board','name':'沿用当前战术 · 读取真实阵容','available':True}],
                 'selections':[s for s in data['selections'] if s.get('club_uid')==club and s.get('team_slot')==0],
                 'source_date':data['date']}
@@ -1214,7 +1215,7 @@ class SaveLibrary:
         result=self.select_squad(scenario,side,selected,substitutes or [],initial=True)
         setpiece_notice=f'已载入 {setpiece_count} 套存档定位球套路。' if setpiece_count else '定位球套路沿用战术板设置。'
         return {'scenario':result,'source':{'save_id':key,'club_uid':club,'date':data['date'],
-            'tactic_index':index,'tactic_name':tactic['name'],'selected_tactic_confirmed':False,
+            'tactic_index':index,'tactic_name':tactic['name'],'selected_tactic_confirmed':tactic.get('selected') is True,
             'notice':'战术来自存档保存方案，名单按当前球队和位置补齐。属性为存档当天，体能、士气等使用统一开赛条件。'
                      +setpiece_notice+' '+'。'.join(setpiece_warnings),
             'setpiece_routine_count':setpiece_count,

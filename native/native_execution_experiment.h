@@ -138,7 +138,9 @@ static void execution_install(unsigned char* match){
    for(int value:execution_components[side])if(value>=0)desktop_finish_and_exit(244);
   }else if(c[Understanding]<0||c[BuyIn]<0||c[Opposition]<0)desktop_finish_and_exit(244);
  }
- constexpr const char* execution_image=native_layout::steam_27_2_0?
+ constexpr const char* execution_image=native_layout::steam_27_2_1?
+    "56f41570fc37ef339e31fa95646b5247c1c3d7fe2aea69f701a43d17783eb0e5":
+    native_layout::steam_27_2_0?
     "c986c4696bd672d0e78491d51fd5fb141268cfabc5fc13256879e54a1b2d95d4":
     native_layout::xbox_27_1_1?
     "814f0190ea241710e0780bbff6589cc8137e6837c48cc25f868b1b676008242a":

@@ -1,7 +1,7 @@
 """Observed FM27 save layouts; extends exact registrations, never disables checks.
 
-Supported saves include the verified 27.0.x builds, both 27.1 Steam builds and Steam 27.2.0.
-The later builds use summary/game/humans/tactics schemas 31/47/24/26 (tactics 27 on 27.2.0). Plan flag 2 also occurs
+Supported saves include the verified 27.0.x, 27.1 and 27.2 builds.
+The later builds use summary/game/humans/tactics schemas 31/47/24/26 (tactics 27 on 27.2.x). Plan flag 2 also occurs
 in native standalone FMF plans, and does not change the slot layout.
 Nonempty counted secondary slot maps are walked without changing native bytes.
 This adapter is installed only inside the private save-reader process.
@@ -10,13 +10,14 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 
-PROFILE = 'fm27-save-2486695-2531741-v18'
+PROFILE = 'fm27-save-2486695-2536568-v21'
 TACTIC_REVISIONS = {
     '27.0.1+2494687': b'\x00\x01\x00',
     '27.0.1+2503222': b'\x00\x01\x00',
     '27.1.0+2505117': b'\x01\x00\x00',
     '27.1.1+2511875': b'\x01\x00\x01',
     '27.2.0+2531741': b'\x02\x00\x01',
+    '27.2.1+2536568': b'\x02\x00\x01',
 }
 LATER_BUILDS = ('27.0.0+2493426', *TACTIC_REVISIONS)
 FRAME_DECOMPRESSED_CAP = 768 * 1024**2
@@ -28,7 +29,7 @@ def install():
     if vendor.is_dir() and str(vendor) not in sys.path:
         sys.path.insert(0, str(vendor))
     from fmsave import _container, _layouts, _save, _version
-    from fmsave._layouts import ClubTableLayout, GameInfoLayout, HumansLayout, TacticsLayout
+    from fmsave._layouts import ClubTableLayout, GameInfoLayout, HumansLayout, StadiumTableLayout, TacticsLayout
     if getattr(_layouts,'_fm27_desktop_profile',None)==PROFILE:
         return
     # fmsave now accepts absolute bounds on the container index.
@@ -63,6 +64,11 @@ def install():
                 # 27.2 uses the full finance tail already registered for 27.1.1.
                 later = next(e.layout for e in original if e.build == '27.1.1+2511875'
                              and isinstance(e.layout, ClubTableLayout))
+            if isinstance(layout, StadiumTableLayout) and build == '27.2.1+2536568':
+                # The 27.2.1 stadium rows still use the 184-byte 27.2.0 layout.
+                later = next(e.layout for e in original if e.build == '27.2.0+2531741'
+                             and e.region == entry.region and e.schema == entry.schema
+                             and isinstance(e.layout, StadiumTableLayout))
             if isinstance(layout,TacticsLayout) and build in TACTIC_REVISIONS:
                 # Match all three build bytes, separately from the plan flags.
                 revision = TACTIC_REVISIONS[build]
@@ -74,7 +80,7 @@ def install():
                 if build.startswith(('27.1.', '27.2.')):
                     later = replace(later, routine_area_header_bytes=587)
             if isinstance(layout,TacticsLayout) and build.startswith('27.2.'):
-                # 27.2.0 stores tactics_man as schema 27: the same block layout, the new build bytes
+                # 27.2 stores tactics_man as schema 27: the same block layout, the new build bytes
                 # in each signature, and two more bytes in an area the block walk does not parse.
                 entries.append(replace(entry,build=build,schema=27,layout=later))
                 continue

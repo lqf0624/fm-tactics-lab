@@ -96,8 +96,9 @@ def opponents(lib,key,own):
     # Human managers have no AI coach preset. Their saved plans are usable and labelled.
     managed = {m['club_uid'] for m in data['managed']}
     for uid in (members & managed)-{own}:
-        stored=next(((i,t) for i,t in enumerate(data['tactics']) if t.get('club_uid')==uid
-                     and t.get('team_slot')==0 and t.get('raw_plan')),None)
+        plans=[(i,t) for i,t in enumerate(data['tactics']) if t.get('club_uid')==uid
+               and t.get('team_slot')==0 and t.get('raw_plan')]
+        stored=next((entry for entry in plans if entry[1].get('selected')),plans[0] if plans else None)
         if not stored or any(r['club_uid']==uid for r in rows):continue
         i,t=stored;c=next(c for c in data['clubs'] if c['uid']==uid)
         token=f'saved-club:{uid}:{i}'

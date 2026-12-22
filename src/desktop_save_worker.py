@@ -330,6 +330,18 @@ def read_career_plans(save, folder, clubs, wanted, local_to_native, warnings):
     return plans, selections, setpieces
 
 
+def selected_plan_index(section, selection, indexes):
+    """The FM27 team header ends with a zero-based local slot and a u16 count."""
+    if not 6 <= selection.end <= len(section) or selection.tactic_count != len(indexes):
+        return None
+    slot, count = struct.unpack_from('<IH', section, selection.end - 6)
+    if count != selection.tactic_count or slot >= count:
+        return None
+    if sorted(indexes) != list(range(count)):
+        return None
+    return slot
+
+
 def write_raw_plans(section, starts, layout, filename, folder, first_index, tactics):
     from fmsave.readers import tactics as reader
 
@@ -339,6 +351,7 @@ def write_raw_plans(section, starts, layout, filename, folder, first_index, tact
     for team_id, start in reader._block_starts(section, by_team.keys(), layout).items():
         end = next((offset for offset in starts if offset > start), len(section))
         selection = reader._read_selection_part(section, start, end, layout, filename)
+        selected = selected_plan_index(section, selection, [t['index'] for _, t in by_team[team_id]])
         _, _, records_end = reader._read_routines(section, selection.end, end, layout)
         cursor = selection.end
         for index, tactic in sorted(by_team[team_id], key=lambda row: row[1]['index']):
@@ -354,6 +367,7 @@ def write_raw_plans(section, starts, layout, filename, folder, first_index, tact
                 path = folder/f'tactic_{index}.bin'
                 path.write_bytes(section[offset:boundary])
                 tactic['raw_plan'] = path.name
+                tactic['selected'] = tactic['index'] == selected
 
 
 def club_registry(source, folder):

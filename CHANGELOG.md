@@ -1,5 +1,25 @@
 # Changelog
 
+## [v1216](https://github.com/lqf0624/fm-tactics-lab/releases/tag/v1216) · 2026-12-16
+
+### 中文
+
+- 新增 Steam FM27 `27.2.1+2536568` 的原版比赛引擎和存档适配，支持自由推演、存档对战、手动战术执行力、比赛重要性及逐事件导出。
+- 存档对战现在按存档里球队选中的战术槽预选方案，手动切换后会保留选择。多套方案且无法确认选中槽时，提示手动选择。
+- 修复部分新版存档的球衣号码读取失败，以及个别球员缺失姓名导致整批中文译名读取失败的问题。
+- 适配新版存档的赛程和联赛识别，保留旧存档读取兼容性。
+
+关闭旧版工具，用新版重新读取存档。Steam 27.2.1 的自由推演、存档对战及上述比赛选项已完成原生验证。旧版 Steam、Epic 和 Xbox PC / Game Pass 适配继续包含在统一 EXE 中。本次实机验证使用 Steam。
+
+### English
+
+- Added the original match engine and save reader support for Steam FM27 `27.2.1+2536568`, including Free Simulation, Save Matchups, experimental tactical execution, match importance and detailed event export.
+- Save Matchups now preselects the tactic selected in the save, preserves manual tactic choices, and prompts you to choose when the active slot cannot be verified.
+- Fixed missing shirt numbers in newer saves and a missing player name interrupting Chinese name generation for an entire batch.
+- Updated the save reader's fixture and league detection for the latest build and retained compatibility with older saves.
+
+Close the old app and read your save again in the new version. The new Steam build was tested locally with native matches and the match options above. The unified Windows EXE retains the previous Steam, Epic and Xbox PC / Game Pass adapters. This release was play-tested on Steam.
+
 ## [v1211](https://github.com/lqf0624/fm-tactics-lab/releases/tag/v1211) · 2026-12-11
 
 ### 中文

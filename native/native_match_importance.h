@@ -31,8 +31,10 @@ static bool locate_match_importance(const fs::path& path){
     if(!image.open(path))return false;
     ImportanceLocation found;
     if constexpr(native_layout::steam_27_1){
-        constexpr unsigned entry=native_layout::steam_27_2_0?0x143660:native_layout::xbox_27_1_1?0xedad0:(native_layout::steam_27_1_1?0xfacc0:0xf2710);
-        constexpr unsigned return_address=native_layout::steam_27_2_0?0x1410ba:native_layout::xbox_27_1_1?0xeb5a0:(native_layout::steam_27_1_1?0xf875a:0xf01aa);
+        constexpr unsigned entry=native_layout::steam_27_2_1?0x143630:native_layout::steam_27_2_0?0x143660:
+            native_layout::xbox_27_1_1?0xedad0:(native_layout::steam_27_1_1?0xfacc0:0xf2710);
+        constexpr unsigned return_address=native_layout::steam_27_2_1?0x14108a:native_layout::steam_27_2_0?0x1410ba:
+            native_layout::xbox_27_1_1?0xeb5a0:(native_layout::steam_27_1_1?0xf875a:0xf01aa);
         unsigned char prologue[sizeof(importance_prologue)]={}, suffix[sizeof(importance_caller_suffix)]={};
         unsigned char prefix[sizeof(importance_caller_prefix)]={};
         int32_t displacement=0;

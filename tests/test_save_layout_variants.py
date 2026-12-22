@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 import desktop_save_compat
 from desktop_save_setpieces import routine_header_bytes
 from desktop_save_multiplayer import read_career_summary
+from desktop_save_worker import selected_plan_index
 from fmsave import _container, _context
 from fmsave._errors import CorruptSaveError
 from fmsave._layouts import SaveSummaryLayout, find_layout
@@ -20,6 +21,27 @@ from fmsave.readers import tactics
 
 
 class SaveLayoutVariantTests(unittest.TestCase):
+    def test_2721_reuses_verified_2720_stadium_and_tactic_layouts(self):
+        from fmsave._layouts import StadiumTableLayout
+
+        previous, current = '27.2.0+2531741', '27.2.1+2536568'
+        expected = find_layout(StadiumTableLayout, 'game_db', 4000, previous).layout
+        self.assertEqual(find_layout(StadiumTableLayout, 'game_db', 4000, current).layout, expected)
+        self.assertEqual(tactics.find_tactics_layout(27, current), tactics.find_tactics_layout(27, previous))
+
+    def test_active_tactic_is_local_to_the_team_and_requires_complete_records(self):
+        selection = SimpleNamespace(end=9, tactic_count=2)
+        def selected(slot, count=2, indexes=(0, 1)):
+            section = b'abc' + struct.pack('<IH', slot, count)
+            return selected_plan_index(section, selection, indexes)
+        self.assertEqual(selected(1), 1)
+        self.assertEqual(selected(0), 0)
+        self.assertIsNone(selected(2))
+        self.assertIsNone(selected(0xffffffff))
+        self.assertIsNone(selected(0, count=3))
+        self.assertIsNone(selected(1, indexes=(1,)))
+        self.assertIsNone(selected(0, indexes=(0, 0)))
+
     @classmethod
     def setUpClass(cls):
         desktop_save_compat.install()

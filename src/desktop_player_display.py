@@ -19,7 +19,7 @@ if vendor not in sys.path:
 from desktop_game_db_names import _decompress_frames, _lang_db_path
 
 LOCK = threading.RLock()
-VERSION = 7
+VERSION = 8
 ROW = re.compile(rb'\x02(.{4})([\x01-\x63])([\x00\x01])\x02(.{4})\x02(.{4})\xff', re.S)
 CLUB = rb'\x03\x02(.{4})\x02(.{4})\x00\x00\x01.{4}\2\x00'
 PAIR = re.compile(CLUB + CLUB.replace(rb'\2', rb'\4'), re.S)
@@ -62,9 +62,12 @@ def versus(raw):
 
 
 
-# Layout confirmed against the Chinese team export for FM27 builds 2486695 and
-# 2503222. Other builds keep the historical match-sheet fallback.
-REGISTRATION_BUILDS = {'27.0.0+2486695', '27.0.1+2503222'}
+# Schema 4000. Verified against team exports or the numbered squad in the
+# save summary. Unrecognised builds keep the historical match-sheet fallback.
+REGISTRATION_BUILDS = {
+    '27.0.0+2486695', '27.0.0+2493426', '27.0.1+2494687', '27.0.1+2503222',
+    '27.1.0+2505117', '27.1.1+2511875', '27.2.0+2531741', '27.2.1+2536568',
+}
 # The FM27 dictionary interchanges the Chinese components for this identity.
 # The UID and Latin name guard against homonyms and generated players.
 NAME_CORRECTIONS = {(2000239358, 'Kuryu Matsuki'): '松木玖生'}
@@ -325,7 +328,9 @@ def generate(folder, source, data, lang, club=None):
     for p in people:
         club = clubs[p.club_uid]
         row = {'raw':p.name,'club':p.club_uid,**numbers.get(p.unique_id,{})}
-        options = aliases.get((club.get('short_name'),p.name.casefold()),set())
+        # Some league players have an ID and contract but no decoded name.
+        # Never match an empty alias or discard the rest of the league.
+        options = aliases.get((club.get('short_name'), p.name.casefold()), ()) if p.name else ()
         if p.unique_id in saved_names:
             row['zh'] = saved_names[p.unique_id]
         elif len(options)==1:
@@ -361,7 +366,7 @@ def read_labels(lib, key, *, force=False, club=None):
                 return cached['rows']
         source = Path(lib._source(key,folder,data)['source'])
         with (folder/'player_display.log').open('w',encoding='utf8') as log:
-            run = subprocess.run([os.environ.get('FM27_SAVE_PYTHON',sys.executable),str(Path(__file__).resolve()),
+            run = subprocess.run([os.environ.get('FM27_SAVE_PYTHON',sys.executable),'-B','-u','-X','utf8',str(Path(__file__).resolve()),
                                   str(folder),str(source),str(lang or ''),str(club) if club is not None else ''],stdout=log,stderr=log,timeout=180,
                                  creationflags=subprocess.CREATE_NO_WINDOW)
         if run.returncode:
