@@ -22,11 +22,21 @@
 
 宿主已经加载游戏 DLL，但初始化标志在约 10 秒内未就绪。比赛尚未进入正常模拟，不能据此判断战术配置有问题，也不能仅凭退出码认定是没有启动 Steam。先确认原游戏及 Steam 登录授权正常，再用 1 路并发复查。保留该任务 `worker_sessions` 下的 `session.jsonl` 与 `lifetime.json`。
 
+初始化超时时，尚未开始比赛的引擎会自动重新启动，最多启动 6 次，间隔依次为 2、4、8……秒，因此只有全部尝试都失败后才会看到这一错误。
+
+When activation times out, an engine that has not started a match is started again, up to 6 starts with 2, 4, 8... seconds in between. The error is shown only after all of them have failed.
+
 ## 一直显示“正在检查本地引擎”
 
 这是 HTML 的初始占位文字，前端读取 `/api/status` 后才会替换。持续不变需要区分状态请求未结束和前端脚本未执行。先检查本地服务日志和浏览器请求。预检子进程有 30 秒超时，但文件读取和资源摘要计算不包含在这一超时内；不能简单认定 30 秒后整个检查必然结束。
 
 找不到资源的正常结果会提供缺失原因，并允许在引擎设置中指定包含 `fm_Data` 与 `shared` 的游戏根目录。源码首版还必须先准备 README 列出的私有输入。
+
+## 程序意外关闭
+
+数据目录下的 `logs/launcher.log` 记录每次启动和退出的原因：窗口被关闭、启动器停止后端，或后端自行结束及其退出码。
+
+`logs/launcher.log` in the data folder records why the app started and ended: the window was closed, the launcher stopped the backend, or the backend ended by itself, with its exit code.
 
 ## 反馈时需要的信息
 

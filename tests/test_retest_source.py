@@ -22,7 +22,7 @@ class RetestSourceTests(unittest.TestCase):
     def test_retest_keeps_original_fixture_identity_in_saved_summary(self):
         tree=ast.parse((ROOT/'src/fm27_tactics_server.py').read_text('utf8'))
         handler=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=='TacticsApi')
-        method=next(n for n in handler.body if isinstance(n,ast.FunctionDef) and n.name=='post')
+        method=next(n for n in handler.body if isinstance(n,ast.FunctionDef) and n.name=='answer')
         helpers=[n for n in tree.body if isinstance(n,ast.FunctionDef)
                  and n.name in ('experiment_conditions','experiment_workers','new_experiment_name','initial_state_policy',
                                 'event_telemetry_requested')]
@@ -49,14 +49,14 @@ class RetestSourceTests(unittest.TestCase):
                     secrets=SimpleNamespace(token_hex=lambda _:str(len(jobs))),RUNS=root/'runs',NATIVE=native,
                     datetime=datetime,phase_inputs=SimpleNamespace(pack=lambda s,_:s),CATALOG={},time=time,copy=copy,
                     experiment_name=lambda n,f:n or f,experiment_context=desktop_experiment_context,
-                    profiles=SimpleNamespace(CONTROLLED_START={}),
+                    profiles=SimpleNamespace(CONTROLLED_START={}),role_duty=SimpleNamespace(unknown=lambda *_:[]),
                     persist=lambda job:(job['_dir']/'summary.json').write_text(json.dumps({k:v for k,v in job.items() if not k.startswith('_')}),encoding='utf8'),
-                    POOL=SimpleNamespace(submit=lambda *_:None),execute=lambda *_:None)
+                    POOL=SimpleNamespace(submit=lambda *_:None),execute=lambda *_:None,waiting_stage=lambda job:None)
             exec(compile(ast.Module(body=[*helpers,method],type_ignores=[]),'<do_POST>','exec'),ns)
             for variant in variants:
                 with self.subTest(variant=variant):
-                    request=SimpleNamespace(path='/api/jobs/retest',send=lambda data,status=200:(status,data))
-                    status,response=ns['post'](request,{'id':'old','variant':variant,'count':2})
+                    request=SimpleNamespace(path='/api/jobs/retest',correct_duties=lambda data:(data,[]),send=lambda data,status=200:(status,data))
+                    status,response=ns['answer'](request,{'id':'old','variant':variant,'count':2})
                     self.assertEqual(status,202,response)
                     created=jobs[response['id']]
                     created['status']='complete'

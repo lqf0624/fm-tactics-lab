@@ -94,7 +94,7 @@ class ReleaseTests(unittest.TestCase):
         from run import runtime_sources
         staged = {relative.as_posix(): path for path, relative in runtime_sources()}
         for filename in ('simulate_season.py', 'season_report.py', 'season_desktop.ps1',
-                         'fm27_recovery_models.json', 'fm27_schedule_roster.py',
+                         'fm27_recovery_models.json', 'tactics_ui/role_duties.json', 'fm27_schedule_roster.py',
                          'fm27_schedule_recovery.py', 'fm27_player_state.py'):
             with self.subTest(filename=filename):
                 self.assertIn(staged[filename], paths)
@@ -127,7 +127,8 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual({name for name in selected if name.endswith('.md')},
                              {'README.md', 'README.en.md', 'CHANGELOG.md', 'CONTRIBUTING.md',
                               'THIRD_PARTY_NOTICES.md', 'docs/DEVELOPMENT.md',
-                              'docs/SIMULATION_FIDELITY.md', 'docs/TROUBLESHOOTING.md'})
+                              'docs/SIMULATION_FIDELITY.md', 'docs/STATISTICS.md',
+                              'docs/STATISTICS.en.md', 'docs/TROUBLESHOOTING.md'})
 
     @unittest.skipUnless(os.name == 'nt', 'desktop adapters use Win32')
     def test_supported_builds_select_distinct_hosts(self):

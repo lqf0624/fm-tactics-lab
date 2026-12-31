@@ -2,6 +2,7 @@
 
 mod backend;
 mod data_directory;
+mod exit_log;
 mod install;
 
 use backend::{Backend, Response};
@@ -396,7 +397,7 @@ async fn editor_save_file(
     window: WebviewWindow,
     name: String,
     contents: String,
-) -> Result<(), String> {
+) -> Result<Option<PathBuf>, String> {
     require_editor_window(&window)?;
     if name.is_empty()
         || name
@@ -415,10 +416,12 @@ async fn editor_save_file(
         })
         .set_file_name(name);
     let Some(file) = dialog.save_file().await else {
-        return Ok(());
+        return Ok(None);
     };
     let bytes = STANDARD.decode(contents).map_err(|err| err.to_string())?;
-    file.write(&bytes).await.map_err(|err| err.to_string())
+    file.write(&bytes).await.map_err(|err| err.to_string())?;
+    // The page shows this path, so the user knows where the file went.
+    Ok(Some(file.path().to_path_buf()))
 }
 
 fn require_editor_window(window: &WebviewWindow) -> Result<(), String> {
@@ -432,6 +435,12 @@ fn require_editor_window(window: &WebviewWindow) -> Result<(), String> {
 fn run(launch: &Launch) -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all(&launch.data)?;
     let data = data_directory::canonical(&launch.data)?;
+    exit_log::open(&data);
+    exit_log::note(if launch.self_test {
+        "started (self-test)"
+    } else {
+        "started"
+    });
     let default = data_directory::canonical(&launch.settings.default)
         .unwrap_or_else(|_| launch.settings.default.clone());
     let Some(_instance) = install::Instance::acquire(&data, &default)? else {
@@ -521,14 +530,23 @@ fn run(launch: &Launch) -> Result<(), Box<dyn std::error::Error>> {
             editor_change_data_directory
         ])
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if window
-                    .state::<DataDirectory>()
-                    .moving
-                    .load(std::sync::atomic::Ordering::Acquire)
-                {
-                    api.prevent_close();
+            match event {
+                tauri::WindowEvent::CloseRequested { api, .. } => {
+                    let moving = window
+                        .state::<DataDirectory>()
+                        .moving
+                        .load(std::sync::atomic::Ordering::Acquire);
+                    exit_log::note(if moving {
+                        "window close requested, refused while data is being copied"
+                    } else {
+                        "window close requested (close button, Alt+F4, taskbar or another program)"
+                    });
+                    if moving {
+                        api.prevent_close();
+                    }
                 }
+                tauri::WindowEvent::Destroyed => exit_log::note("window destroyed"),
+                _ => {}
             }
         })
         .setup(move |app| {
@@ -542,11 +560,19 @@ fn run(launch: &Launch) -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         })
         .build(tauri::generate_context!())?;
-    app.run(|app, event| {
-        if let RunEvent::Exit = event {
+    app.run(|app, event| match event {
+        RunEvent::ExitRequested { code, .. } => exit_log::note(&match code {
+            Some(code) => format!("exit requested by the app, code {code}"),
+            None => "exit requested: the last window closed".into(),
+        }),
+        RunEvent::Exit => {
+            exit_log::note("exiting: stopping the backend");
             app.state::<Backend>().stop();
+            exit_log::note("exited");
         }
+        _ => {}
     });
+    exit_log::note("event loop returned");
     Ok(())
 }
 
@@ -560,6 +586,7 @@ fn main() {
     };
     if let Err(error) = outcome {
         let description = error.to_string();
+        exit_log::note(&format!("ended with an error: {description}"));
         let (title, self_test) = match &launch {
             Ok(launch) => {
                 let _ = fs::write(launch.data.join("tauri-startup-error.txt"), &description);

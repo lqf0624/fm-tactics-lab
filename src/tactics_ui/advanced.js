@@ -7,7 +7,7 @@ function retainedSourceCell(c,p,s){return state.teams[s].native_source_plan?.val
 function harmonizeCell(c,p,i,s,cells=state.teams[s].phases[p]){
  if(state.rules!=='game')return;
  const allowed=allowedRoles(c,p,s,cells);
- if(!retainedSourceCell(c,p,s)&&!allowed.includes(c.role)){const preferred=fallbackRole(c.position,p);c.role=allowed.includes(preferred)?preferred:allowed[0];c.duty='0'}
+ if(!retainedSourceCell(c,p,s)&&!allowed.includes(c.role)){const preferred=fallbackRole(c.position,p);giveRole(c,allowed.includes(preferred)?preferred:allowed[0])}
  const policy=policyFor(c,p,i,s);
  const retained=retainedSourceCell(c,p,s);
  for(const g of catalog.player_instructions){const value=c.instructions[g.id];if(value&&(g.phase!==p||policy[value]!=='0')&&retained?.instructions[g.id]!==value)c.instructions[g.id]=0}
@@ -30,9 +30,10 @@ function policyControls(){
   if(strict&&forced)note.textContent='🔒 角色固定';else if(strict&&!editable)note.textContent='🔒 该角色不使用此指令';
   if(note.textContent)label.append(note);
  });
+ if(c.duty==='0'&&selector&&!catalog.role_duties[c.role])selector.closest('label').insertAdjacentHTML('afterend',unknownDuty([c.role]));
  const count=$('.group-heading .tiny');if(count)count.textContent=strict?`${phase?'无球':'有球'}阶段 · ${phase?4:13} 组`:'实验输入 · 17 组';
  const note=$('.instructions-note');if(note)note.textContent=strict?'位置可用角色和指令锁定由原生代码判定。显示“角色固定”的选项由角色自动执行，不作为额外覆盖项写入。':'实验输入允许提交被角色忽略的覆盖项；原生引擎仍按自身角色规则执行。';
- if(selector)selector.onchange=e=>{c.role=e.target.value;c.duty='0';harmonizeCell(c,phase,slot,side);save();render()};
+ if(selector)selector.onchange=e=>{giveRole(c,e.target.value);harmonizeCell(c,phase,slot,side);save();render()};
  for(const id of ['#slot-position','#formation']){const element=$(id);if(element){const old=element.onchange;element.onchange=e=>{old?.(e);harmonizeAll();save();render()}}}
  const lineup=$('#lineup-player');if(lineup){const old=lineup.onchange;lineup.onchange=e=>{
   const ownSide=side,own=state.teams[ownSide],markers=state.teams[1-ownSide];

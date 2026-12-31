@@ -6,7 +6,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -52,7 +52,8 @@ struct Replies {
 }
 
 pub struct Backend {
-    child: Mutex<Option<Child>>,
+    child: Arc<Mutex<Option<Child>>>,
+    stopping: Arc<AtomicBool>,
     input: Arc<Mutex<Option<ChildStdin>>>,
     replies: Arc<Mutex<Replies>>,
     next_id: AtomicU64,
@@ -136,7 +137,8 @@ impl Backend {
         let replies = Arc::new(Mutex::new(Replies::default()));
         let read_replies = Arc::clone(&replies);
         let backend = Self {
-            child: Mutex::new(Some(child)),
+            child: Arc::new(Mutex::new(Some(child))),
+            stopping: Arc::new(AtomicBool::new(false)),
             input: Arc::new(Mutex::new(Some(input))),
             replies,
             next_id: AtomicU64::new(1),
@@ -145,6 +147,8 @@ impl Backend {
             pid,
         };
 
+        let watched = Arc::clone(&backend.child);
+        let stopping = Arc::clone(&backend.stopping);
         thread::Builder::new()
             .name("fm27-backend-output".into())
             .spawn(move || {
@@ -188,10 +192,35 @@ impl Backend {
                 replies.closed = true;
                 replies.pending.clear();
                 let _ = writeln!(log, "Backend pipe closed. PID: {pid}");
+                // Say whether the launcher stopped the backend or it ended by itself.
+                let ended = if stopping.load(Ordering::Acquire) {
+                    "stopped by the launcher".to_owned()
+                } else {
+                    let status = (0..30).find_map(|_| {
+                        let status = watched
+                            .lock()
+                            .unwrap()
+                            .as_mut()
+                            .and_then(|child| child.try_wait().ok().flatten());
+                        if status.is_none() {
+                            thread::sleep(Duration::from_millis(100));
+                        }
+                        status
+                    });
+                    match status {
+                        Some(status) => format!("ended by itself, {status}"),
+                        None if stopping.load(Ordering::Acquire) => {
+                            "stopped by the launcher".to_owned()
+                        }
+                        None => "closed its pipe and is still running".to_owned(),
+                    }
+                };
+                let _ = writeln!(log, "Backend {ended}. PID: {pid}");
+                crate::exit_log::note(&format!("backend pid {pid} {ended}"));
             })
             .map_err(|err| log_error(err.to_string()))?;
 
-        match startup.recv_timeout(Duration::from_secs(45)) {
+        match startup.recv_timeout(Duration::from_secs(180)) {
             Ok(()) => Ok(backend),
             Err(err) => {
                 let exit = backend
@@ -207,6 +236,7 @@ impl Backend {
                 };
                 let detail = exit.map_or_else(|| err.to_string(), |status| status.to_string());
                 let report = log_error(format!("{message} ({detail})"));
+                crate::exit_log::note(&format!("backend did not start: {detail}"));
                 if let Ok(mut log) = OpenOptions::new().append(true).open(&log_path) {
                     let _ = writeln!(log, "{report}");
                 }
@@ -292,6 +322,7 @@ impl Backend {
     }
 
     pub fn stop(&self) {
+        self.stopping.store(true, Ordering::Release);
         let child = self.child.lock().unwrap().take();
         if let Some(mut child) = child {
             // Terminating Python also closes its job object and reaps native match hosts.
