@@ -6,6 +6,10 @@ import re
 import sys
 import winreg
 
+# The launcher starts Python with -B, so every start compiled all of this program again.
+# Python checks each saved copy against its source file and makes it again after a change.
+sys.dont_write_bytecode = False
+
 
 GAME_PLUGIN = 'fm_Data/Plugins/x86_64/game_plugin.dll'
 

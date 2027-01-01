@@ -63,6 +63,71 @@ const runMatchCount=document.createElement('span');
 runMatchCount.id='run-match-count';
 runMatchCount.className='tiny';
 $('#run').before(runMatchCount);
+// Conditions of the run started from the bar. Every list starts at "unchanged",
+// which sends nothing and leaves the match inputs as edited.
+const conditionInputs=document.createElement('div');
+conditionInputs.className='run-settings run-condition-inputs';
+conditionInputs.innerHTML=`
+ <div class="run-quality" data-free-run title="双方使用标准球员。您的球队不会改变。"><span id="run-matchup-label">球队实力</span>
+  <button type="button" id="run-matchup" popovertarget="run-matchup-list" aria-labelledby="run-matchup-label run-matchup-text"><span id="run-matchup-text">不变</span></button>
+  <div id="run-matchup-list" popover role="group" aria-labelledby="run-matchup-label"><label><input type="checkbox" value="" autocomplete="off" checked autofocus>不变</label></div></div>
+ <label title="同时设定两队。更多选项在比赛设置中。">战术熟悉度
+  <select id="run-familiarity" autocomplete="off" disabled><option value="">不变</option><option value="30">低（30）</option><option value="70">中（70）</option><option value="100">满（100）</option><option value="custom" hidden></option></select></label>
+ <label data-free-run>场地
+  <select id="run-venues" autocomplete="off"><option value="">不变（主场）</option><option value="both">主场和客场</option></select></label>
+ <span id="run-condition-note" class="tiny muted" role="status"></span>`;
+runSettings.before(conditionInputs);
+function showConditionNote(){
+ const venues=$('#run-venues');
+ $('#run-condition-note').textContent=venues.value&&!venues.closest('label').hidden?'每队 23 人':'';
+}
+// Team quality: a button that opens a checklist. No quality ticked means "unchanged".
+const qualityList=$('#run-matchup-list');
+const runQualities=()=>[...qualityList.querySelectorAll('input:checked')].map(input=>input.value).filter(Boolean);
+function qualitySummary(ids){
+ if(ids.length>2)return '三种全选';
+ if(ids.length>1)return ids.map(id=>labMatchupNames[id]).join(' + ');
+ return ids.length?labMatchupLabel(catalog.lab_matchups.find(row=>row.id===ids[0])):'不变';
+}
+qualityList.onchange=({target})=>{
+ const [none,...qualities]=qualityList.querySelectorAll('input');
+ if(target===none)qualities.forEach(input=>input.checked=false);
+ none.checked=!qualities.some(input=>input.checked);
+ $('#run-matchup-text').textContent=qualitySummary(runQualities());
+ updateSaveTotal();
+};
+qualityList.addEventListener('beforetoggle',event=>{
+ if(event.newState!=='open')return;
+ const box=$('#run-matchup').getBoundingClientRect();
+ qualityList.style.left=`${Math.max(8,Math.min(box.left,innerWidth-268))}px`;
+ qualityList.style.bottom=`${innerHeight-box.top+4}px`;
+});
+window.addEventListener('resize',()=>qualityList.matches(':popover-open')&&qualityList.hidePopover());
+function runConditions(){
+ const matchups=runQualities();
+ return {...(matchups.length?{matchups}:{}),...($('#run-venues').value?{home_away:true}:{})};
+}
+const familiarityInputs=[0,1].map(side=>$(`#execution-${side}-understanding`));
+function showFamiliarity(){
+ const select=$('#run-familiarity'),enabled=$('#execution-enabled');
+ const values=familiarityInputs.map(input=>input.value||'—');
+ const listed=values[0]===values[1]&&['30','70','100'].includes(values[0]);
+ const custom=select.querySelector('[value=custom]');
+ custom.textContent=`自定义（${values[0]} / ${values[1]}）`;
+ custom.hidden=!enabled.checked||listed;
+ select.disabled=enabled.disabled;
+ select.value=!enabled.checked?'':listed?values[0]:'custom';
+ showConditionNote();
+}
+$('#run-familiarity').onchange=event=>{
+ const value=event.target.value,enabled=$('#execution-enabled');
+ if(value==='custom')return;
+ enabled.checked=value!=='';
+ if(value)familiarityInputs.forEach(input=>input.value=value);
+ enabled.onchange();
+};
+familiarityInputs.forEach(input=>input.addEventListener('input',showFamiliarity));
+$('#run-venues').onchange=()=>{showConditionNote();updateSaveTotal();};
 $('#match-settings-open').onclick=()=>matchSettingsDialog.showModal();
 $('#match-settings-done').onclick=()=>matchSettingsDialog.close();
 function matchImportanceLabel(){
@@ -75,7 +140,7 @@ function matchImportanceLabel(){
 function updateMatchSettingsSummary(){
  const execution=$('#execution-enabled').checked?'执行力手动':'执行力自动';
  const rounds=saveMode==='save'&&careerTwoRounds?' · 两轮测试':'';
- $('#match-settings-summary').textContent=matchImportanceLabel()+' · '+execution+rounds;
+ const summary=$('#match-settings-summary');summary.textContent=matchImportanceLabel()+' · '+execution+rounds;summary.title=summary.textContent;
 }
 function updateMatchImportanceAvailability(available){
  const preset=$('#match-importance');
@@ -100,6 +165,7 @@ $('#execution-enabled').onchange=()=>{
  for(const input of $$('[data-execution-component]'))input.disabled=automatic;
  $('#execution-inputs').hidden=automatic;
  $('#execution-automatic').hidden=!automatic;
+ showFamiliarity();
  updateMatchSettingsSummary();
 };
 function comparisonTacticName(scenario){
@@ -117,18 +183,27 @@ function liveComparisonSummary(){
 function storeComparisonReference(){
  localStorage.setItem('fm27-mode-reference-'+saveMode,JSON.stringify(reference));
 }
+// The team as it was imported from the save, its duties corrected like any stored scenario's.
+async function careerOriginal(){
+ const team=JSON.parse(localStorage.getItem('fm27-career-original'));
+ if(!hasOldDuties({teams:[team]}))return team;
+ const snapshot=clone(state);snapshot.teams[0]=team;
+ const corrected=(await restoreScenario(snapshot)).teams[0];
+ localStorage.setItem('fm27-career-original',JSON.stringify(corrected));
+ return corrected;
+}
 async function restoreComparisonReference(){
- const stored=localStorage.getItem('fm27-mode-reference-'+saveMode);
- if(stored!==null){
-  const saved=JSON.parse(stored);
+ const original=await careerOriginal().catch(()=>null);
+ const stored='fm27-mode-reference-'+saveMode;
+ if(localStorage.getItem(stored)!==null){
+  const saved=await storedScenario(stored);
   return saved?await restoreScenario(saved):null;
  }
- const legacy=JSON.parse(localStorage.getItem('fm27-lab-reference-v1'));
+ const legacy=await storedScenario('fm27-lab-reference-v1');
  if(saveMode==='free')return legacy?await restoreScenario(legacy):null;
  const source=legacy?.teams?.[0]?.roster_source;
  if(source&&source.id===saveLoaded?.save_id&&source.club_uid===saveLoaded?.club_uid)
   return restoreScenario(legacy);
- const original=JSON.parse(localStorage.getItem('fm27-career-original'));
  const binding=original?.roster_source;
  if(binding&&binding.id===saveLoaded?.save_id&&binding.club_uid===saveLoaded?.club_uid){
   const snapshot=clone(state);snapshot.teams[0]=original;
@@ -137,6 +212,8 @@ async function restoreComparisonReference(){
  return null;
 }
 function updateRunContext(){
+ if(catalog&&qualityList.children.length===1)qualityList.insertAdjacentHTML('beforeend',catalog.lab_matchups.map(row=>
+  `<label><input type="checkbox" value="${row.id}" autocomplete="off">${labMatchupLabel(row)}</label>`).join(''));
  const history=view==='results';
  modePanel.hidden=history;
  $('#match-settings-open').textContent=history?'下次运行设置':'比赛设置';
@@ -153,13 +230,18 @@ function rememberCareerContext(){
    league:careerLeague,two_rounds:careerTwoRounds,retest_count:careerRetest}));
  }catch(_){}
 }
-function setSaveMode(value){
+async function setSaveMode(value){
  if(activeJob){toast('请先等待当前实验结束或取消');return;}
  clearTimeout(saveTimer);
- saveModeDraft();storeComparisonReference();saveMode=value;
+ saveModeDraft();storeComparisonReference();
+ let draft=null,compared=null;
+ try{draft=await storedScenario('fm27-mode-draft-'+value);}catch(e){toast('模式草稿读取失败');}
+ try{compared=await storedScenario('fm27-mode-reference-'+value);}catch(e){}
+ if(activeJob)return;
+ saveMode=value;
  localStorage.setItem('fm27-mode-value',value);
- try{const draft=JSON.parse(localStorage.getItem('fm27-mode-draft-'+value));if(draft)state=draft;}catch(e){toast('模式草稿读取失败');}
- try{reference=JSON.parse(localStorage.getItem('fm27-mode-reference-'+value))||null;}catch(e){reference=null;}
+ if(draft)state=draft;
+ reference=compared||null;
  side=slot=player=0;save();render();drawSaveMode();
  if(value==='save')pollSave();
  if(value==='free')initializeBoardRoster().then(render);
@@ -224,17 +306,22 @@ function drawSaveMode(){
  if($('#career-lineup-open'))$('#career-lineup-open').onclick=showSaveLineup;
  if($('#career-opponents'))$('#career-opponents').onclick=()=>discoverSaveOpponents();
  if(saveMode==='save'&&saveLoaded&&state){const t=state.teams[0];const note=document.createElement('span');note.textContent=' · '+t.lineup.length+' 名首发 + '+((t.roster_size??t.players.length)-t.lineup.length)+' 名替补';$('#career-restore')?.before(note);}
- if($('#career-restore'))$('#career-restore').onclick=()=>{const saved=localStorage.getItem('fm27-career-original');if(saved&&confirm('恢复导入时的己方阵容与战术？当前修改会被替换。')){state.teams[0]=JSON.parse(saved);save();render();drawSaveMode();}};
+ if($('#career-restore'))$('#career-restore').onclick=async()=>{if(!localStorage.getItem('fm27-career-original')||!confirm('恢复导入时的己方阵容与战术？当前修改会被替换。'))return;try{state.teams[0]=await careerOriginal();save();render();drawSaveMode();}catch(e){toast(e.message);}};
  const countLabel=$('#count').closest('label');countLabel.firstChild.textContent=saveMode==='save'?'首轮每队场数':'每方案场数';
  careerRoundOptions.hidden=saveMode!=='save';
+ $$('[data-free-run]').forEach(label=>label.hidden=saveMode==='save');
+ showConditionNote();
  careerRoundOptions.innerHTML=saveMode==='save'?careerRoundControls():'';
  bindCareerTesting();updateRunContext();
 }
 function updateSaveTotal(){
  const input=$('#count'),count=Number(input.value),career=saveMode==='save';
- const opponents=career?saveChosen.size:1;
+ const opponents=career?saveChosen.size:$('#run-venues').value?2:1;
  const valid=input.checkValidity()&&count>0&&(!career||count%2===0&&(!careerTwoRounds||$('#career-retest')?.checkValidity()));
- runMatchCount.textContent=valid&&opponents?`预计 ${opponents*(count+(career&&careerTwoRounds?careerRetest:0))*($('#compare').checked?2:1)} 场`:'';
+ const qualities=career?1:runQualities().length||1,compare=$('#compare').checked;
+ const total=opponents*(count+(career&&careerTwoRounds?careerRetest:0))*(compare?2:1)*qualities;
+ runMatchCount.textContent=!valid||!opponents?'':qualities===1?`预计 ${total} 场`:
+  `${count}${compare?' × 2 套战术':''}${opponents>1?' × 2 个场地':''} × ${qualities} 种实力 = ${total} 场`;
 }
 $('#count').addEventListener('input',updateSaveTotal);$('#compare').addEventListener('change',updateSaveTotal);
 async function pollSave(){
@@ -422,7 +509,7 @@ function enhanceOpponentPicker(dialog,report,initialScope){
 const saveApiPrevious=api;
 function opponentPreviewBoard(t,p){
  const ps=positions(),rs=roles();
- return `<section class="preview-board"><div class="board-title"><h3>${p?'无球阶段':'有球阶段'}</h3><small>进攻方向 ↑</small></div><div class="pitch preview-pitch"><div class="pitch-lines"><div class="halfway"></div><div class="centre-circle"></div><div class="box top"></div><div class="box bottom"></div><div class="six-yard top"></div><div class="six-yard bottom"></div></div>${t.phases[p].map((c,i)=>{const player=t.players[t.lineup[i]],pos=ps[c.position];return `<button type="button" class="pitch-slot preview-player" data-preview-phase="${p}" data-preview-slot="${i}" style="--pitch-x:${pos.x}cqw;left:${pos.x}%;top:${pos.y}%" title="${esc(playerCaption(player)+' · '+(rs[c.role]?.label||c.role))}" aria-label="${p?'无球':'有球'} · ${esc(displayName(player))} · ${esc(rs[c.role]?.label||c.role)}"><span class="shirt">${kitNumber(player,i)}</span><span class="slot-name" translate="no">${esc(displayName(player))}</span><span class="slot-role">${esc(desktopPositionNames[c.position])}</span></button>`;}).join('')}</div></section>`;
+ return `<section class="preview-board"><div class="board-title"><h3>${p?'无球阶段':'有球阶段'}</h3><small>进攻方向 ↑</small></div><div class="pitch preview-pitch"><div class="pitch-lines"><div class="halfway"></div><div class="centre-circle"></div><div class="box top"></div><div class="box bottom"></div><div class="six-yard top"></div><div class="six-yard bottom"></div></div>${t.phases[p].map((c,i)=>{const player=t.players[t.lineup[i]],pos=ps[c.position];return `<button type="button" class="pitch-slot preview-player" data-preview-phase="${p}" data-preview-slot="${i}" style="--pitch-x:${pos.x}cqw;left:${pos.x}%;top:${pos.y}%" title="${esc(playerCaption(player)+' · '+(rs[c.role]?.label||c.role))}" aria-label="${p?'无球':'有球'} · ${esc(displayName(player))} · ${esc(rs[c.role]?.label||c.role)}"><span class="shirt">${kitNumber(player,i)}</span><span class="slot-name" translate="no">${esc(displayName(player))}</span><span class="slot-role" data-code="${esc(c.position)}">${esc(boardPositionName(c.position))}</span></button>`;}).join('')}</div></section>`;
 }
 function opponentPreviewPlayer(t,index,p=null,slot=null){
  const player=t.players[index],cell=p===null?null:t.phases[p][slot],rs=roles();
@@ -486,6 +573,22 @@ api=async function(url,data){
  }
  return saveApiPrevious(url,data);
 };
+function runConditionsText(job){
+ const {matchup,matchups,home_away:both}=job.run_conditions||{},parts=[];
+ if(matchup)parts.push(`球队实力 ${labMatchupLabel(matchup)}`);
+ else if(matchups)parts.push(`球队实力 ${qualitySummary(matchups.map(row=>row.id))}`);
+ else if(job.run_conditions?.opponent_ca)parts.push(`对手：球员完全相同，CA ${job.run_conditions.opponent_ca}，位置熟练度全满`);
+ else if(job.tactic_pool?.uniform?.enabled)parts.push(`对手球员属性统一为 ${job.tactic_pool.uniform.attribute_value}（旧版设置）`);
+ else if(job.tactic_pool?.enabled)parts.push('两队球员按编辑内容上场');
+ if(both)parts.push('主客场各测');
+ const label=Object.keys(job.experimental_execution||{}).find(key=>key[0]==='B');
+ const values=label&&job.experimental_execution[label].map(value=>value?.understanding);
+ if(values?.every(Number.isInteger)){
+  const side=job.schedule?.[label]?.tested_side??0;
+  parts.push(`战术熟悉度 ${values[side]} 对 ${values[1-side]}`);
+ }
+ return parts;
+}
 function historicalConditions(job){
  const run=job.runs?.[job.detailIndex??job.runs.length-1];
  const conditionText=(importance,manual)=>{
@@ -501,47 +604,51 @@ function historicalConditions(job){
  if(descriptions.every(([,description])=>description===descriptions[0][1]))return descriptions[0][1];
  return descriptions.map(([group,description])=>(group==='A'?'对照 A：':'本次 B：')+description).join('｜');
 }
+function careerOpponentTable(j){
+ const totalScope=careerResultScope(j,true);
+ const rows=Object.entries(j.opponent_metrics||{}).flatMap(([key,groups])=>Object.entries(groups).filter(([g,m])=>m).map(([g,m])=>{const name=Object.values(j.schedule).find(v=>v.opponent_key===key)?.opponent;return `<tr><td>${esc(name)} · ${g==='A'?'对照':'本次'}</td><td>${m.n}</td><td>${pct(m.win_rate)}</td><td>${pct(m.possession)}</td><td>${fmt(m.xg)} / ${fmt(m.xga)}</td><td>${fmt(m.shots)}</td><td>${pct(m.pass_completion)}</td></tr>`;}));
+ return `<section class="card"><div class="card-head"><h3>逐对手表现 · 己方视角${totalScope?' · '+totalScope:''}</h3></div><div class="table-scroll"><table><thead><tr><th>对手／方案</th><th>场数</th><th>胜率</th><th>控球</th><th>预期进球／预期失球</th><th>射门</th><th>传球成功</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`;
+}
 const saveResultsPrevious=resultsView;
 resultsView=function(){
  loadResultNames(selectedJob);
  let html=saveResultsPrevious();if(!selectedJob)return html;
  const j=selectedJob;
  const mainScope=careerResultScope(j);
- const totalScope=careerResultScope(j,true);
  if(mainScope)html=careerRoundResults(j)+html;
- if(j.experimental_execution){
+ // A lab run states its execution setting with its conditions; this card is for ordinary runs.
+ if(j.experimental_execution&&!j.tactical_screen){
   const row=j.runs[j.detailIndex??Math.max(0,j.runs.length-1)];
   const variant=row?.variant??Object.keys(j.experimental_execution)[0];
   const values=j.experimental_execution[variant];
   if(values){
-   const details=values.map((value,side)=>{
-    if(typeof value==='number')return `<p>${esc(j.team_names[variant][side])} · ${value}</p>`;
-    const parts=executionComponents.map(([key,label])=>`${label} ${value[key]}`).join(' · ');
+   // One row per team: overall score, the manual parts, then the players' share.
+   const cells=values.map((value,side)=>{
+    if(typeof value==='number')return [value,...executionComponents.map(()=>'—'),'—'];
+    const parts=executionComponents.map(([key])=>value[key]);
     if(Object.hasOwn(value,'ability')){
      const manual=executionComponents.reduce((sum,[key,,weight])=>sum+value[key]*weight,0);
-     const total=Math.round((manual+10*value.ability)/100);
-     return `<p>${esc(j.team_names[variant][side])} · 总分 ${total} · ${parts} · 球员能力贡献 ${value.ability}</p>`;
+     return [Math.round((manual+10*value.ability)/100),...parts,value.ability];
     }
     const scores=row?.experimental_execution?.[side]?.players?.filter(p=>p.input_ca!==undefined).map(p=>p.overall)||[];
     const min=Math.min(...scores),max=Math.max(...scores);
-    const total=scores.length?` · 总分 ${min===max?min:`${min}–${max}`}`:'';
-    return `<p>${esc(j.team_names[variant][side])}${total} · ${parts} · 球员能力贡献按球员计算</p>`;
-   }).join('');
-   html=`<div class="card save-mode-panel"><strong>战术执行力实验${row?.experimental_execution?' · 原生采样已核对':''}</strong>${details}</div>`+html;
+    return [scores.length?(min===max?min:`${min}–${max}`):'—',...parts,'按球员计算'];
+   });
+   const table=`<div class="table-scroll"><table class="execution-table"><thead><tr><th></th><th>总分</th>${executionComponents.map(([,label])=>`<th>${label}</th>`).join('')}<th>球员能力贡献</th></tr></thead><tbody>${cells.map((cell,side)=>`<tr><th scope="row">${esc(j.team_names[variant][side])}</th>${cell.map(value=>`<td>${value}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+   html=`<details class="card save-mode-panel" data-fold-key="save-mode-panel"><summary>战术执行力实验${row?.experimental_execution?' · 原生采样已核对':''}</summary>${table}</details>`+html;
   }
  }
- if(j.experiment_type==='save_opponents'){
-  html=html.replaceAll('主队视角','己方视角').replaceAll('主队胜率','己方胜率');
-  const rows=Object.entries(j.opponent_metrics||{}).flatMap(([key,groups])=>Object.entries(groups).filter(([g,m])=>m).map(([g,m])=>{const name=Object.values(j.schedule).find(v=>v.opponent_key===key)?.opponent;return `<tr><td>${esc(name)} · ${g==='A'?'对照':'本次'}</td><td>${m.n}</td><td>${pct(m.win_rate)}</td><td>${pct(m.possession)}</td><td>${fmt(m.xg)} / ${fmt(m.xga)}</td><td>${fmt(m.shots)}</td><td>${pct(m.pass_completion)}</td></tr>`;}));
-  html=`<section class="card"><div class="card-head"><h3>逐对手表现 · 己方视角${totalScope?' · '+totalScope:''}</h3></div><div class="table-scroll"><table><thead><tr><th>对手／方案</th><th>场数</th><th>胜率</th><th>控球</th><th>预期进球／预期失球</th><th>射门</th><th>传球成功</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>`+html;
+ if(j.schedule)html=html.replaceAll('主队视角','己方视角').replaceAll('主队胜率','己方胜率');
+ if(j.schedule&&!isComparison(j)){
+  if(j.experiment_type==='save_opponents')html=careerOpponentTable(j)+html;
+  if(new Set(Object.values(j.schedule).map(game=>game.venue)).size>1||j.experiment_type==='save_opponents')html=careerVenueSummary(j)+html;
  }
- if(j.experiment_type==='save_opponents')html=careerVenueSummary(j)+html;
  const busy=['queued','running'].includes(j.status);
- return `<div class="card experiment-heading"><h2 translate="no">${esc(j.name||j.id)}</h2>
+ return `<div class="card experiment-heading"><h2 translate="no">${esc(FM27I18n.label(j.name)||j.id)}</h2>
   <button class="button small" id="open-experiment-history">历史实验</button>
   <button class="button small" id="rename-experiment">重命名</button>
   <button class="button small" id="delete-experiment" ${busy?'disabled title="请等待实验结束或取消后再删除"':''}>删除实验</button>
- </div>${experimentOverview(j)}<p class="experiment-conditions tiny muted"><strong>本次实验设置</strong> · ${esc(historicalConditions(j))}</p>
+ </div>${experimentOverview(j)}<p class="experiment-conditions tiny muted"><strong>本次实验设置</strong> · ${[historicalConditions(j),...runConditionsText(j)].map(part=>esc(FM27I18n.translate(part))).join(' · ')}</p>
  ${html}${saveEventLeaderboards(j)}`;
 };
 async function deleteExperiment(button){
@@ -557,15 +664,10 @@ async function deleteExperiment(button){
  }
  history=history.filter(job=>job.id!==id);
  if(polledJob?.id===id)polledJob=null;
+ if(barJob?.id===id)showRunbar();
  if(selectedJob?.id===id){
   selectedJob=null;
-  const next=history[0];
-  if(next){
-   try{
-    const job=await api('/api/jobs/'+next.id);
-    if(!selectedJob)selectedJob=job;
-   }catch(e){toast(e.message)}
-  }
+  if(history.length)openJob(history[0].id);
  }
  render();
  toast('实验已删除');
@@ -574,7 +676,7 @@ const saveBindPrevious=bind;
 bind=function(){saveBindPrevious();updateRunContext();
  if($('#lineup-player'))[...$('#lineup-player').options].forEach(o=>o.disabled=Number(o.value)>=team().roster_size);
  if($('#sp-strategy')&&view==='setpieces'){const select=$('#sp-strategy'),value=spCurrent().strategy;if(![...select.options].some(o=>+o.value===value)){select.add(new Option('原版存储策略（代码 '+value+'）',value));select.value=value;}}
- if($('#rename-experiment'))$('#rename-experiment').onclick=async()=>{const name=prompt('实验名称（1–100字）',selectedJob.name||'');if(name===null)return;try{const r=await api('/api/jobs/rename',{id:selectedJob.id,name});selectedJob.name=r.name;const h=history.find(h=>h.id===r.id);if(h)h.name=r.name;if(polledJob?.id===r.id)polledJob.name=r.name;render();}catch(e){toast(e.message)}};
+ if($('#rename-experiment'))$('#rename-experiment').onclick=async()=>{const name=prompt('实验名称（1–100字）',FM27I18n.label(selectedJob.name)||'');if(name===null)return;try{const r=await api('/api/jobs/rename',{id:selectedJob.id,name});selectedJob.name=r.name;const h=history.find(h=>h.id===r.id);if(h)h.name=r.name;if(polledJob?.id===r.id)polledJob.name=r.name;if(!activeJob&&barJob?.id===r.id)showRunbar(h);render();}catch(e){toast(e.message)}};
  if($('#delete-experiment'))$('#delete-experiment').onclick=e=>deleteExperiment(e.currentTarget);
  if($('[data-retry-save-leaderboards]'))$('[data-retry-save-leaderboards]').onclick=()=>{
   saveLeaderboardCache.delete(selectedJob.id+':'+selectedJob.completed);render();

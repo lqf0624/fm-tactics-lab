@@ -11,8 +11,10 @@ from generate_profile import ADAPTERS
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC_DOCS = {'README.md', 'README.en.md', 'CHANGELOG.md', 'CONTRIBUTING.md',
                'THIRD_PARTY_NOTICES.md', 'docs/DEVELOPMENT.md',
-               'docs/SIMULATION_FIDELITY.md', 'docs/TROUBLESHOOTING.md'}
-TOP = {'LICENSE', 'requirements.txt', '.gitignore', '.gitattributes', 'Launcher.cs', 'scripts/season_desktop.ps1', 'src/fm27_recovery_models.json'} | PUBLIC_DOCS
+               'docs/SIMULATION_FIDELITY.md', 'docs/STATISTICS.md', 'docs/STATISTICS.en.md',
+               'docs/TROUBLESHOOTING.md'}
+TOP = {'LICENSE', 'requirements.txt', '.gitignore', '.gitattributes', 'Launcher.cs', 'scripts/season_desktop.ps1', 'src/fm27_recovery_models.json',
+       'src/tactics_ui/role_duties.json'} | PUBLIC_DOCS
 TYPES = {'src': {'.py', '.js', '.css', '.html'},
          'scripts': {'.py'}, 'tests': {'.py', '.cjs'},
          'native': {'.cpp', '.h', '.manifest'}, 'tauri/src': {'.rs'}}

@@ -18,8 +18,8 @@
 .run-inputs{flex-wrap:wrap;justify-content:flex-end}#random-manage{white-space:nowrap}
 @media(max-width:850px){.random-options{right:12px;width:calc(100vw - 94px)}}
 
-.action-error:not([hidden]) { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin: 12px 24px; }
-.action-error p { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; }
+.action-error:not([hidden]), .duty-notice:not([hidden]) { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin: 12px 24px; }
+.action-error p, .duty-notice p { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; }
 
 .desktop-pitch, .preview-pitch { container-type: inline-size; }
 .desktop-pitch .pitch-slot .slot-name, .preview-pitch .preview-player .slot-name {
@@ -34,3 +34,67 @@
 .desktop-pitch .pitch-slot:is(:focus,:hover) .slot-name, .preview-pitch .preview-player:is(:focus,:hover) .slot-name { background: #233e36; width: max-content; max-width: 150px; white-space: normal; }
 
 .score small { font-size: 11px; font-weight: 400; letter-spacing: normal; white-space: nowrap; }
+
+/* A slot name on a board stays on one line: a second line would land on the shirt behind. */
+.pitch-slot .slot-role, .opponent-preview .preview-player.pitch-slot .slot-role { white-space: nowrap; }
+
+/* English option names are longer: give each tile room for its longest one, and draw the arrow ourselves so the room is known. */
+html[lang="en"] .fm-card-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
+html[lang="en"] .instruction-tile select {
+  appearance: none;
+  padding: 6px 18px 6px 6px;
+  font-size: 11.5px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f1f0f6' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+}
+/* A narrow board has room only for the position code. */
+@media (max-width: 650px) {
+  html[lang="en"] .pitch-slot .slot-role { font-size: 0; }
+  html[lang="en"] .pitch-slot .slot-role::after { content: attr(data-code); font-size: 9px; }
+}
+
+/* Dark theme for what the light base sheet still coloured: scroll bars, table rules, links and field labels. */
+:root { color-scheme: dark; --line: #3b3d46; }
+td, .notice { border-color: var(--line); }
+td a { color: #c9a2ff; white-space: nowrap; }
+.run-inputs > label, .field > span, .field > label { color: var(--muted); }
+/* A score is one figure; it never breaks over two lines. */
+td.score { white-space: nowrap; }
+/* The dot beside the run's state: green unless the last run failed or was stopped. */
+.runbar[data-state="error"] .status-dot { background: #e07a6c; }
+.runbar:is([data-state="cancelled"], [data-state="interrupted"], [data-state="paused"]) .status-dot { background: #d9b45b; }
+#pause { min-inline-size: 84px; }
+
+/* Bottom bar: one row for each group of settings, all starting at the same edge, and the run itself below them. */
+footer.runbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 24px; padding: 14px 24px 16px; }
+.runbar .run-inputs { display: contents; }
+.run-groups { grid-column: 1 / -1; order: -1; display: grid; gap: 8px; padding-block-end: 12px; border-block-end: 1px solid var(--line); }
+.run-group { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: start; }
+.run-group-name { font-size: 12px; font-weight: 600; line-height: 32px; }
+.run-group-body { display: flex; min-block-size: 32px; flex-wrap: wrap; align-items: center; gap: 8px 18px; min-inline-size: 0; }
+.run-groups label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.run-groups label[hidden] { display: none; }
+.run-groups :is(select, button, input:not([type="checkbox"])) { block-size: 32px; padding-block: 0; font-size: 12px; }
+.runbar .run-groups label input[type="checkbox"] { inline-size: auto; margin: 0; }
+.run-groups .run-settings { gap: 8px 18px; }
+.run-groups .run-settings:has(#match-settings-open), .run-groups label:has(#compare) { gap: 8px; flex: 1 1 15rem; flex-wrap: nowrap; min-inline-size: 0; }
+/* What the next run will be: on one line, shortened when there is no room; the full text is its tooltip. */
+.runbar .run-groups :is(#match-settings-summary, #run-comparison-summary) { flex: 1 1 0; min-inline-size: 0; max-inline-size: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.run-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; }
+.run-actions .button { block-size: 38px; padding-block: 0; }
+.run-actions .button[hidden] { display: none; }
+#run-options-toggle { margin-inline-end: 14px; }
+.runbar .run-description { min-inline-size: 0; }
+.runbar #run-detail { max-inline-size: 60ch; }
+.runbar[data-state="paused"] #run-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.run-options-folded .run-groups { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.run-options-folded :is(.run-group, .run-group-body) { display: contents; }
+.run-options-folded :is(.run-group-name, .run-option) { display: none; }
+@media (max-width: 1000px) {
+  .run-group { grid-template-columns: minmax(0, 1fr); }
+  .run-group-name { line-height: 20px; }
+}
+@media (max-width: 700px) {
+  footer.runbar { grid-template-columns: minmax(0, 1fr); }
+}

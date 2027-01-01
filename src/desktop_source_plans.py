@@ -14,7 +14,9 @@ def key(app):
 def payload(value):return json.dumps(value,sort_keys=True,separators=(',',':')).encode()
 
 def sign(app,team):
-    value=copy.deepcopy({k:team[k]for k in ('phases','instructions')})
+    sign_value(app,team,copy.deepcopy({k:team[k]for k in ('phases','instructions')}))
+
+def sign_value(app,team,value):
     team['native_source_plan']={'value':value,'signature':hmac.new(key(app),payload(value),hashlib.sha256).hexdigest()}
 
 def baseline(app,team):
