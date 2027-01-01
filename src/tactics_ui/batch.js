@@ -26,7 +26,7 @@ bind=function(){
  });
  if($('#batch-csv'))$('#batch-csv').onclick=()=>{
   const header=['模式','方案','种子','主队进球','客队进球','耗时秒','尝试次数','日志'],rows=selectedJob.runs.map(r=>[selectedJob.event_details===false?'快速（仅比分/统计）':'完整',variantLabel(r.variant),r.seed,...r.result.score,r.elapsed_seconds??'',r.attempts??1,r.log]);
-  const csv='\ufeff'+[header,...rows].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const csv='\ufeff'+[header,...rows].map(row=>row.map(v=>'"'+FM27I18n.translate(String(v)).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=`FM27-${selectedJob.id}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
 };

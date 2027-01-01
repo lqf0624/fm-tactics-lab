@@ -60,9 +60,9 @@ def choose_save_file():
     user=ctypes.WinDLL('user32',use_last_error=True)
     user.GetForegroundWindow.restype=w.HWND
     value=OpenFileName();value.size=ctypes.sizeof(value);value.owner=user.GetForegroundWindow()
-    value.filter='Football Manager 存档 (*.fm;*.fmf)\0*.fm;*.fmf\0所有文件\0*.*\0\0'
+    value.filter=desktop_locale.localize('Football Manager 存档 (*.fm;*.fmf)')+'\0*.fm;*.fmf\0'+desktop_locale.localize('所有文件')+'\0*.*\0\0'
     value.file=ctypes.cast(buffer,w.LPWSTR);value.max_file=len(buffer)
-    value.title='选择要读取的 FM27 存档';value.flags=0x80000|0x1000|0x800|0x8
+    value.title=desktop_locale.localize('选择要读取的 FM27 存档');value.flags=0x80000|0x1000|0x800|0x8
     directory=Path.home()/'Documents/Sports Interactive/Football Manager 27/games'
     if directory.is_dir():value.initial_directory=str(directory)
     api=ctypes.WinDLL('comdlg32',use_last_error=True)
@@ -86,7 +86,7 @@ def choose_folder():
     shell.SHGetPathFromIDListW.argtypes=[ctypes.c_void_p,w.LPWSTR];shell.SHGetPathFromIDListW.restype=w.BOOL
     ole.CoTaskMemFree.argtypes=[ctypes.c_void_p]
     buffer=ctypes.create_unicode_buffer(32768);value=BrowseInfo()
-    value.owner=user.GetForegroundWindow();value.title='选择导出战术的文件夹';value.flags=0x0001|0x0010|0x0040
+    value.owner=user.GetForegroundWindow();value.title=desktop_locale.localize('选择导出战术的文件夹');value.flags=0x0001|0x0010|0x0040
     pidl=shell.SHBrowseForFolderW(ctypes.byref(value))
     if not pidl:return None
     try:return buffer.value if shell.SHGetPathFromIDListW(pidl,buffer) else None
@@ -781,7 +781,7 @@ class SaveLibrary:
             report.update({'source':'original_engine_generation','venue':variant['venue'],
                 'venue_label':variant.get('label'),'preview_seed':0,
                 'context':'对手'+('主场'if variant['venue']=='A'else'客场')+
-                    '战术，原版AI在受控预览上下文生成（当前存档阵容、预览种子 0）；FM 正式比赛由游戏内 AI 按实际名单与对局上下文生成，本工具不逐场重算',
+                    '战术，由游戏 AI 按当前阵容生成',
                 'plan_sha256':variant.get('plan_sha256'),'payload_sha256':variant.get('payload_sha256'),
                 'generated_at':variant.get('generated_at'),'roster':variant.get('roster'),
                 'engine':identity.get('engine'),'generation_protocol':identity.get('protocol'),

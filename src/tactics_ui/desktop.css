@@ -34,3 +34,22 @@
 .desktop-pitch .pitch-slot:is(:focus,:hover) .slot-name, .preview-pitch .preview-player:is(:focus,:hover) .slot-name { background: #233e36; width: max-content; max-width: 150px; white-space: normal; }
 
 .score small { font-size: 11px; font-weight: 400; letter-spacing: normal; white-space: nowrap; }
+
+/* A slot name on a board stays on one line: a second line would land on the shirt behind. */
+.pitch-slot .slot-role, .opponent-preview .preview-player.pitch-slot .slot-role { white-space: nowrap; }
+
+/* English option names are longer: give each tile room for its longest one, and draw the arrow ourselves so the room is known. */
+html[lang="en"] .fm-card-grid { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
+html[lang="en"] .instruction-tile select {
+  appearance: none;
+  padding: 6px 18px 6px 6px;
+  font-size: 11.5px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f1f0f6' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+}
+/* A narrow board has room only for the position code. */
+@media (max-width: 650px) {
+  html[lang="en"] .pitch-slot .slot-role { font-size: 0; }
+  html[lang="en"] .pitch-slot .slot-role::after { content: attr(data-code); font-size: 9px; }
+}

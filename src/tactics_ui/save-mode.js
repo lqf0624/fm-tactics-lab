@@ -422,7 +422,7 @@ function enhanceOpponentPicker(dialog,report,initialScope){
 const saveApiPrevious=api;
 function opponentPreviewBoard(t,p){
  const ps=positions(),rs=roles();
- return `<section class="preview-board"><div class="board-title"><h3>${p?'无球阶段':'有球阶段'}</h3><small>进攻方向 ↑</small></div><div class="pitch preview-pitch"><div class="pitch-lines"><div class="halfway"></div><div class="centre-circle"></div><div class="box top"></div><div class="box bottom"></div><div class="six-yard top"></div><div class="six-yard bottom"></div></div>${t.phases[p].map((c,i)=>{const player=t.players[t.lineup[i]],pos=ps[c.position];return `<button type="button" class="pitch-slot preview-player" data-preview-phase="${p}" data-preview-slot="${i}" style="--pitch-x:${pos.x}cqw;left:${pos.x}%;top:${pos.y}%" title="${esc(playerCaption(player)+' · '+(rs[c.role]?.label||c.role))}" aria-label="${p?'无球':'有球'} · ${esc(displayName(player))} · ${esc(rs[c.role]?.label||c.role)}"><span class="shirt">${kitNumber(player,i)}</span><span class="slot-name" translate="no">${esc(displayName(player))}</span><span class="slot-role">${esc(desktopPositionNames[c.position])}</span></button>`;}).join('')}</div></section>`;
+ return `<section class="preview-board"><div class="board-title"><h3>${p?'无球阶段':'有球阶段'}</h3><small>进攻方向 ↑</small></div><div class="pitch preview-pitch"><div class="pitch-lines"><div class="halfway"></div><div class="centre-circle"></div><div class="box top"></div><div class="box bottom"></div><div class="six-yard top"></div><div class="six-yard bottom"></div></div>${t.phases[p].map((c,i)=>{const player=t.players[t.lineup[i]],pos=ps[c.position];return `<button type="button" class="pitch-slot preview-player" data-preview-phase="${p}" data-preview-slot="${i}" style="--pitch-x:${pos.x}cqw;left:${pos.x}%;top:${pos.y}%" title="${esc(playerCaption(player)+' · '+(rs[c.role]?.label||c.role))}" aria-label="${p?'无球':'有球'} · ${esc(displayName(player))} · ${esc(rs[c.role]?.label||c.role)}"><span class="shirt">${kitNumber(player,i)}</span><span class="slot-name" translate="no">${esc(displayName(player))}</span><span class="slot-role" data-code="${esc(c.position)}">${esc(boardPositionName(c.position))}</span></button>`;}).join('')}</div></section>`;
 }
 function opponentPreviewPlayer(t,index,p=null,slot=null){
  const player=t.players[index],cell=p===null?null:t.phases[p][slot],rs=roles();
@@ -537,7 +537,7 @@ resultsView=function(){
  }
  if(j.experiment_type==='save_opponents')html=careerVenueSummary(j)+html;
  const busy=['queued','running'].includes(j.status);
- return `<div class="card experiment-heading"><h2 translate="no">${esc(j.name||j.id)}</h2>
+ return `<div class="card experiment-heading"><h2 translate="no">${esc(FM27I18n.label(j.name)||j.id)}</h2>
   <button class="button small" id="open-experiment-history">历史实验</button>
   <button class="button small" id="rename-experiment">重命名</button>
   <button class="button small" id="delete-experiment" ${busy?'disabled title="请等待实验结束或取消后再删除"':''}>删除实验</button>
@@ -574,7 +574,7 @@ const saveBindPrevious=bind;
 bind=function(){saveBindPrevious();updateRunContext();
  if($('#lineup-player'))[...$('#lineup-player').options].forEach(o=>o.disabled=Number(o.value)>=team().roster_size);
  if($('#sp-strategy')&&view==='setpieces'){const select=$('#sp-strategy'),value=spCurrent().strategy;if(![...select.options].some(o=>+o.value===value)){select.add(new Option('原版存储策略（代码 '+value+'）',value));select.value=value;}}
- if($('#rename-experiment'))$('#rename-experiment').onclick=async()=>{const name=prompt('实验名称（1–100字）',selectedJob.name||'');if(name===null)return;try{const r=await api('/api/jobs/rename',{id:selectedJob.id,name});selectedJob.name=r.name;const h=history.find(h=>h.id===r.id);if(h)h.name=r.name;if(polledJob?.id===r.id)polledJob.name=r.name;render();}catch(e){toast(e.message)}};
+ if($('#rename-experiment'))$('#rename-experiment').onclick=async()=>{const name=prompt('实验名称（1–100字）',FM27I18n.label(selectedJob.name)||'');if(name===null)return;try{const r=await api('/api/jobs/rename',{id:selectedJob.id,name});selectedJob.name=r.name;const h=history.find(h=>h.id===r.id);if(h)h.name=r.name;if(polledJob?.id===r.id)polledJob.name=r.name;render();}catch(e){toast(e.message)}};
  if($('#delete-experiment'))$('#delete-experiment').onclick=e=>deleteExperiment(e.currentTarget);
  if($('[data-retry-save-leaderboards]'))$('[data-retry-save-leaderboards]').onclick=()=>{
   saveLeaderboardCache.delete(selectedJob.id+':'+selectedJob.completed);render();

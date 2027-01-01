@@ -1360,7 +1360,7 @@ class TacticsApi:
                 with LOCK:
                     job=JOBS.get(data.get('id'))
                     if not job: raise ValueError('实验不存在')
-                    job['name']=experiment_name(data.get('name'),'未命名实验');persist(job)
+                    job['name']=experiment_name(data.get('name'),desktop_locale.localize('未命名实验'));persist(job)
                     return self.send({'id':job['id'],'name':job['name']})
             if path=='/api/jobs/delete':
                 with LOCK:
@@ -1553,7 +1553,7 @@ class TacticsApi:
                     job={'batch_schema':1,'workers':workers,'failures':[],'active':[],'id':key,'status':'queued','completed':0,'total':len(seeds)*len(variants),'runs':[],'metrics':{},'created':time.time(),'output_dir':str(directory),'_dir':directory,'seed_mode':seed_mode}
                     tested_side=episode['tested_side'] if episode else (retest_fixture['tested_side'] if retest_fixture else 0)
                     name_base=scenario['teams'][tested_side].get('tactic_name')
-                    if tactical_details is not None:name_base=tactical_analysis.LABELS[tactical_details['kind']]
+                    if tactical_details is not None:name_base=desktop_locale.localize(tactical_analysis.LABELS[tactical_details['kind']])
                     if screen_details is not None:name_base='属性实验室'
                     job.update(new_experiment_name(data, name_base))
                     job['event_details']=event_details
@@ -1618,7 +1618,7 @@ class Handler(BaseHTTPRequestHandler):
         'desktop.js', 'desktop.css', 'app.js', 'advanced.js', 'setpieces.js',
         'batch.js', 'style.css', 'save-mode.js', 'save-mode.css', 'engine-settings.js',
         'squad-editor.js', 'tactic-pool.js', 'tactic-library.js', 'i18n.js', 'i18n-en.js',
-        'desktop-transport.js', 'league-testing.js', 'player-display.js', 'attribute-analysis.js', 'tactical-analysis.js',
+        'desktop-transport.js', 'i18n-messages.js', 'league-testing.js', 'player-display.js', 'attribute-analysis.js', 'tactical-analysis.js',
         'experiment-results.js',
     }
 
