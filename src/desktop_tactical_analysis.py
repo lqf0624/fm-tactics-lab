@@ -3,7 +3,24 @@ import copy
 from collections import defaultdict
 from statistics import mean, stdev
 
+import desktop_role_duty as role_duty
+
 LABELS = {'role': '角色实验室', 'team': '球队指令实验室', 'player': '个人指令实验室'}
+
+
+def reset_for_role(app, side, phase, slot, change):
+    """Return a cell to the role's preset where its instructions are not allowed."""
+    policy = app.cell_policy(side, phase, slot, change)
+    adjustments = []
+    for group in app.PIS.values():
+        key = str(group['id'])
+        value = change['instructions'][key]
+        if value and (group['phase'] != phase or policy[value] != '0'):
+            change['instructions'][key] = 0
+            adjustments.append(group['label'])
+    if change['instructions']['14'] not in (34, 35):
+        change.update(target_player=255, target_position=0)
+    return adjustments
 
 
 def candidates(app, scenario, side, kind, phases, slots, groups, mark_position, mark_player):
@@ -35,17 +52,8 @@ def candidates(app, scenario, side, kind, phases, slots, groups, mark_position, 
                     if role == cell['role']:
                         continue
                     change = copy.deepcopy(cell)
-                    change.update(role=role, duty='0')
-                    policy = app.cell_policy(side, phase, slot, change)
-                    adjustments = []
-                    for group in app.PIS.values():
-                        key = str(group['id'])
-                        value = change['instructions'][key]
-                        if value and (group['phase'] != phase or policy[value] != '0'):
-                            change['instructions'][key] = 0
-                            adjustments.append(group['label'])
-                    if change['instructions']['14'] not in (34, 35):
-                        change.update(target_player=255, target_position=0)
+                    role_duty.give(change, role)
+                    adjustments = reset_for_role(app, side, phase, slot, change)
                     yield {**context, 'group': LABELS[kind], 'option': app.ROLES[role]['label'],
                            'baseline_option': app.ROLES[cell['role']]['label'],
                            'cell': change, 'adjustments': adjustments}

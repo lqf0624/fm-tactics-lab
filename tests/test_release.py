@@ -94,7 +94,7 @@ class ReleaseTests(unittest.TestCase):
         from run import runtime_sources
         staged = {relative.as_posix(): path for path, relative in runtime_sources()}
         for filename in ('simulate_season.py', 'season_report.py', 'season_desktop.ps1',
-                         'fm27_recovery_models.json', 'fm27_schedule_roster.py',
+                         'fm27_recovery_models.json', 'tactics_ui/role_duties.json', 'fm27_schedule_roster.py',
                          'fm27_schedule_recovery.py', 'fm27_player_state.py'):
             with self.subTest(filename=filename):
                 self.assertIn(staged[filename], paths)

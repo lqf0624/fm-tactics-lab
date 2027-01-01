@@ -13,6 +13,7 @@ from generate_profile import ADAPTERS, adapter_paths
 ROOT = Path(__file__).resolve().parents[1]
 
 
+DATA_FILES = ('fm27_recovery_models.json', 'tactics_ui/role_duties.json')
 SEASON_FILES = ('season_desktop.ps1', 'simulate_season.py', 'season_report.py')
 
 
@@ -20,7 +21,8 @@ def runtime_sources():
     for path in (ROOT / 'src').rglob('*'):
         if path.is_file() and path.suffix in {'.py', '.js', '.css', '.html'} and '__pycache__' not in path.parts:
             yield path, path.relative_to(ROOT / 'src')
-    yield ROOT / 'src/fm27_recovery_models.json', Path('fm27_recovery_models.json')
+    for name in DATA_FILES:
+        yield ROOT / 'src' / name, Path(name)
     for name in SEASON_FILES:
         yield ROOT / 'scripts' / name, Path(name)
 

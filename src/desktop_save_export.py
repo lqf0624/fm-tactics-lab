@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import time
+import desktop_locale
 import fm27_fmf
 
 PROFILE='saved-tactic-export-v2'
@@ -28,24 +29,26 @@ def safe_component(value,fallback,limit=60):
     text=_clean(value if isinstance(value,str) else '' if value is None else str(value),limit)
     if not text:
         text=_clean(fallback if isinstance(fallback,str) else '' if fallback is None else str(fallback),limit)
-    if not text:return '战术'
+    if not text:return desktop_locale.localize('战术')
     if text.split('.',1)[0].casefold() in RESERVED:
         text=('_'+text)[:limit].rstrip(' .')
-        if not text:return '战术'
+        if not text:return desktop_locale.localize('战术')
     return text
 
 def tactic_file_name(club,coach,index):
-    parts=[safe_component(club,'俱乐部',24),safe_component(coach,'主教练',24)]
+    if isinstance(coach,str)and coach.startswith('助教 '):
+        coach=desktop_locale.localize(coach)
+    parts=[safe_component(club,desktop_locale.localize('俱乐部'),24),safe_component(coach,desktop_locale.localize('主教练'),24)]
     try:number=max(1,int(index))
     except (TypeError,ValueError):number=1
-    parts.append(f'第{number}套战术')
+    parts.append(desktop_locale.localize(f'第{number}套战术'))
     return '-'.join(part for part in parts if part)
 
 def _stamp():
     return time.strftime('%Y%m%d-%H%M%S')
 
 def _directory(base,stem='FM27存档战术'):
-    stem=stem+'-'+_stamp()
+    stem=desktop_locale.localize(stem)+'-'+_stamp()
     for number in range(1,1000):
         candidate=base/(stem if number==1 else f'{stem}-{number}')
         try:candidate.mkdir()
@@ -127,7 +130,7 @@ def real_notice(source,file_count):
         f"来源存档：{source.get('source_name') or '未知'}",
         f"存档日期：{source.get('date') or '未知'}，游戏版本：{source.get('build') or '未知'}",
         '每套战术按该队现任主教练和当前阵容（按能力选取 23 人）由本机原版引擎的 AI 准备流程生成，并从引擎回读完整计划后写出；包含心态、球队指令、双阶段角色与职责、个人指令和阶段映射。',
-        '每个对手生成对手主场、对手客场两套，文件名后缀为「主场战术」「客场战术」（预览种子 0）；它是原版 AI 在受控预览上下文（当前存档阵容、固定预览种子 0、工具默认的玩家侧模板）下的输出，FM 正式比赛会由游戏内 AI 按实际名单和对局上下文自行生成，本工具不会逐场重算，导入客队战术池的也是这份固定计划。',
+        '每个对手有主场和客场两套战术，以文件名区分。您的存档中，AI 的选择可能不同。',
         'manifest.json 记录文件清单、内嵌计划校验值、生成引擎身份与生成依据。']
     return '\n'.join(lines)+'\n'
 
@@ -136,7 +139,7 @@ def mixed_notice(source,file_count,real_count,preset_count):
         f'本目录由 FM Tactics Lab 导出，共 {file_count} 套战术：真实AI战术 {real_count} 套，教练偏好预设 {preset_count} 套。',
         f"来源存档：{source.get('source_name') or '未知'}",
         f"存档日期：{source.get('date') or '未知'}，游戏版本：{source.get('build') or '未知'}",
-        '真实AI战术由本机原版引擎按该队现任主教练和当前阵容（按能力选取 23 人）做 0 tick 对局准备后回读完整计划，文件名后缀为「主场战术」「客场战术」（预览种子 0）；它是原版 AI 在受控预览上下文中的输出，FM 正式比赛会由游戏内 AI 按实际名单和对局上下文自行生成，本工具不会逐场重算。',
+        '每个对手有主场和客场两套战术，以文件名区分。您的存档中，AI 的选择可能不同。',
         '未生成真实战术的球队按主教练主/次偏好阵型导出游戏原装预设（第1套/第2套），是配置近似，不是当天实战战术。',
         'manifest.json 记录文件清单、内嵌计划校验值、生成引擎身份与导出依据。']
     return '\n'.join(lines)+'\n'
@@ -166,10 +169,10 @@ def write(directory,source,items,stem=None,notice=None,profile=None):
         profile=profile or PROFILE
         manifest={'profile':profile,'created':datetime.now().astimezone().isoformat(timespec='seconds'),
             'source':source,'files':files,
-            'notice':f'本目录包含 {len(files)} 套 FM27 战术文件，内嵌计划均已校验。'}
+            'notice':desktop_locale.localize(f'本目录包含 {len(files)} 套 FM27 战术文件，内嵌计划均已校验。')}
         text=notice(source,len(files)) if callable(notice) else (notice if isinstance(notice,str) and notice.strip() else _notice(source,len(files)))
         _atomic(root/'manifest.json',json.dumps(manifest,ensure_ascii=False,indent=2).encode('utf8'))
-        _atomic(root/'导出说明.txt',text.encode('utf8'))
+        _atomic(root/desktop_locale.localize('导出说明.txt'),desktop_locale.localize(text).encode('utf8'))
     except Exception:
         shutil.rmtree(root,ignore_errors=True)
         raise

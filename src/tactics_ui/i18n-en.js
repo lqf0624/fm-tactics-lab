@@ -134,7 +134,6 @@ window.FM27English = {
  "独立验证批次检查结果": "Independent validation checks the results",
  "不同对手使用等权汇总": "Opponents receive equal weight",
  "默认使用当前固定对手": "Use the current fixed opponent by default",
- "也可先在随机对手战术设置中导入": "You can also import",
  "再选择全部战术做等权测试": "then select all tactics for equal-weight testing",
  "分析球队": "Team to analyze",
  "分析范围": "Scope",
@@ -169,9 +168,7 @@ window.FM27English = {
  "客队战术池全部战术": "All tactics in the away pool",
  "仅分析主队": "home team analysis only",
  "多对手模式需先导入不同风格的客队战术": "Import different opponent tactics first",
- "并开启统一客队属性": "and enable uniform away attributes",
  "每套都测试": "Every tactic is tested",
- "不随机抽签": "without random draws",
  "探索配对场数": "Exploration pairs",
  "独立验证配对场数": "Independent validation pairs",
  "建议先用探索": "Recommended starting exploration",
@@ -468,6 +465,7 @@ window.FM27English = {
  "路": "worker(s)",
  "与已保存战术对比": "Compare with saved tactic",
  "取消": "Cancel",
+ "继续": "Resume",
  "运行比赛": "Run matches",
  "恢复样本输入": "Restore sample inputs",
  "这会替换当前编辑内容": "This replaces your current edits",
@@ -507,6 +505,9 @@ window.FM27English = {
  "复测": "Retest",
  "由原版引擎计算": "Calculated by the original engine",
  "比赛设置": "Match settings",
+ "按球员计算": "Per player",
+ "种子 / 方案": "Seed / scenario",
+ "详情": "Details",
  "完成": "Done",
  "重要性由引擎计算": "Importance calculated by the engine",
  "执行力手动": "Manual tactical execution",
@@ -748,17 +749,9 @@ window.FM27English = {
  "移除": "Remove",
  "添加": "Add",
  "权重": "Weight",
- "权重合计": "Total weight",
  "抽中次数": "Draw count",
  "抽取": "Draw",
- "随机模式": "Random mode",
- "随机模式已启用": "Random mode enabled",
- "随机模式未启用": "Random mode disabled",
- "随机模式由底栏开关控制": "Random mode is controlled in the bottom bar",
- "每场从客队战术池按权重抽取一套客队战术": "Draw one away tactic per seed using pool weights",
- "底栏随机模式按权重抽取": "The bottom-bar random mode draws by weight",
  "单套概率": "Draw probability",
- "单套概率按权重占比计算": "Draw probability is proportional to weight",
  "同一实验内按种子可复现": "Reproducible by seed within an experiment",
  "统一客队球员属性": "Uniform away player attributes",
  "统一属性": "Uniform attributes",
@@ -766,7 +759,6 @@ window.FM27English = {
  "能力属性取该值": "Ability attributes use this value",
  "能力属性统一为设定值": "Ability attributes use the specified value",
  "首发按抽中战术位置获得最高熟练度": "Starters receive maximum familiarity in the drawn tactic's positions",
- "首发按抽中战术把对应位置熟练度设为最高": "Starters receive maximum familiarity in the drawn tactic's positions",
  "单独测试本套": "Test this tactic",
  "客队战术池还是空的": "The away tactic pool is empty",
  "战术池保存失败": "Failed to save tactic pool",
@@ -782,130 +774,130 @@ window.FM27English = {
  "套": "tactics",
  "套战术": "tactics",
  "一对一": "One on ones",
- "上抢中卫": "Stopper centre-back",
- "上抢边中卫": "Stopper wide centre-back",
- "下底传中": "Cross from byline",
+ "上抢中卫": "Stopping Centre-Back",
+ "上抢边中卫": "Stopping Wide Centre-Back",
+ "下底传中": "Byline",
  "不参与": "Do not participate",
- "丢球后": "When possession is lost",
- "两翼": "Both flanks",
- "两翼内套": "Underlap both flanks",
- "两翼外套": "Overlap both flanks",
- "中位防守": "Mid block",
- "中前卫": "Central midfielder",
- "中后卫": "Centre-back",
- "中场组织者": "Midfield playmaker",
+ "丢球后": "Defensive Transition",
+ "两翼": "Both Flanks",
+ "两翼内套": "Both Flanks",
+ "两翼外套": "Both Flanks",
+ "中位防守": "Mid Block",
+ "中前卫": "Central Midfielder",
+ "中后卫": "Centre-Back",
+ "中场组织者": "Midfield Playmaker",
  "中路": "Centre",
- "中路接应中锋": "Central outlet forward",
- "中路接应前腰": "Central outlet attacking midfielder",
- "中锋": "Striker",
- "争取定位球": "Play for set pieces",
+ "中路接应中锋": "Central Outlet Centre Forward",
+ "中路接应前腰": "Central Outlet Attacking Midfielder",
+ "中锋": "Centre Forward",
+ "争取定位球": "Play for Set Pieces",
  "交流": "Communication",
- "从不": "Never",
+ "从不": "Less Often",
  "任意球": "Free kicks",
  "传中": "Crossing",
- "传中位置": "Cross from",
- "传中方式": "Crossing type",
- "传中目标": "Cross aim",
- "传入空当": "Pass into space",
+ "传中位置": "Cross From",
+ "传中方式": "Crossing Style",
+ "传中目标": "Crossing Strategy",
+ "传入空当": "Pass Into Space",
  "传球": "Passing",
- "传球方式": "Passing directness",
- "传球距离": "Passing distance",
- "传球风险": "Passing risk",
- "传至脚下": "Pass to feet",
+ "传球方式": "Passing Directness",
+ "传球距离": "Passing Strategy",
+ "传球风险": "Passing Risk",
+ "传至脚下": "Pass to Feet",
  "伤病倾向": "Injury proneness",
- "伪九号": "False nine",
- "低位防守": "Low block",
- "低平传中": "Low crosses",
+ "伪九号": "False Nine",
+ "低位防守": "Low Block",
+ "低平传中": "Low Crosses",
  "体质": "Natural fitness",
  "侵略性": "Aggression",
- "保持位置": "Hold position",
- "保持区域": "Hold zone",
- "保持比赛进行": "Keep ball in play",
- "保持队形": "Hold shape",
- "偏侧中场": "Wide central midfielder",
+ "保持位置": "Make Fewer Runs",
+ "保持区域": "Follow Tactical Position",
+ "保持比赛进行": "Keep Ball in Play",
+ "保持队形": "Hold Shape",
+ "偏侧中场": "Wide Central Midfielder",
  "停球": "First touch",
- "允许传中": "Invite crosses",
- "全力进攻": "Very attacking",
- "全能中场": "Box-to-box midfielder",
- "全能组织者": "Box-to-box playmaker",
- "内切": "Cut inside",
- "内收接应边锋": "Inside outlet winger",
- "内收翼卫": "Inverted wing-back",
- "内收边后卫": "Inverted full-back",
- "内收边锋": "Inverted winger",
- "内锋": "Inside forward",
+ "允许传中": "Invite Crosses",
+ "全力进攻": "Very Attacking",
+ "全能中场": "Box-To-Box Midfielder",
+ "全能组织者": "Box-To-Box Playmaker",
+ "内切": "Cut Inside With Ball",
+ "内收接应边锋": "Inside Outlet Winger",
+ "内收翼卫": "Inside Wing-Back",
+ "内收边后卫": "Inside Full-Back",
+ "内收边锋": "Inside Winger",
+ "内锋": "Inside Forward",
  "决断": "Decisions",
- "减少冒险传球": "Take fewer risks",
- "减少射门": "Shoot less often",
- "减少盘带": "Dribble less",
- "减少远射": "Fewer long shots",
- "减少逼抢": "Trigger press less often",
- "凶狠铲抢": "Tackle harder",
+ "减少冒险传球": "Take Fewer Risks",
+ "减少射门": "Shoot Less Often",
+ "减少盘带": "Dribble Less",
+ "减少远射": "Discourage",
+ "减少逼抢": "Trigger Press Less Often",
+ "凶狠铲抢": "Tackle Harder",
  "出击": "Rushing out",
- "出球中卫": "Ball-playing defender",
- "出球门将": "Ball-playing goalkeeper",
+ "出球中卫": "Ball-Playing Centre-Back",
+ "出球门将": "Ball-Playing Goalkeeper",
  "击球倾向": "Punching tendency",
- "创造自由度": "Creative freedom",
+ "创造自由度": "Creative Freedom",
  "制空范围": "Aerial reach",
- "前压中卫": "Stepping-up centre-back",
- "前场组织核心": "Advanced playmaker",
- "前插": "Forward runs",
- "前点": "Near post",
- "前腰": "Attacking midfielder",
+ "前压中卫": "Advanced Centre-Back",
+ "前场组织核心": "Advanced Playmaker",
+ "前插": "Forward Runs",
+ "前点": "Near Post",
+ "前腰": "Attacking Midfielder",
  "勇敢": "Bravery",
- "半后卫": "Half-back",
+ "半后卫": "Half Back",
  "参与": "Participate",
  "反应": "Reflexes",
- "右侧": "Right side",
+ "右侧": "Right",
  "右前卫": "Right midfielder",
  "右后卫": "Right-back",
  "右翼卫": "Right wing-back",
  "右脚": "Right foot",
  "右路": "Right flank",
- "右路内套": "Underlap right",
- "右路外套": "Overlap right",
+ "右路内套": "Right",
+ "右路外套": "Right",
  "右边锋": "Right winger",
- "后场组织": "Build-up play",
- "后插上": "Late forward runs",
- "后点": "Far post",
+ "后场组织": "Build-Up Strategy",
+ "后插上": "Arrive Late in Box",
+ "后点": "Far Post",
  "后腰": "Defensive midfielder",
  "否": "No",
- "回撤后腰": "Dropping defensive midfielder",
- "回防中锋": "Tracking centre-forward",
- "回防前腰": "Tracking attacking midfielder",
- "回防边前卫": "Tracking wide midfielder",
- "回防边锋": "Tracking winger",
+ "回撤后腰": "Dropping Defensive Midfielder",
+ "回防中锋": "Tracking Centre Forward",
+ "回防前腰": "Tracking Attacking Midfielder",
+ "回防边前卫": "Tracking Wide Midfielder",
+ "回防边锋": "Tracking Winger",
  "团队合作": "Teamwork",
  "均衡": "Balanced",
- "外侧套上": "Overlap outside",
+ "外侧套上": "Overlap",
  "多面性": "Versatility",
  "大脚开球": "Take long kicks",
  "大赛": "Important matches",
  "头球": "Heading",
- "套上中卫": "Overlapping centre-back",
+ "套上中卫": "Overlapping Centre-Back",
  "射门": "Shooting",
- "将球做入禁区": "Work ball into box",
- "尽早传中": "Hit early crosses",
- "屏障中场": "Screening midfielder",
- "屏障后腰": "Screening defensive midfielder",
+ "将球做入禁区": "Work Ball Into Box",
+ "尽早传中": "Hit Early Crosses",
+ "屏障中场": "Screening Central Midfielder",
+ "屏障后腰": "Screening Defensive Midfielder",
  "工作投入": "Work rate",
- "左侧": "Left side",
+ "左侧": "Left",
  "左前卫": "Left midfielder",
  "左后卫": "Left-back",
  "左翼卫": "Left wing-back",
  "左脚": "Left foot",
  "左路": "Left flank",
- "左路内套": "Underlap left",
- "左路外套": "Overlap left",
+ "左路内套": "Left",
+ "左路外套": "Left",
  "左边锋": "Left winger",
- "带球方向": "Dribbling direction",
+ "带球方向": "Dribbling Direction",
  "平衡": "Balance",
- "弧线传中": "Whipped crosses",
+ "弧线传中": "Whipped Crosses",
  "弹跳": "Jumping reach",
  "强壮": "Strength",
- "影子前锋": "Shadow striker",
- "得球后": "When possession is won",
- "快速出球": "Distribute quickly",
+ "影子前锋": "Second Striker",
+ "得球后": "Attacking Transition",
+ "快速出球": "Distribute Quickly",
  "想象力": "Flair",
  "意志力": "Determination",
  "手抛球": "Throwing",
@@ -913,156 +905,155 @@ window.FM27English = {
  "技术": "Technical",
  "抢断": "Tackling",
  "抢点前锋": "Poacher",
- "拉开宽度": "Stay wider",
- "拉开接应中锋": "Wide outlet forward",
- "拉开接应前腰": "Wide outlet attacking midfielder",
- "拉边前锋": "Wide forward",
- "拉边接应边锋": "Wide outlet winger",
+ "拉开宽度": "Stay Wider",
+ "拉开接应中锋": "Splitting Outlet Centre Forward",
+ "拉开接应前腰": "Splitting Outlet Attacking Midfielder",
+ "拉边前锋": "Channel Forward",
+ "拉边接应边锋": "Wide Outlet Winger",
  "拉边接应": "Wider support",
  "游弋肋部": "Move into channels",
- "拖后前锋": "Deep-lying forward",
- "拖后组织核心": "Deep-lying playmaker",
- "拖延时间": "Time wasting",
- "拿住球": "Hold up ball",
- "指定盯防": "Specific marking",
- "接球方式": "Receiving options",
- "推进方向": "Progression focus",
- "支点前锋": "Target forward",
+ "拖后前锋": "Deep-Lying Forward",
+ "拖后组织核心": "Deep-Lying Playmaker",
+ "拖延时间": "Time Wasting",
+ "拿住球": "Hold Up Ball",
+ "指定盯防": "Marking Target",
+ "接球方式": "Pass Reception",
+ "推进方向": "Progress Through",
+ "支点前锋": "Target Forward",
  "支点球员": "Target player",
- "攻击前区": "Attack final third",
- "放慢节奏": "Slow pace down",
+ "攻击前区": "Attack Defensive Line",
+ "放慢节奏": "Slow Pace Down",
  "无": "None",
  "无球跑动": "Off the ball",
  "旧清道夫位置": "Legacy sweeper position",
  "是": "Yes",
- "更多冒险传球": "Take more risks",
- "更多前压": "Step up more",
- "更多前插": "Get further forward",
- "更多回撤": "Drop off more",
- "更多射门": "Shoot more often",
- "更多盘带": "Dribble more",
- "更多盘带突破": "Run at defence",
- "更多远射": "More long shots",
- "更多逼抢": "Trigger press more often",
- "更强调纪律": "Be more disciplined",
- "更直接传球": "More direct passes",
- "更直接的长传": "Much more direct passes",
- "更自由发挥": "Be more expressive",
- "有时": "Sometimes",
- "极低": "Much lower",
- "极多": "Much more often",
- "极宽": "Much wider",
- "极少": "Much less often",
- "极度防守": "Very defensive",
- "极短传": "Much shorter passes",
- "极窄": "Much narrower",
- "极高": "Much higher",
+ "更多冒险传球": "Take More Risks",
+ "更多前压": "Step Up More",
+ "更多前插": "Make More Runs",
+ "更多回撤": "Drop Off More",
+ "更多射门": "Shoot More Often",
+ "更多盘带": "Dribble More",
+ "更多盘带突破": "Dribble More Often",
+ "更多远射": "Encourage",
+ "更多逼抢": "Trigger Press More Often",
+ "更强调纪律": "More Disciplined",
+ "更直接传球": "More Direct",
+ "更直接的长传": "Much More Direct Passing",
+ "更自由发挥": "More Expressive",
+ "有时": "Standard",
+ "极低": "Much Lower",
+ "极多": "Much More Often",
+ "极宽": "Much Wider",
+ "极少": "Much Less Often",
+ "极度防守": "Very Defensive",
+ "极短传": "Much Shorter Passing",
+ "极窄": "Much Narrower",
+ "极高": "Much Higher",
  "标准": "Standard",
  "比赛节奏": "Tempo",
- "沿边路带球": "Run wide with ball",
+ "沿边路带球": "Run Wide With Ball",
  "混合": "Mixed",
- "混合传中": "Mixed crosses",
- "清道夫式解围门将": "Sweeper clearance goalkeeper",
- "清道夫门将": "Sweeper keeper",
+ "混合传中": "Balanced",
+ "清道夫式解围门将": "No-Nonsense Goalkeeper",
+ "清道夫门将": "Sweeper Keeper",
  "灵活": "Agility",
  "点球": "Penalties",
  "爆发力": "Acceleration",
- "球门球": "Goal kicks",
+ "球门球": "Goal Kicks",
  "界外球": "Throw-ins",
- "留守翼卫": "Holding wing-back",
- "留守边后卫": "Holding full-back",
+ "留守翼卫": "Holding Wing-Back",
+ "留守边后卫": "Holding Full-Back",
  "盘带": "Dribbling",
- "盘带频率": "Dribbling frequency",
+ "盘带频率": "Dribbling Frequency",
  "盯人": "Marking",
- "盯防指定位置": "Mark specific position",
- "盯防指定球员": "Mark specific player",
- "直传": "More direct passes",
- "短传": "Shorter passes",
+ "盯防指定位置": "Mark Position",
+ "盯防指定球员": "Mark Specific",
+ "直传": "More Direct Passing",
+ "短传": "Shorter",
  "神经指数": "Eccentricity",
  "禁区控制": "Command of area",
- "禁区进攻方向": "Box attacking direction",
- "禁区进攻纵深": "Box attacking depth",
+ "禁区进攻方向": "Attack Box - Side",
+ "禁区进攻纵深": "Attack Box - Depth",
  "积极": "Positive",
  "稳定性": "Consistency",
- "立刻反击": "Counter",
- "立即反抢": "Counter-press",
- "紧逼盯人": "Tight marking",
- "组织型翼卫": "Playmaking wing-back",
- "组织型边锋": "Wide playmaker",
+ "立刻反击": "Counter-Attack",
+ "立即反抢": "Counter-Press",
+ "紧逼盯人": "Mark Tighter",
+ "组织型翼卫": "Playmaking Wing-Back",
+ "组织型边锋": "Playmaking Winger",
  "组织核心": "Playmaker",
- "经常": "Often",
- "翼卫": "Wing-back",
+ "经常": "More Often",
+ "翼卫": "Wing-Back",
  "耐力": "Stamina",
- "肋部中场": "Mezzala",
+ "肋部中场": "Channel Midfielder",
  "肋部套上": "Underlap",
  "肮脏": "Dirtiness",
- "自由人": "Libero",
- "自由跑位": "Roam from position",
- "补位中卫": "Covering centre-back",
- "补位边中卫": "Covering wide centre-back",
+ "自由人": "Free Role",
+ "自由跑位": "Roam From Position",
+ "补位中卫": "Covering Centre-Back",
+ "补位边中卫": "Covering Wide Centre-Back",
  "视野": "Vision",
  "角球": "Corners",
- "解围中卫": "No-nonsense centre-back",
- "诱导至中路": "Trap inside",
- "诱导至边路": "Trap outside",
+ "解围中卫": "No-Nonsense Centre-Back",
+ "诱导至中路": "Trap Inside",
+ "诱导至边路": "Trap Outside",
  "谨慎": "Cautious",
- "谨慎铲抢": "Ease off tackles",
- "越过对方逼抢": "Bypass the press",
- "越过对方防线": "Bypass the defensive line",
+ "谨慎铲抢": "Ease Off Tackles",
+ "越过对方逼抢": "Bypass Press",
+ "越过对方防线": "Over Opposition Defence",
  "较低": "Lower",
- "较多": "More often",
+ "较多": "More Often",
  "较宽": "Wider",
- "较少": "Less often",
+ "较少": "Less Often",
  "较窄": "Narrower",
  "较高": "Higher",
- "边中卫": "Wide centre-back",
- "边前卫": "Wide midfielder",
- "边后卫": "Full-back",
+ "边中卫": "Wide Centre-Back",
+ "边前卫": "Wide Midfielder",
+ "边后卫": "Full-Back",
  "边路": "Flanks",
- "边路前锋": "Wide forward",
- "边路接应前卫": "Wide outlet midfielder",
- "边路补位中场": "Wide covering midfielder",
- "边路补位后腰": "Wide covering defensive midfielder",
+ "边路前锋": "Wide Forward",
+ "边路接应前卫": "Wide Outlet Wide Midfielder",
+ "边路补位中场": "Wide Covering Central Midfielder",
+ "边路补位后腰": "Wide Covering Defensive Midfielder",
  "边锋": "Winger",
  "进攻": "Attacking",
- "进攻型翼卫": "Attacking wing-back",
- "进攻宽度": "Attacking width",
- "进攻站位": "Attacking position",
- "进攻耐心": "Attacking patience",
- "远射": "Long shots",
- "通过传递破解逼抢": "Play through the press",
- "速度": "Pace",
- "逼抢": "Pressing",
- "逼抢中场": "Pressing midfielder",
- "逼抢后腰": "Pressing defensive midfielder",
- "逼抢翼卫": "Pressing wing-back",
- "逼抢边后卫": "Pressing full-back",
- "逼抢陷阱": "Pressing trap",
- "逼抢频率": "Trigger press",
+ "进攻型翼卫": "Advanced Wing-Back",
+ "进攻宽度": "Attacking Width",
+ "进攻站位": "Attacking Width",
+ "进攻耐心": "Patience",
+ "远射": "Shots from Distance",
+ "通过传递破解逼抢": "Play Through Press",
+ "逼抢": "Trigger Press",
+ "逼抢中场": "Pressing Central Midfielder",
+ "逼抢后腰": "Pressing Defensive Midfielder",
+ "逼抢翼卫": "Pressing Wing-Back",
+ "逼抢边后卫": "Pressing Full-Back",
+ "逼抢陷阱": "Pressing Trap",
+ "逼抢频率": "Trigger Press",
  "重新组织防守": "Regroup",
  "铲抢": "Tackling",
  "镇定": "Composure",
  "长传": "Long passing",
  "门将": "Goalkeeper",
- "门将出球目标": "Goalkeeper distribution target",
- "门将出球速度": "Goalkeeper distribution speed",
- "门将参与进攻定位球": "Goalkeeper joins attacking set pieces",
- "门线门将": "Line-holding goalkeeper",
+ "门将出球目标": "GK Distribution",
+ "门将出球速度": "GK Distribution (Speed)",
+ "门将参与进攻定位球": "GK To Go Up For Set Pieces",
+ "门线门将": "Line-Holding Keeper",
  "防守": "Defending",
- "防守中场": "Defensive midfielder",
- "防守介入线": "Line of engagement",
- "防守传中": "Defending crosses",
+ "防守中场": "Defensive Midfielder",
+ "防守介入线": "Line of Engagement",
+ "防守传中": "Cross Engagement",
  "防守站位": "Defensive positioning",
- "防线行为": "Defensive line behaviour",
- "防线高度": "Defensive line height",
- "阻止传中": "Stop crosses",
- "阻止门将短传": "Prevent short goalkeeper distribution",
+ "防线行为": "Defensive Line Behaviour",
+ "防线高度": "Defensive Line",
+ "阻止传中": "Stop Crosses",
+ "阻止门将短传": "Short Goalkeeper Distribution",
  "集中": "Concentration",
- "靠近中路": "Sit narrower",
+ "靠近中路": "Sit Narrower",
  "预判": "Anticipation",
  "领导力": "Leadership",
- "高位逼抢": "High press",
- "高球传中": "Floated crosses",
+ "高位逼抢": "High Press",
+ "高球传中": "Floated Crosses",
  "一线队另有": "Other first-team players",
  "上一页": "Previous",
  "下一页": "Next",
@@ -1311,7 +1302,6 @@ window.FM27English = {
  "客队射门": "Away shots",
  "客队成功传球": "Away completed passes",
  "客队战术": "Away tactic",
- "客队战术池统一属性时": "When uniform pool attributes are enabled",
  "客队控球率": "Away possession",
  "客队进球": "Away goals",
  "宽度": "Width",
@@ -1486,6 +1476,7 @@ window.FM27English = {
  "曼联": "Manchester United",
  "替补仍可列入候选": "Substitutes may remain candidates",
  "最多": "Up to",
+ "约": "about",
  "最多带入宿主支持的比赛名单": "Limited to the squad size supported by the native host",
  "最多选择": "Select up to",
  "有效片段": "Valid episodes",
@@ -1775,8 +1766,6 @@ window.FM27English = {
  "没有找到对手球队": "No opponent teams found",
  "主场": "home",
  "客场": "away",
- "真实战术对每个对手生成对手主场": "Real tactics create two plans per opponent - their home",
- "对手客场两套": "and their away fixture",
  "真实战术失败": "Real tactic failures",
  "生成失败": "generation failed",
  "真实": "Real",
@@ -1784,7 +1773,6 @@ window.FM27English = {
  "战术已就绪": "tactics ready",
  "用时": "Took",
  "正在生成真实": "Generating real",
- "由本机原版引擎准备": "prepared by the local original engine",
  "重新生成全部": "Regenerate all",
  "生成全部真实战术": "Generate all real AI tactics",
  "已导出真实": "Exported real",
@@ -1810,7 +1798,6 @@ window.FM27English = {
  "其余属性统一为设定面板值": "other attributes use the configured panel value",
  "真实战术": "Real tactic",
  "真实战术由本机原版引擎生成": "Real tactics are generated by the local original engine",
- "首次较慢": "the first run is slower",
  "生成中": "Generating",
  "已生成真实战术文件": "Real tactic file generated",
  "真实战术生成失败": "Real tactic generation failed",
@@ -1824,9 +1811,6 @@ window.FM27English = {
  "未导出": "Not exported",
  "遗漏": "omitted",
  "战术与预设": "tactics and presets",
- "这是受控预览上下文输出": "This is a controlled preview context output",
- "正式比赛由游戏内": "a real fixture is generated by the in-game",
- "本工具不逐场重算": "this tool never recalculates per match",
  "请重新读取存档": "read the save again",
  "请等待当前任务完成": "wait for the current task to finish",
  "请等待存档及历史输入解析完成": "wait for the save and history input parsing to finish",
@@ -1853,7 +1837,6 @@ window.FM27English = {
  "随机对手战术统一属性时": "when uniform attributes are enabled for random opponent tactics",
  "加入随机候选": "Add random candidates",
  "加入随机候选失败": "Failed to add random candidates",
- "已加入随机候选": "Random candidates added",
  "需要时勾选底部的随机对手战术": "enable Random opponent tactics at the bottom when needed",
  "随机候选保存失败": "Failed to save random candidates",
  "还没有随机候选战术": "No random tactic candidates yet",
@@ -1863,7 +1846,6 @@ window.FM27English = {
  "随机对手战术设置": "Random opponent tactic settings",
  "每场从候选列表按权重抽取对手战术": "draws an opponent tactic by weight for each match",
  "关闭后使用当前选定的对手战术": "when disabled, use the currently selected opponent tactic",
- "候选战术": "Tactic candidates",
  "请先添加随机候选战术": "Add random tactic candidates first",
  "建议": "Recommended",
  "可自行设置": "Set manually",
@@ -1910,4 +1892,446 @@ window.FM27English = {
  "比赛日志": "Match log",
  "主教练空缺": "Head coach vacancy",
  "助教偏好备用方案": "Assistant preference fallback"
+};
+// Slot names by slot id. A slot and a role can share a Chinese name (中锋 is both the centre striker
+// slot and the Centre forward role), so these are not keyed by phrase. No slot reads as a role.
+// Names for a slot on a tactics board, where its place already shows the side.
+window.FM27EnglishBoardPositions = {
+ "GK": "Goalkeeper", "DR": "Right Back", "DL": "Left Back", "DC": "Centre-Back",
+ "DCR": "Centre-Back", "DCL": "Centre-Back", "WBR": "Wing-Back", "WBL": "Wing-Back",
+ "DMC": "Defensive Mid", "DMR": "Defensive Mid", "DML": "Defensive Mid", "MR": "Right Midfielder",
+ "ML": "Left Midfielder", "MC": "Central Midfielder", "MCR": "Central Midfielder", "MCL": "Central Midfielder",
+ "AMR": "Winger", "AML": "Winger", "AMC": "Attacking Mid", "AMCR": "Attacking Mid",
+ "AMCL": "Attacking Mid", "ST": "Striker", "STR": "Striker", "STL": "Striker"
+};
+window.FM27EnglishPositions = {
+ "GK": "Goalkeeper",
+ "DR": "Right Back",
+ "DL": "Left Back",
+ "DC": "Centre-Back",
+ "DCR": "Right Centre-Back",
+ "DCL": "Left Centre-Back",
+ "WBR": "Right Wing-Back",
+ "WBL": "Left Wing-Back",
+ "DMC": "Defensive Midfielder",
+ "DMR": "Right Defensive Midfielder",
+ "DML": "Left Defensive Midfielder",
+ "MR": "Right Midfielder",
+ "ML": "Left Midfielder",
+ "MC": "Central Midfielder",
+ "MCR": "Right Central Midfielder",
+ "MCL": "Left Central Midfielder",
+ "AMR": "Right Winger",
+ "AML": "Left Winger",
+ "AMC": "Attacking Midfielder",
+ "AMCR": "Right Attacking Midfielder",
+ "AMCL": "Left Attacking Midfielder",
+ "ST": "Striker",
+ "STR": "Right Striker",
+ "STL": "Left Striker"
+};
+// Mentalities and instructions by id, named as the game names them. The same phrase can be two things
+// (短传 is "Shorter" passing and a "Short" goal kick; 防守 is a mentality and an ordinary word).
+window.FM27EnglishCatalog = {
+ "mentalities": {
+  "1": "Very Defensive",
+  "2": "Defensive",
+  "3": "Cautious",
+  "4": "Balanced",
+  "5": "Positive",
+  "6": "Attacking",
+  "7": "Very Attacking",
+  "label": "Mentality"
+ },
+ "team": {
+  "1": {
+   "label": "Passing Directness",
+   "options": {
+    "1146434657": "Shorter",
+    "1483944022": "Standard",
+    "1867543624": "Much More Direct",
+    "1985571685": "Much Shorter",
+    "2019653698": "More Direct"
+   }
+  },
+  "3": {
+   "label": "Attacking Transition",
+   "options": {
+    "846284410": "Standard",
+    "1450726497": "Hold Shape",
+    "1734436950": "Counter-Attack"
+   }
+  },
+  "4": {
+   "label": "Attacking Width",
+   "options": {
+    "1111652208": "Narrower",
+    "1244744824": "Wider",
+    "1347573861": "Much Wider",
+    "1716541542": "Much Narrower",
+    "1951095402": "Standard"
+   }
+  },
+  "5": {
+   "label": "Creative Freedom",
+   "options": {
+    "1297429358": "More Expressive",
+    "1752052821": "More Disciplined",
+    "1934574368": "Balanced"
+   }
+  },
+  "6": {
+   "label": "Play for Set Pieces",
+   "options": {
+    "896626297": "Play For Set Pieces",
+    "1869829494": "Keep Ball in Play"
+   }
+  },
+  "7": {
+   "label": "Time Wasting",
+   "options": {
+    "1315850041": "Less Often",
+    "1329030726": "Standard",
+    "1733973351": "More Often"
+   }
+  },
+  "8": {
+   "label": "Line of Engagement",
+   "options": {
+    "927550517": "Low Block",
+    "1196979288": "Mid Block",
+    "2033537859": "High Press"
+   }
+  },
+  "9": {
+   "label": "Defensive Line",
+   "options": {
+    "807423041": "Lower",
+    "894978671": "Standard",
+    "1329018200": "Higher",
+    "1735747406": "Much Higher",
+    "2003456321": "Much Lower"
+   }
+  },
+  "10": {
+   "label": "Trigger Press",
+   "options": {
+    "1313689463": "Standard",
+    "1450268022": "Much More Often",
+    "1500664391": "Much Less Often",
+    "1985168495": "Less Often",
+    "2000905329": "More Often"
+   }
+  },
+  "11": {
+   "label": "Defensive Transition",
+   "options": {
+    "928473934": "Counter-Press",
+    "1396068403": "Standard",
+    "2001753209": "Regroup"
+   }
+  },
+  "12": {
+   "label": "Tackling",
+   "options": {
+    "896480825": "Stay On Feet",
+    "1297249398": "Standard",
+    "1498428227": "Get Stuck In"
+   }
+  },
+  "15": {
+   "label": "Defensive Line Behaviour",
+   "options": {
+    "825575765": "Step Up More",
+    "1397124971": "Balanced",
+    "1466132292": "Drop Off More"
+   }
+  },
+  "16": {
+   "label": "GK Distribution",
+   "options": {
+    "543316536": "Playmaker",
+    "1097811032": "Centre-Backs",
+    "1362654530": "Target Forward",
+    "1398290509": "Balanced",
+    "1664119088": "Over Opposition Defence",
+    "1732531317": "Full-Backs",
+    "2001361485": "Flanks"
+   }
+  },
+  "17": {
+   "label": "GK Distribution (Speed)",
+   "options": {
+    "842232368": "Balanced",
+    "1380137303": "Distribute Quickly",
+    "1936095309": "Slow Pace Down"
+   }
+  },
+  "18": {
+   "label": "Patience",
+   "options": {
+    "844190326": "Hit Early Crosses",
+    "1196903216": "Work Ball Into Box",
+    "1364668513": "Standard"
+   }
+  },
+  "19": {
+   "label": "Dribbling",
+   "options": {
+    "946684999": "Discourage",
+    "1313559094": "Encourage",
+    "1480870768": "Balanced"
+   }
+  },
+  "20": {
+   "label": "Pass Reception",
+   "options": {
+    "1196126273": "Balanced",
+    "1817268034": "Pass to Feet",
+    "1987666283": "Pass Into Space"
+   }
+  },
+  "21": {
+   "label": "Tempo",
+   "options": {
+    "543778113": "Much Higher",
+    "1311996258": "Lower",
+    "1345339954": "Higher",
+    "1496610426": "Standard",
+    "1498756423": "Much Lower"
+   }
+  },
+  "22": {
+   "label": "Cross Engagement",
+   "options": {
+    "1097682775": "Balanced",
+    "1280010857": "Invite Crosses",
+    "1684615797": "Stop Crosses"
+   }
+  },
+  "23": {
+   "label": "Short Goalkeeper Distribution",
+   "options": {
+    "1667524405": "No",
+    "1748587383": "Yes"
+   }
+  },
+  "24": {
+   "label": "Build-Up Strategy",
+   "options": {
+    "1365857100": "Play Through Press",
+    "1702379875": "Bypass Press",
+    "1732331848": "Balanced"
+   }
+  },
+  "25": {
+   "label": "Pressing Trap",
+   "options": {
+    "844782149": "Balanced",
+    "1381658469": "Trap Outside",
+    "1870092139": "Trap Inside"
+   }
+  },
+  "26": {
+   "label": "Crossing Style",
+   "options": {
+    "542589235": "Low Crosses",
+    "1649964405": "Floated Crosses",
+    "1817334343": "Balanced",
+    "1850439286": "Whipped Crosses"
+   }
+  },
+  "27": {
+   "label": "Shots from Distance",
+   "options": {
+    "1799907952": "Encourage",
+    "1951290700": "Balanced",
+    "2021157752": "Discourage"
+   }
+  },
+  "28": {
+   "label": "Underlap",
+   "options": {
+    "894725200": "Right",
+    "1128871265": "Balanced",
+    "1246451814": "Left",
+    "1848850767": "Both Flanks"
+   }
+  },
+  "29": {
+   "label": "Goal Kicks",
+   "options": {
+    "1248478788": "Mixed",
+    "1730167140": "Short",
+    "1749839698": "Long"
+   }
+  },
+  "30": {
+   "label": "Progress Through",
+   "options": {
+    "1299723626": "Right",
+    "1465200750": "Middle",
+    "1800754547": "Balanced",
+    "1849981002": "Both Flanks",
+    "2001548153": "Left"
+   }
+  },
+  "31": {
+   "label": "Overlap",
+   "options": {
+    "809924212": "Both Flanks",
+    "1484157235": "Right",
+    "1496789296": "Left",
+    "1700947790": "Balanced"
+   }
+  },
+  "32": {
+   "label": "GK To Go Up For Set Pieces",
+   "options": {
+    "1466265977": "Do not participate",
+    "1968654134": "Participate"
+   }
+  }
+ },
+ "player": {
+  "0": {
+   "label": "Attacking Width",
+   "options": {
+    "0": "Standard",
+    "25": "Stay Wider",
+    "26": "Sit Narrower",
+    "27": "Move Into Channels"
+   }
+  },
+  "1": {
+   "label": "Dribbling Direction",
+   "options": {
+    "0": "Standard",
+    "15": "Run Wide With Ball",
+    "16": "Cut Inside With Ball"
+   }
+  },
+  "2": {
+   "label": "Dribbling Frequency",
+   "options": {
+    "0": "Standard",
+    "13": "Dribble More",
+    "14": "Dribble Less"
+   }
+  },
+  "3": {
+   "label": "Forward Runs",
+   "options": {
+    "0": "Standard",
+    "22": "Make More Runs",
+    "23": "Make Fewer Runs"
+   }
+  },
+  "4": {
+   "label": "Freedom of Movement",
+   "options": {
+    "0": "Follow Tactical Position",
+    "24": "Roam From Position"
+   }
+  },
+  "5": {
+   "label": "Hold Up Ball",
+   "options": {
+    "0": "No",
+    "17": "Yes"
+   }
+  },
+  "6": {
+   "label": "Shooting",
+   "options": {
+    "0": "Standard",
+    "18": "Shoot More Often",
+    "19": "Shoot Less Often"
+   }
+  },
+  "7": {
+   "label": "Passing Strategy",
+   "options": {
+    "0": "Standard",
+    "1": "Shorter",
+    "2": "More Direct"
+   }
+  },
+  "8": {
+   "label": "Passing Risk",
+   "options": {
+    "0": "Standard",
+    "3": "Take More Risks",
+    "4": "Take Fewer Risks"
+   }
+  },
+  "9": {
+   "label": "Crossing Strategy",
+   "options": {
+    "0": "Standard",
+    "9": "Near Post",
+    "10": "Far Post",
+    "11": "Centre",
+    "12": "Target Forward"
+   }
+  },
+  "10": {
+   "label": "Cross From",
+   "options": {
+    "0": "Standard",
+    "7": "Cross From Deep",
+    "8": "Byline"
+   }
+  },
+  "11": {
+   "label": "Trigger Press",
+   "options": {
+    "0": "Standard",
+    "29": "More Often",
+    "30": "Less Often"
+   }
+  },
+  "12": {
+   "label": "Marking",
+   "options": {
+    "0": "Standard",
+    "33": "Mark Tighter"
+   }
+  },
+  "13": {
+   "label": "Tackling",
+   "options": {
+    "0": "Standard",
+    "31": "Tackle Harder",
+    "32": "Ease Off Tackles"
+   }
+  },
+  "14": {
+   "label": "Marking Target",
+   "options": {
+    "0": "Standard",
+    "34": "Mark Specific",
+    "35": "Mark Position"
+   }
+  },
+  "15": {
+   "label": "Attack Box - Side",
+   "options": {
+    "0": "Standard",
+    "36": "Centre",
+    "37": "Left",
+    "38": "Right",
+    "39": "Near Post",
+    "40": "Far Post"
+   }
+  },
+  "16": {
+   "label": "Attack Box - Depth",
+   "options": {
+    "0": "Standard",
+    "41": "Attack Defensive Line",
+    "42": "Arrive Late in Box"
+   }
+  }
+ }
 };

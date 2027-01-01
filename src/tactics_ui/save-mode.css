@@ -118,3 +118,4 @@
 .tactical-lab-results td small{color:var(--muted)}
 .tactical-lab-results table{min-width:830px}
 @media(max-width:560px){.tactical-lab-dialog .attribute-options{grid-template-columns:1fr}}
+.lab-estimate-line{display:block}

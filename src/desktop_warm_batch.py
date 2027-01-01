@@ -20,6 +20,19 @@ from desktop_storage import require_space, write_json_atomic as save
 from desktop_execution import verify_execution_player, execution_receipts
 
 
+def read_marker(path,timeout=5):
+    """Read a match's completion marker.
+
+    The host opens the new file exclusively, so reads are denied until it closes it.
+    """
+    deadline=time.monotonic()+timeout
+    while True:
+        try:return json.loads(path.read_text(encoding='utf8'))
+        except PermissionError:
+            if time.monotonic()>=deadline:raise
+            time.sleep(.01)
+
+
 def sha(path):
     with Path(path).open('rb')as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 
@@ -237,7 +250,7 @@ class DesktopWarmRunner(BatchRunner):
                         starting=False
                     while completed<len(chunk)and Path(str(chunk[completed]['path'])+'.worker_done').exists():
                         task=chunk[completed];path=Path(task['path']);rows=read_rows(path)
-                        ack=json.loads(Path(str(path)+'.worker_done').read_text(encoding='utf8'))
+                        ack=read_marker(Path(str(path)+'.worker_done'))
                         if not(ack['released']and ack['exit_code']==0 and ack['index']==completed+1):raise ValueError('原生逐场释放标记无效')
                         if receipt is None:
                             header=read_rows(startup,live=True)
