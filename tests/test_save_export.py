@@ -43,6 +43,11 @@ def item(club_uid,club,target,tactic_name,payload,coach='主教练',index=1,repo
             'target':target,'tactic_name':stem,'payload':payload,
             'report':report or {'native_roundtrip_verified':True}}
 
+def setUpModule():
+    # The names checked below are the Chinese ones, whatever this computer's language.
+    language=mock.patch.dict(os.environ,{'FM27_UI_LANGUAGE':'zh-CN'})
+    language.start();unittest.addModuleCleanup(language.stop)
+
 class FmfPlanTests(unittest.TestCase):
     def test_roundtrip_preserves_plan_across_block_boundaries(self):
         for size in [1,7,8,100,65535,65536,65537,200000]:
@@ -581,7 +586,7 @@ class RealGenerationTests(unittest.TestCase):
             self.assertEqual(entry['report']['source'],'original_engine_generation')
             self.assertIn(entry['report']['venue'],('H','A'))
         notice=(Path(result['directory'])/'导出说明.txt').read_text(encoding='utf8')
-        self.assertIn('对手主场、对手客场',notice);self.assertIn('career.fm',notice);self.assertNotIn('C:/saves',notice)
+        self.assertIn('每个对手有主场和客场两套战术',notice);self.assertIn('career.fm',notice);self.assertNotIn('C:/saves',notice)
 
     def test_pool_import_uses_generated_library(self):
         started=self.patches()

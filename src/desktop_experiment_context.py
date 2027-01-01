@@ -3,9 +3,12 @@ import hashlib
 import json
 import re
 
+import desktop_locale
+
 
 def numbered_name(base, jobs):
-    base = (base or '手动战术').strip()[:84].rstrip() or '手动战术'
+    manual = desktop_locale.localize('手动战术')
+    base = (base or manual).strip()[:84].rstrip() or manual
     numbers = [job['auto_name_number'] for job in jobs
                if job.get('auto_name_base') == base and type(job.get('auto_name_number')) is int]
     number = max(numbers, default=0) + 1

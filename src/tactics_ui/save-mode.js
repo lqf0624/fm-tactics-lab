@@ -117,18 +117,27 @@ function liveComparisonSummary(){
 function storeComparisonReference(){
  localStorage.setItem('fm27-mode-reference-'+saveMode,JSON.stringify(reference));
 }
+// The team as it was imported from the save, its duties corrected like any stored scenario's.
+async function careerOriginal(){
+ const team=JSON.parse(localStorage.getItem('fm27-career-original'));
+ if(!hasOldDuties({teams:[team]}))return team;
+ const snapshot=clone(state);snapshot.teams[0]=team;
+ const corrected=(await restoreScenario(snapshot)).teams[0];
+ localStorage.setItem('fm27-career-original',JSON.stringify(corrected));
+ return corrected;
+}
 async function restoreComparisonReference(){
- const stored=localStorage.getItem('fm27-mode-reference-'+saveMode);
- if(stored!==null){
-  const saved=JSON.parse(stored);
+ const original=await careerOriginal().catch(()=>null);
+ const stored='fm27-mode-reference-'+saveMode;
+ if(localStorage.getItem(stored)!==null){
+  const saved=await storedScenario(stored);
   return saved?await restoreScenario(saved):null;
  }
- const legacy=JSON.parse(localStorage.getItem('fm27-lab-reference-v1'));
+ const legacy=await storedScenario('fm27-lab-reference-v1');
  if(saveMode==='free')return legacy?await restoreScenario(legacy):null;
  const source=legacy?.teams?.[0]?.roster_source;
  if(source&&source.id===saveLoaded?.save_id&&source.club_uid===saveLoaded?.club_uid)
   return restoreScenario(legacy);
- const original=JSON.parse(localStorage.getItem('fm27-career-original'));
  const binding=original?.roster_source;
  if(binding&&binding.id===saveLoaded?.save_id&&binding.club_uid===saveLoaded?.club_uid){
   const snapshot=clone(state);snapshot.teams[0]=original;
@@ -153,13 +162,18 @@ function rememberCareerContext(){
    league:careerLeague,two_rounds:careerTwoRounds,retest_count:careerRetest}));
  }catch(_){}
 }
-function setSaveMode(value){
+async function setSaveMode(value){
  if(activeJob){toast('请先等待当前实验结束或取消');return;}
  clearTimeout(saveTimer);
- saveModeDraft();storeComparisonReference();saveMode=value;
+ saveModeDraft();storeComparisonReference();
+ let draft=null,compared=null;
+ try{draft=await storedScenario('fm27-mode-draft-'+value);}catch(e){toast('模式草稿读取失败');}
+ try{compared=await storedScenario('fm27-mode-reference-'+value);}catch(e){}
+ if(activeJob)return;
+ saveMode=value;
  localStorage.setItem('fm27-mode-value',value);
- try{const draft=JSON.parse(localStorage.getItem('fm27-mode-draft-'+value));if(draft)state=draft;}catch(e){toast('模式草稿读取失败');}
- try{reference=JSON.parse(localStorage.getItem('fm27-mode-reference-'+value))||null;}catch(e){reference=null;}
+ if(draft)state=draft;
+ reference=compared||null;
  side=slot=player=0;save();render();drawSaveMode();
  if(value==='save')pollSave();
  if(value==='free')initializeBoardRoster().then(render);
@@ -224,7 +238,7 @@ function drawSaveMode(){
  if($('#career-lineup-open'))$('#career-lineup-open').onclick=showSaveLineup;
  if($('#career-opponents'))$('#career-opponents').onclick=()=>discoverSaveOpponents();
  if(saveMode==='save'&&saveLoaded&&state){const t=state.teams[0];const note=document.createElement('span');note.textContent=' · '+t.lineup.length+' 名首发 + '+((t.roster_size??t.players.length)-t.lineup.length)+' 名替补';$('#career-restore')?.before(note);}
- if($('#career-restore'))$('#career-restore').onclick=()=>{const saved=localStorage.getItem('fm27-career-original');if(saved&&confirm('恢复导入时的己方阵容与战术？当前修改会被替换。')){state.teams[0]=JSON.parse(saved);save();render();drawSaveMode();}};
+ if($('#career-restore'))$('#career-restore').onclick=async()=>{if(!localStorage.getItem('fm27-career-original')||!confirm('恢复导入时的己方阵容与战术？当前修改会被替换。'))return;try{state.teams[0]=await careerOriginal();save();render();drawSaveMode();}catch(e){toast(e.message);}};
  const countLabel=$('#count').closest('label');countLabel.firstChild.textContent=saveMode==='save'?'首轮每队场数':'每方案场数';
  careerRoundOptions.hidden=saveMode!=='save';
  careerRoundOptions.innerHTML=saveMode==='save'?careerRoundControls():'';
@@ -422,7 +436,7 @@ function enhanceOpponentPicker(dialog,report,initialScope){
 const saveApiPrevious=api;
 function opponentPreviewBoard(t,p){
  const ps=positions(),rs=roles();
- return `<section class="preview-board"><div class="board-title"><h3>${p?'无球阶段':'有球阶段'}</h3><small>进攻方向 ↑</small></div><div class="pitch preview-pitch"><div class="pitch-lines"><div class="halfway"></div><div class="centre-circle"></div><div class="box top"></div><div class="box bottom"></div><div class="six-yard top"></div><div class="six-yard bottom"></div></div>${t.phases[p].map((c,i)=>{const player=t.players[t.lineup[i]],pos=ps[c.position];return `<button type="button" class="pitch-slot preview-player" data-preview-phase="${p}" data-preview-slot="${i}" style="--pitch-x:${pos.x}cqw;left:${pos.x}%;top:${pos.y}%" title="${esc(playerCaption(player)+' · '+(rs[c.role]?.label||c.role))}" aria-label="${p?'无球':'有球'} · ${esc(displayName(player))} · ${esc(rs[c.role]?.label||c.role)}"><span class="shirt">${kitNumber(player,i)}</span><span class="slot-name" translate="no">${esc(displayName(player))}</span><span class="slot-role">${esc(desktopPositionNames[c.position])}</span></button>`;}).join('')}</div></section>`;
+ return `<section class="preview-board"><div class="board-title"><h3>${p?'无球阶段':'有球阶段'}</h3><small>进攻方向 ↑</small></div><div class="pitch preview-pitch"><div class="pitch-lines"><div class="halfway"></div><div class="centre-circle"></div><div class="box top"></div><div class="box bottom"></div><div class="six-yard top"></div><div class="six-yard bottom"></div></div>${t.phases[p].map((c,i)=>{const player=t.players[t.lineup[i]],pos=ps[c.position];return `<button type="button" class="pitch-slot preview-player" data-preview-phase="${p}" data-preview-slot="${i}" style="--pitch-x:${pos.x}cqw;left:${pos.x}%;top:${pos.y}%" title="${esc(playerCaption(player)+' · '+(rs[c.role]?.label||c.role))}" aria-label="${p?'无球':'有球'} · ${esc(displayName(player))} · ${esc(rs[c.role]?.label||c.role)}"><span class="shirt">${kitNumber(player,i)}</span><span class="slot-name" translate="no">${esc(displayName(player))}</span><span class="slot-role" data-code="${esc(c.position)}">${esc(boardPositionName(c.position))}</span></button>`;}).join('')}</div></section>`;
 }
 function opponentPreviewPlayer(t,index,p=null,slot=null){
  const player=t.players[index],cell=p===null?null:t.phases[p][slot],rs=roles();
@@ -537,7 +551,7 @@ resultsView=function(){
  }
  if(j.experiment_type==='save_opponents')html=careerVenueSummary(j)+html;
  const busy=['queued','running'].includes(j.status);
- return `<div class="card experiment-heading"><h2 translate="no">${esc(j.name||j.id)}</h2>
+ return `<div class="card experiment-heading"><h2 translate="no">${esc(FM27I18n.label(j.name)||j.id)}</h2>
   <button class="button small" id="open-experiment-history">历史实验</button>
   <button class="button small" id="rename-experiment">重命名</button>
   <button class="button small" id="delete-experiment" ${busy?'disabled title="请等待实验结束或取消后再删除"':''}>删除实验</button>
@@ -559,13 +573,7 @@ async function deleteExperiment(button){
  if(polledJob?.id===id)polledJob=null;
  if(selectedJob?.id===id){
   selectedJob=null;
-  const next=history[0];
-  if(next){
-   try{
-    const job=await api('/api/jobs/'+next.id);
-    if(!selectedJob)selectedJob=job;
-   }catch(e){toast(e.message)}
-  }
+  if(history.length)openJob(history[0].id);
  }
  render();
  toast('实验已删除');
@@ -574,7 +582,7 @@ const saveBindPrevious=bind;
 bind=function(){saveBindPrevious();updateRunContext();
  if($('#lineup-player'))[...$('#lineup-player').options].forEach(o=>o.disabled=Number(o.value)>=team().roster_size);
  if($('#sp-strategy')&&view==='setpieces'){const select=$('#sp-strategy'),value=spCurrent().strategy;if(![...select.options].some(o=>+o.value===value)){select.add(new Option('原版存储策略（代码 '+value+'）',value));select.value=value;}}
- if($('#rename-experiment'))$('#rename-experiment').onclick=async()=>{const name=prompt('实验名称（1–100字）',selectedJob.name||'');if(name===null)return;try{const r=await api('/api/jobs/rename',{id:selectedJob.id,name});selectedJob.name=r.name;const h=history.find(h=>h.id===r.id);if(h)h.name=r.name;if(polledJob?.id===r.id)polledJob.name=r.name;render();}catch(e){toast(e.message)}};
+ if($('#rename-experiment'))$('#rename-experiment').onclick=async()=>{const name=prompt('实验名称（1–100字）',FM27I18n.label(selectedJob.name)||'');if(name===null)return;try{const r=await api('/api/jobs/rename',{id:selectedJob.id,name});selectedJob.name=r.name;const h=history.find(h=>h.id===r.id);if(h)h.name=r.name;if(polledJob?.id===r.id)polledJob.name=r.name;render();}catch(e){toast(e.message)}};
  if($('#delete-experiment'))$('#delete-experiment').onclick=e=>deleteExperiment(e.currentTarget);
  if($('[data-retry-save-leaderboards]'))$('[data-retry-save-leaderboards]').onclick=()=>{
   saveLeaderboardCache.delete(selectedJob.id+':'+selectedJob.completed);render();

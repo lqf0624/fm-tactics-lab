@@ -35,6 +35,7 @@ test('a saved reference follows the experiment mode across restarts',async()=>{
   localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},
   restoreScenario:async value=>value,clone:structuredClone});
  vm.runInContext(fragment('save-mode.js','function storeComparisonReference','function updateRunContext'),c);
+ vm.runInContext(fragment('app.js','function hasOldDuties','function save()'),c);c.restoreScenario=async value=>value;
  assert.equal((await c.restoreComparisonReference()).teams[0].tactic_name,'Imported plan');
  c.reference={teams:[{...saveReference.teams[0],tactic_name:'Custom A'}]};
  c.storeComparisonReference();

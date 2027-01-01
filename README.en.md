@@ -135,7 +135,7 @@ Imported tactics remain editable. When the away tactic pool is enabled, every aw
 
 ### 3. Run matches
 
-At the bottom, set the starting seed, matches per variant and worker count, then select **运行比赛** (Run Matches). Start with a small batch to check your setup.
+At the bottom, set the starting seed, matches per variant and worker count, then select **运行比赛** (Run Matches). The recommended worker count is the number of logical processors, or fewer when memory is short (384 MiB per worker, with 2 GiB kept free). Start with a small batch to check your setup.
 
 | Setting | Purpose |
 | --- | --- |
