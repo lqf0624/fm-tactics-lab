@@ -1,0 +1,36 @@
+/* Results page sections that fold to their heading (fold.js). */
+.fold-bar { display: flex; justify-content: flex-end; gap: 8px; margin: 0 0 12px; }
+.fold-title { cursor: pointer; }
+.fold-head { padding: 6px 0; font-size: 13px; font-weight: 600; }
+.fold:not(.card) { margin-bottom: 12px; }
+.fold-toggle { flex: none; width: 22px; height: 22px; margin-inline-end: 6px; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; cursor: pointer; vertical-align: middle; }
+.fold-toggle i, details.fold > summary::before { display: inline-block; width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 7px; border-color: transparent transparent transparent currentColor; transition: transform .12s; }
+.fold-toggle[aria-expanded="true"] i, details.fold[open] > summary::before { transform: rotate(90deg); }
+details.fold > summary { list-style: none; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: ""; margin-inline-end: 13px; margin-inline-start: 7px; }
+.fold-toggle:focus-visible, details.fold > summary:focus-visible { outline: 2px solid #8c64bb; outline-offset: 2px; }
+.fold.fold-closed > :not(.fold-title) { display: none !important; }
+.fold.fold-closed { min-height: 0 !important; padding-bottom: 0; }
+/* Batch simulation panel: matches in play and the note about the run. */
+.batch-status details { margin-top: 8px; }
+.batch-status details > summary { cursor: pointer; }
+.batch-active-rows { overflow: auto; margin-top: 6px; }
+.batch-active-rows table { width: 100%; table-layout: fixed; }
+.batch-active-rows :is(th, td) { height: 27px; padding: 0 8px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.batch-about[open] { line-height: 1.7; }
+/* Tactical execution card: one row per team. */
+details.save-mode-panel { padding: 0; }
+details.save-mode-panel > summary { padding: 12px 16px; cursor: pointer; font-weight: 600; }
+.execution-table :is(th, td) { padding: 6px 12px; text-align: right; white-space: nowrap; }
+.execution-table :is(th:first-child) { text-align: left; }
+.batch-active-rows .batch-row { width: 36px; }
+.batch-active-rows .tag { font-size: 10px; padding: 1px 5px; }
+.batch-active-rows thead th { background: none; color: var(--muted); font-weight: 400; border-bottom: 1px solid var(--border); }
+details.save-mode-panel { margin: 0 0 20px; }
+
+/* Reset sits apart from Cancel and Start. */
+.dialog-actions :is([data-lab-reset],[data-screen-reset]){margin-right:auto}
+/* The option keeps room for its name. */
+.tactical-lab-results td:first-child{min-width:13em}
+.tactical-lab-results th{min-width:11em}

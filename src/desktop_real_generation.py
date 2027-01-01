@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import desktop_generation_protocol
+import desktop_locale
 
 PROFILE='source-direct-duel-v1'
 FRAGMENTS='staff_fragments'
@@ -278,13 +279,16 @@ def preview(lib,key,own_club,opponent_club,venue='H',seed=0,prepared=None):
 
 def variant_label(venue,club=None):
     word=VARIANT_LABELS.get(venue)or venue
-    return f'{club}{word}战术' if club else f'{word}战术'
+    word=desktop_locale.localize(f'{word}战术')
+    if club and not word.isascii():return club+word
+    return f'{club} {word}' if club else word
 
 
 def variant_name(lib,club,coach,venue):
     import desktop_save_export
-    parts=[desktop_save_export.safe_component(club,'俱乐部',24),
-           desktop_save_export.safe_component(coach,'主教练',24),f'{VARIANT_LABELS[venue]}战术']
+    parts=[desktop_save_export.safe_component(club,desktop_locale.localize('俱乐部'),24),
+           desktop_save_export.safe_component(coach,desktop_locale.localize('主教练'),24),
+           desktop_locale.localize(f'{VARIANT_LABELS[venue]}战术')]
     return '-'.join(part for part in parts if part)
 
 

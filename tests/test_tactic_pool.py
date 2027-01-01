@@ -33,42 +33,32 @@ def team(name='球队'):
         'native_source_plan':{'value':{'phases':[],'instructions':{}},'signature':'b'*64}}
 
 
-def expected_positions(positions,slot):
-    attrs=[10]*15;attrs[pools.POSITION_ATTRIBUTE_INDEX['GK']]=1
-    attrs[pools.POSITION_ATTRIBUTE_INDEX[positions[slot]]]=pools.POSITION_FAMILIARITY
-    return attrs
-
-
 def entry(name='战术一',weight=1,plan=True):
     return {'name':name,'weight':weight,'tactic':tactic(name,plan=plan)}
 
 
-def pool(entries=None,enabled=True,uniform=None):
+def pool(entries=None,enabled=True):
     entries=[entry()]if entries is None else entries
-    return {'profile':pools.PROFILE,'enabled':enabled,'entries':entries,
-        'uniform':uniform or {'enabled':True,'attribute_value':15}}
+    return {'profile':pools.PROFILE,'enabled':enabled,'entries':entries}
 
 
-def scenario(entries=None,enabled=True,uniform=None):
+def scenario(entries=None,enabled=True):
     return {'schema':3,'rules':'lab','fixture':'bundled_match_pkm',
         'teams':[team('主队'),team('客队')],
-        'away_tactic_pool':pool(entries,enabled,uniform)}
+        'away_tactic_pool':pool(entries,enabled)}
 
 
 class DefaultsTests(unittest.TestCase):
-    def test_defaults_are_disabled_with_uniform_attributes(self):
-        value=pools.defaults()
-        self.assertEqual(value,{'enabled':False,'entries':[],
-            'uniform':{'enabled':True,'attribute_value':pools.DEFAULT_ATTRIBUTE_VALUE}})
-        self.assertEqual(pools.DEFAULT_ATTRIBUTE_VALUE,15)
-        self.assertEqual(pools.MAX_ENTRIES,128)
-        self.assertEqual(pools.MAX_NAME,80)
-        self.assertEqual(pools.PROFILE,'away-tactic-pool-v1')
+    def test_defaults(self):
+        self.assertEqual(pools.defaults(),{'enabled':False,'entries':[]})
+        self.assertEqual(pools.normalize(pools.defaults()),{'profile':pools.PROFILE,'enabled':False,'entries':[]})
+        self.assertEqual((pools.MAX_ENTRIES,pools.MAX_NAME,pools.PROFILE),(128,80,'away-tactic-pool-v1'))
 
-    def test_normalize_fills_profile_for_legacy_absent_field(self):
-        normalized=pools.normalize(pools.defaults())
-        self.assertEqual(normalized,{'profile':pools.PROFILE,'enabled':False,'entries':[],
-            'uniform':{'enabled':True,'attribute_value':15}})
+    def test_uniform_setting_of_earlier_versions_is_ignored(self):
+        for uniform in ({'enabled':True,'attribute_value':15},{'enabled':False,'attribute_value':7},None,'x'):
+            source=scenario();source['away_tactic_pool']['uniform']=uniform
+            self.assertNotIn('uniform',pools.normalize(source['away_tactic_pool']))
+            self.assertEqual(pools.expand(source,0)['teams'][1]['players'],source['teams'][1]['players'])
 
 
 class NormalizeTests(unittest.TestCase):
@@ -127,25 +117,19 @@ class NormalizeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pools.normalize({'entries':[{'name':'a','weight':1,'tactic':{**tactic(),'phases':[[broken]+[cell()for _ in range(10)],[cell()for _ in range(11)]]}}]})
 
-    def test_rejects_invalid_source_plan_and_uniform(self):
+    def test_rejects_invalid_source_plan(self):
         for plan in [{'value':{}},{'value':{},'signature':'x'},{'value':{},'signature':'a'*63},[],'x']:
             value={**tactic(),'native_source_plan':plan}
             with self.assertRaises(ValueError):
                 pools.normalize({'entries':[{'name':'a','weight':1,'tactic':value}]})
-        for uniform in [None, {'enabled':1,'attribute_value':15},{'enabled':True,'attribute_value':0},
-                {'enabled':True,'attribute_value':21},{'enabled':True,'attribute_value':15.0}]:
-            with self.assertRaises(ValueError):
-                pools.normalize({'enabled':False,'entries':[entry()],'uniform':uniform})
 
     def test_canonicalizes_and_copies_input(self):
         source={'enabled':False,'entries':[{'name':'  战术一  ','weight':2,
-            'tactic':{**tactic(extra='0004'),'instructions':{'01':0,'10':3}}}],
-            'uniform':{'enabled':False,'attribute_value':7}}
+            'tactic':{**tactic(extra='0004'),'instructions':{'01':0,'10':3}}}]}
         normalized=pools.normalize(source)
         self.assertEqual(normalized['entries'][0]['name'],'战术一')
         self.assertEqual(normalized['entries'][0]['tactic']['native_extra_team_bits'],'4')
         self.assertEqual(normalized['entries'][0]['tactic']['instructions'],{'1':0,'10':3})
-        self.assertEqual(normalized['uniform'],{'enabled':False,'attribute_value':7})
         normalized['entries'][0]['tactic']['phases'][0][0]['position']='XX'
         self.assertEqual(source['entries'][0]['tactic']['phases'][0][0]['position'],'GK')
 
@@ -169,40 +153,38 @@ class ProbabilityTests(unittest.TestCase):
             pools.probabilities([{'weight':0}])
 
 
-class DrawTests(unittest.TestCase):
-    def test_draw_is_deterministic_for_same_salt_and_seed(self):
-        entries=[entry('甲',1),entry('乙',2),entry('丙',3)]
-        self.assertEqual(pools.draw_index(entries,41,'job-a'),pools.draw_index(copy.deepcopy(entries),41,'job-a'))
-        self.assertEqual(pools.draw_index(entries,41,'job-a'),pools.draw_index(entries,41,'job-a'))
+class AllocationTests(unittest.TestCase):
+    CASES=[([1,1,1],100,[34,33,33]),([333,333,333],100,[34,33,33]),([34,33,33],1,[1,0,0]),([1,1,1,1],2,[1,1,0,0]),
+        ([50,0,50],5,[3,0,2]),([1,999],10,[0,10]),([10,60,30],7,[1,4,2]),([7],9,[9])]
 
-    def test_single_entry_always_drawn(self):
-        entries=[entry('唯一',9)]
-        self.assertEqual({pools.draw_index(entries,seed,'salt')for seed in range(50)},{0})
+    def test_counts_follow_largest_remainder(self):
+        for weights,total,want in self.CASES:
+            self.assertEqual(pools.allocate(weights,total),want)
 
-    def test_weighted_draw_matches_probabilities(self):
-        entries=[entry('甲',1),entry('乙',4)]
-        counts=[0,0]
-        for seed in range(3000):counts[pools.draw_index(entries,seed,'dist')]+=1
-        self.assertAlmostEqual(counts[0]/3000,0.2,delta=0.03)
-        self.assertEqual(sum(counts),3000)
+    def test_counts_always_sum_to_the_total(self):
+        for total in (1,2,7,99,100,10000):
+            for weights in ([1]*3,[1]*128,[5,0,3],[1000,1,1],[17,29,54]):
+                counts=pools.allocate(weights,total)
+                self.assertEqual(sum(counts),total)
+                for weight,count in zip(weights,counts):
+                    self.assertLess(abs(count-weight*total/sum(weights)),1)
+        with self.assertRaises(ValueError):pools.allocate([0,0],5)
 
-    def test_seed_and_salt_select_entries(self):
-        entries=[entry('甲',1),entry('乙',1)]
-        self.assertGreater(len({pools.draw_index(entries,seed,'x')for seed in range(30)}),1)
-        self.assertGreater(len({pools.draw_index(entries,0,f'salt-{salt}')for salt in range(20)}),1)
+    def test_matches_are_spread_evenly(self):
+        for weights,total in (([50,30,20],100),([1,1,1],100),([90,5,5],60),([1]*10,4)):
+            value=pool([entry(str(n),weight)for n,weight in enumerate(weights)])
+            seeds=[total*7-n for n in range(total)]
+            chosen=list(pools.assign(value,seeds).values());counts=pools.allocate(weights,total)
+            self.assertEqual([chosen.count(n)for n in range(len(weights))],counts)
+            for length in range(1,total+1):
+                for index,count in enumerate(counts):
+                    self.assertLess(abs(chosen[:length].count(index)-count*length/total),1.5)
 
-    def test_draws_are_reproducible_and_bounded(self):
+    def test_assignment_depends_only_on_the_seed_list(self):
         value=pool([entry('甲',1),entry('乙',2),entry('丙',3)])
-        seeds=[0,7,42,1000]
-        first=pools.draws(value,seeds,'job-2')
-        self.assertEqual(first,pools.draws(value,seeds,'job-2'))
-        self.assertEqual(set(first),set(seeds))
-        for seed,index in first.items():
-            self.assertEqual(index,pools.draw_index(value['entries'],seed,'job-2'))
-            self.assertTrue(0<=index<len(value['entries']))
-        self.assertNotEqual(first[0],'0')
-        with self.assertRaises(ValueError):
-            pools.draws(value,[1.5],'job-2')
+        seeds=[42,0,1000,7,9,3]
+        self.assertEqual(pools.assign(value,seeds),pools.assign(copy.deepcopy(value),list(seeds)))
+        self.assertEqual(list(pools.assign(value,seeds)),seeds)
 
 
 class CompletedDrawTests(unittest.TestCase):
@@ -244,96 +226,25 @@ class EntryTests(unittest.TestCase):
 
 
 class ApplyTests(unittest.TestCase):
-    def test_apply_overrides_tactic_and_uniform_attributes(self):
+    def test_apply_swaps_the_tactic_and_keeps_the_players(self):
         target=team('客队');before=copy.deepcopy(target)
         source=entry('统一战术')
-        pools.apply(target,source,{'enabled':True,'attribute_value':15})
+        pools.apply(target,source)
         self.assertEqual(target['tactic_name'],'统一战术')
         self.assertEqual(target['mentality'],3)
         self.assertEqual(target['instructions'],{'1':2,'2':1})
         self.assertEqual(target['native_extra_team_bits'],'0')
         self.assertEqual(target['phases'],source['tactic']['phases'])
         self.assertEqual(target['native_source_plan'],source['tactic']['native_source_plan'])
-        for slot,player in enumerate(target['players'][:11]):
-            self.assertEqual(player['attributes'][:15],expected_positions(TACTIC_POSITIONS,slot))
-            self.assertEqual(player['attributes'][15:],[75]*54)
-        for player in target['players'][11:]:
-            self.assertEqual(player['attributes'][:15],[1]+[10]*14)
-            self.assertEqual(player['attributes'][15:],[75]*54)
+        self.assertEqual(target['players'],before['players'])
         self.assertEqual(target['squad'],before['squad'])
 
     def test_apply_removes_stale_source_plan_when_entry_has_none(self):
         target=team('客队')
         self.assertIn('native_source_plan',target)
-        pools.apply(target,entry('无来源',plan=False),None)
+        pools.apply(target,entry('无来源',plan=False))
         self.assertNotIn('native_source_plan',target)
 
-    def test_apply_respects_disabled_uniform_and_custom_values(self):
-        target=team('客队');original=copy.deepcopy(target['players'])
-        pools.apply(target,entry('保留'),{'enabled':False,'attribute_value':20})
-        self.assertEqual(target['players'],original)
-        pools.apply(target,entry('统一'),{'enabled':True,'attribute_value':1})
-        self.assertEqual(target['players'][0]['attributes'][:15],expected_positions(TACTIC_POSITIONS,0))
-        self.assertEqual(target['players'][0]['attributes'][15:],[5]*54)
-        pools.apply(target,entry('统一'),{'enabled':True,'attribute_value':20})
-        self.assertEqual(target['players'][0]['attributes'][:15],expected_positions(TACTIC_POSITIONS,0))
-        self.assertEqual(target['players'][0]['attributes'][15:],[100]*54)
-
-    def test_apply_sets_natural_familiarity_for_assigned_positions(self):
-        target=team('客队')
-        positions=[['GK','DR','DCR','DCL','DL','DMC','MCR','MCL','AMR','AML','ST'],
-                   ['GK','WBR','DC','DC','WBL','DMC','MC','MC','AMC','AMC','ST']]
-        source=entry('位置')
-        source['tactic']['phases']=[[cell(position)for position in positions[0]],[cell(position)for position in positions[1]]]
-        pools.apply(target,source,{'enabled':True,'attribute_value':15})
-        for slot in range(11):
-            player=target['players'][target['lineup'][slot]]
-            attributes=player['attributes']
-            expected=[10]*15;expected[pools.POSITION_ATTRIBUTE_INDEX['GK']]=1
-            for phase in range(2):
-                expected[pools.POSITION_ATTRIBUTE_INDEX[positions[phase][slot]]]=pools.POSITION_FAMILIARITY
-            self.assertEqual(attributes[:15],expected)
-            self.assertEqual(attributes[15:],[75]*54)
-
-    def test_apply_guarantees_familiarity_for_every_catalog_position(self):
-        positions=list(pools.POSITION_ATTRIBUTE_INDEX)
-        for start in range(0,len(positions),11):
-            batch=(positions[start:start+11]+positions)[:11]
-            target=team('客队')
-            source=entry('位置')
-            source['tactic']['phases']=[[cell(position)for position in batch]for _ in range(2)]
-            pools.apply(target,source,{'enabled':True,'attribute_value':15})
-            for slot in range(11):
-                player=target['players'][target['lineup'][slot]]
-                self.assertEqual(player['attributes'][:15],expected_positions(batch,slot))
-                self.assertEqual(player['attributes'][15:],[75]*54)
-        self.assertGreaterEqual(len(pools.POSITION_ATTRIBUTE_INDEX),24)
-
-    def test_apply_rejects_unknown_tactic_position(self):
-        target=team('客队')
-        source=entry('未知位置')
-        source['tactic']['phases'][0][0]['position']='XX'
-        with self.assertRaises(ValueError)as caught:
-            pools.apply(target,source,{'enabled':True,'attribute_value':15})
-        self.assertIn('未知位置',str(caught.exception))
-
-    def test_verify_detects_tampered_familiarity_or_attributes(self):
-        target=team('客队')
-        pools.apply(target,entry('统一'),{'enabled':True,'attribute_value':15})
-        self.assertTrue(pools.verify(target,15))
-        target['players'][0]['attributes'][pools.POSITION_ATTRIBUTE_INDEX['GK']]=1
-        with self.assertRaises(ValueError):
-            pools.verify(target,15)
-        target=team('客队')
-        pools.apply(target,entry('统一'),{'enabled':True,'attribute_value':15})
-        target['players'][0]['attributes'][pools.POSITION_ATTRIBUTES]=70
-        with self.assertRaises(ValueError):
-            pools.verify(target,15)
-
-    def test_apply_rejects_incomplete_player_attributes(self):
-        target=team('客队');target['players'][0]['attributes']=[10]*68
-        with self.assertRaises(ValueError):
-            pools.apply(target,entry(),{'enabled':True,'attribute_value':15})
 
 
 class ExpandTests(unittest.TestCase):
@@ -360,12 +271,7 @@ class ExpandTests(unittest.TestCase):
         self.assertEqual(expanded['teams'][1]['tactic_name'],'乙')
         self.assertEqual(expanded['teams'][1]['mentality'],3)
         self.assertEqual(expanded['teams'][0]['tactic_name'],'原战术')
-        for slot,player in enumerate(expanded['teams'][1]['players'][:11]):
-            self.assertEqual(player['attributes'][:15],expected_positions(TACTIC_POSITIONS,slot))
-            self.assertEqual(player['attributes'][15:],[75]*54)
-        for player in expanded['teams'][1]['players'][11:]:
-            self.assertEqual(player['attributes'][:15],[1]+[10]*14)
-            self.assertEqual(player['attributes'][15:],[75]*54)
+        self.assertEqual(expanded['teams'][1]['players'],source['teams'][1]['players'])
         expanded['teams'][1]['phases'][0][0]['position']='XX'
         self.assertEqual(source['teams'][1]['phases'][0][0]['position'],'GK')
 
@@ -382,11 +288,11 @@ class ExpandTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             pools.expand(scenario([],enabled=False),0)
 
-    def test_expand_follows_saved_draws(self):
+    def test_expand_follows_assignment(self):
         value=pool([entry('甲',1),entry('乙',3),entry('丙',2)])
         source=scenario(value['entries'])
         seeds=[11,12,13,14]
-        chosen=pools.draws(value,seeds,'job-3')
+        chosen=pools.assign(value,seeds)
         for seed,index in chosen.items():
             expanded=pools.expand(source,index)
             self.assertEqual(expanded['teams'][1]['tactic_name'],value['entries'][index]['name'])
@@ -399,7 +305,6 @@ class SummaryTests(unittest.TestCase):
         result=pools.summary(value,'job-4')
         self.assertEqual(result['profile'],pools.PROFILE)
         self.assertEqual(result['salt'],'job-4')
-        self.assertEqual(result['uniform'],{'enabled':True,'attribute_value':15})
         self.assertEqual([row['index']for row in result['entries']],[0,1])
         self.assertEqual([row['name']for row in result['entries']],['甲','乙'])
         self.assertAlmostEqual(sum(row['probability']for row in result['entries']),1.0)

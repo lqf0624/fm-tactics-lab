@@ -120,13 +120,15 @@ def screen_variants(scenario, side, slots, attributes, broad=False, attribute_in
 def research_variants(opponents, side, slots, attributes, broad=True, attribute_increase=3,
                       standard_levels=None):
     variants, cases = [], []
-    for index, (name, scenario) in enumerate(opponents):
-        local, details = screen_variants(scenario, side, slots, attributes, broad,
+    for index, (name, scenario, *place) in enumerate(opponents):
+        # Matchup, venue and the tested side there, when the experiment varies them.
+        place = place[0] if place else {}
+        local, details = screen_variants(scenario, place.get('side', side), slots, attributes, broad,
                                          attribute_increase, standard_levels)
         prefix = f'O{index:02d}'
         variants.extend((prefix + label, config) for label, config in local)
         for case in details:
-            case.update(variant=prefix + case['variant'], baseline=prefix + case.get('baseline', 'B'),
+            case.update(place, variant=prefix + case['variant'], baseline=prefix + case.get('baseline', 'B'),
                         opponent=index, opponent_name=(f"{name} · 标准属性 {case['profile_level']}"
                             if case.get('profile_level') is not None else name))
             cases.append(case)
@@ -181,7 +183,7 @@ def research_report(runs, details):
             'pass_completion', 'opponent_shots', 'opponent_shots_on_target')
     side = details['side']
 
-    def values(run):
+    def values(run, side):
         score, teams = run['result']['score'], run['statistics']['teams']
         own, other = teams[side], teams[1-side]
         return {'goals_for': score[side], 'goals_against': score[1-side],
@@ -204,7 +206,8 @@ def research_report(runs, details):
             base = indexed.get(case['baseline'], {})
             changed = indexed.get(case['variant'], {})
             direction = 1 if case['after'] > case['before'] else -1
-            paired = {seed: {key: direction * (values(changed[seed])[key] - values(base[seed])[key])
+            tested = case.get('side', side)
+            paired = {seed: {key: direction * (values(changed[seed], tested)[key] - values(base[seed], tested)[key])
                               for key in keys} for seed in base.keys() & changed.keys()}
             per_opponent.append((case, paired))
         common = set.intersection(*(set(pairs) for _, pairs in per_opponent))
@@ -227,15 +230,14 @@ def research_report(runs, details):
             seeds = sorted(set(pairs) & set(details['validation_seeds']))
             opponents.append({'name': case['opponent_name'], 'n': len(seeds),
                               **stats([pairs[seed]['xg_difference'] for seed in seeds]),
-                              'profile_level': case.get('profile_level')})
+                              'profile_level': case.get('profile_level'),
+                              **{key: case[key] for key in ('matchup', 'reverse') if key in case}})
         delta, error = metric['delta'], metric['standard_error']
         rows.append({**cases[0], 'n': validation['n'], 'metrics': validation['metrics'],
                      'exploration': stage_stats['exploration'], 'opponents': opponents,
                      'xg_difference_per_three': delta, 'standard_error': error,
                      'xg_difference_per_point': validation['xg_difference_per_point']['delta'],
                      'positive_seed_rate': validation['positive_seed_rate'],
-                     'lower': delta-4*error if error is not None else None,
-                     'upper': delta+4*error if error is not None else None,
                      'selected': False, 'recommended': False,
                      'recommendation_tier': None})
     for slot in details['tested_slots']:
@@ -272,7 +274,8 @@ def research_report(runs, details):
                     stable = (exploration_delta >= strong_threshold
                         and row['xg_difference_per_three'] >= strong_threshold
                         and row['n'] >= details.get('stable_min_pairs', 8)
-                        and row['lower'] is not None and row['lower'] > 0
+                        and row['standard_error'] is not None
+                        and row['xg_difference_per_three'] - 4 * row['standard_error'] > 0
                         and (row['positive_seed_rate'] or 0) >= .6
                         and positive_opponents * 3 >= len(row['opponents']) * 2)
                 row['recommendation_tier'] = ('stable' if stable else 'recommended'
@@ -280,12 +283,4 @@ def research_report(runs, details):
                 row['positive_opponent_rate'] = opponent_rate
             elif exploration_delta >= strong_threshold:
                 row['recommendation_tier'] = 'strong_candidate'
-    for row in rows:
-        row['evidence_warnings'] = []
-        if row['n'] < details.get('stable_min_pairs', 8):
-            row['evidence_warnings'].append('验证样本较少')
-        if row['lower'] is None or row['lower'] <= 0:
-            row['evidence_warnings'].append('正向收益仍有波动风险')
-        if len(details.get('opponent_names', [])) == 1:
-            row['evidence_warnings'].append('仅覆盖当前对手')
     return rows

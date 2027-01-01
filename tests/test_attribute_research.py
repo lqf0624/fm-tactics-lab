@@ -37,7 +37,9 @@ class ResearchTests(unittest.TestCase):
         row = research_report(runs, details)[0]
         self.assertTrue(row['recommended'])
         self.assertEqual(row['recommendation_tier'], 'recommended')
-        self.assertLess(row['lower'], 0)
+        # Positive, yet not more than four standard errors: never stable.
+        self.assertLess(row['xg_difference_per_three'], 4 * row['standard_error'])
+        self.assertNotIn('evidence_warnings', row)
 
     def test_stability_reference_is_configurable_without_extra_matches(self):
         runs, details = self.experiment()

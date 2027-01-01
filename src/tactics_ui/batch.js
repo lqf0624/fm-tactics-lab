@@ -4,11 +4,17 @@ const batchResultsView=resultsView,batchBind=bind;
 resultsView=function(){
  const html=batchResultsView(),j=selectedJob;if(!j?.batch_schema)return html;
  const resumable=['cancelled','error','interrupted'].includes(j.status)&&j.completed<j.total;
- return `<div class="card batch-status"><div class="card-head"><div><h3>批量推演 · ${j.workers} 路并行 · ${j.event_details===false?'快速模式':'完整模式'}</h3><div class="subtitle">已完成 ${j.completed} / ${j.total} 场 · 失败 ${j.failures?.length||0} 场 · ${j.matches_per_minute||0} 场/分钟</div></div><div>${resumable?'<button id="batch-resume" class="button primary">继续未完成场次</button>':''} <button id="batch-csv" class="button">导出逐场 CSV</button></div></div><div class="card-body tiny">累计用时 ${formatDuration(j.elapsed_seconds)} · ${j.status==='complete'?'全部完成':`预计剩余 ${formatDuration(j.eta_seconds)}`} · ${isComparison(j)?'同种子分别运行对照战术与本次战术':'单战术模拟，仅运行本次战术'}；${j.event_details===false?'仅保留原生终场比分和球队统计；未采集或校验射手、助攻和红黄牌明细。':''}${['reused_native_worker','reused_execution_worker','reused_pool_execution_worker'].includes(j.runtime_mode)?'整场比赛复用原生宿主，失败保留现场，不自动重跑。':j.experiment_type==='setpiece_episode'?'定位球片段使用独立宿主。':'该记录使用逐场宿主。'}${j.active?.length?'<br>运行中：'+j.active.map(a=>`${esc(variantLabel(a.variant,j))} / 种子 ${a.seed}${a.attempt>1?' / 重试':''}`).join('；'):''}</div></div>${html}`;
+ const busy=['queued','running'].includes(j.status),active=[...(j.active||[])].sort((a,b)=>a.seed-b.seed||a.variant.localeCompare(b.variant));
+ // One row per match in play, in a box whose height depends only on the worker count, so the page does not move as matches change.
+ const rows=active.map((a,index)=>`<tr><td>${index+1}</td><td>${a.seed} · ${esc(scenarioLabel(a.variant,j))}${a.attempt>1?' · 重试':''}</td>${matchTactics(j,a.variant,a.tactic_pool_entry).map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('');
+ const playing=busy?`<details class="batch-active" data-fold-key="batch-active"><summary>进行中的比赛（${active.length}）</summary><div class="batch-active-rows" style="height:${27*(Math.min(Math.max(j.workers||1,active.length),8)+1)}px"><table><thead><tr><th class="batch-row">#</th><th>种子 / 方案</th><th>主队战术</th><th>客队战术</th></tr></thead><tbody>${rows}</tbody></table></div></details>`:'';
+ const about=`${isComparison(j)?'同种子分别运行对照战术与本次战术':'单战术模拟，仅运行本次战术'}${['reused_native_worker','reused_execution_worker','reused_pool_execution_worker'].includes(j.runtime_mode)?'':j.experiment_type==='setpiece_episode'?'；定位球片段使用独立宿主':'；该记录使用逐场宿主'}。`;
+ const duties=unknownDuty(j.duty_unknown||[]);
+ return duties+`<div class="card batch-status"><div class="card-head"><div><h3>批量推演 · ${j.workers} 路并行 · ${j.event_details===false?'快速模式':'完整模式'}</h3><div class="subtitle">已完成 ${jobProgress(j)} 场 · 失败 ${j.failures?.length||0} 场${j.start_retries?` · 重试启动 ${j.start_retries} 次`:''}${j.resume_check&&j.resume_check.done<j.resume_check.total&&['queued','running'].includes(j.status)?` · 正在核对已完成比赛：${Number(j.resume_check.done).toLocaleString('en-US')} / ${Number(j.resume_check.total).toLocaleString('en-US')}`:''} · ${j.matches_per_minute||0} 场/分钟</div></div><div>${resumable?'<button id="batch-resume" class="button primary">继续未完成场次</button>':''} <button id="batch-csv" class="button">导出逐场 CSV</button></div></div><div class="card-body tiny">累计用时 ${formatDuration(j.elapsed_seconds)} · ${j.status==='complete'?'全部完成':['queued','running'].includes(j.status)?`预计剩余 ${formatDuration(j.eta_seconds)}`:'已停止'}${playing}<details class="batch-about" data-fold-key="batch-about"><summary>关于本次运行</summary>${about}</details></div></div><!--after-batch-status-->${html}`;
 };
 bind=function(){
  batchBind();
- if($('#batch-resume'))$('#batch-resume').onclick=async()=>{try{const response=await api('/api/resume',{id:selectedJob.id,workers:Number($('#workers').value)});activeJob=response.id;await poll()}catch(e){toast(e.message)}};
+ if($('#batch-resume'))$('#batch-resume').onclick=async event=>{const button=event.currentTarget;button.disabled=true;toast('正在准备继续实验');try{const response=await api('/api/resume',{id:selectedJob.id,workers:Number($('#workers').value)});activeJob=response.id;await poll()}catch(e){button.disabled=false;toast(e.message)}};
  $$('[data-retest]').forEach(button=>{
   button.disabled=!!activeJob;
   button.onclick=async()=>{
@@ -26,7 +32,7 @@ bind=function(){
  });
  if($('#batch-csv'))$('#batch-csv').onclick=()=>{
   const header=['模式','方案','种子','主队进球','客队进球','耗时秒','尝试次数','日志'],rows=selectedJob.runs.map(r=>[selectedJob.event_details===false?'快速（仅比分/统计）':'完整',variantLabel(r.variant),r.seed,...r.result.score,r.elapsed_seconds??'',r.attempts??1,r.log]);
-  const csv='\ufeff'+[header,...rows].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const csv='\ufeff'+[header,...rows].map(row=>row.map(v=>'"'+FM27I18n.translate(String(v)).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=`FM27-${selectedJob.id}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
 };

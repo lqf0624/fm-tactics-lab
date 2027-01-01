@@ -1,6 +1,6 @@
 import os
 """Typed set-piece scenarios, backed by original native routines and enum policies."""
-import copy,json
+import json,pickle
 from pathlib import Path
 ROOT=Path(os.environ["FM27_ENGINE_ROOT"])
 ENUMS=json.loads((ROOT/'fm27_research/setpiece_enum_catalog.json').read_text(encoding='utf8'))
@@ -25,7 +25,7 @@ def normalize(value,side,roster_size):
   if type(v)is not int or not lo<=v<=hi:raise ValueError('定位球设置数值无效')
   return v
  if not isinstance(value,dict):raise ValueError('定位球设置格式错误')
- out=copy.deepcopy(DEFAULTS[side]);styles=value['throw_styles']
+ out=pickle.loads(pickle.dumps(DEFAULTS[side],-1));styles=value['throw_styles']
  if len(styles)!=3:raise ValueError('界外球必须包含后场、中场和前场三种策略')
  out['throw_styles']=[integer(v,0,1)for v in styles]
  for g in range(8):

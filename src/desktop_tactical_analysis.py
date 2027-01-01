@@ -1,9 +1,68 @@
 """Generate and compare one-change tactical variants on paired match inputs."""
 import copy
 from collections import defaultdict
+import pickle
 from statistics import mean, stdev
 
-LABELS = {'role': '角色实验室', 'team': '球队指令实验室', 'player': '个人指令实验室'}
+import desktop_role_duty as role_duty
+
+LABELS = {'role': '角色实验室', 'team': '球队指令实验室', 'player': '个人指令实验室',
+          'position': '位置与角色实验室'}
+
+
+def reset_for_role(app, side, phase, slot, change):
+    """Return a cell to the role's preset where its instructions are not allowed."""
+    policy = app.cell_policy(side, phase, slot, change)
+    adjustments = []
+    for group in app.PIS.values():
+        key = str(group['id'])
+        value = change['instructions'][key]
+        if value and (group['phase'] != phase or policy[value] != '0'):
+            change['instructions'][key] = 0
+            adjustments.append(group['label'])
+    if change['instructions']['14'] not in (34, 35):
+        change.update(target_player=255, target_position=0)
+    return adjustments
+
+
+def moved_cells(app, scenario, side, phase, slot, position):
+    """The phase with one player moved, and the teammate whose role that rules out."""
+    team = scenario['teams'][side]
+    cells = copy.deepcopy(team['phases'][phase])
+    cells[slot]['position'] = position
+    if scenario['rules'] == 'game':
+        source = app.desktop_source_plans.baseline(app, team)
+        for index, cell in enumerate(cells):
+            if (index != slot and app.desktop_source_plans.cell(source, phase, cell) is None
+                    and cell['role'] not in app.role_options(cells, phase, cell['position'])):
+                return cells, index
+    return cells, None
+
+
+def position_candidates(app, scenario, side, phase, slot, positions):
+    """Every allowed role in every chosen position, and the positions left out."""
+    team = scenario['teams'][side]
+    current = team['phases'][phase][slot]
+    changes, left_out = [], []
+    for position in positions:
+        cells, blocked = moved_cells(app, scenario, side, phase, slot, position)
+        if blocked is not None:
+            left_out.append({'position': position, 'player': team['players'][team['lineup'][blocked]]['name'],
+                             'role': app.ROLES[cells[blocked]['role']]['label']})
+            continue
+        for role in app.role_options(cells, phase, position):
+            if (position, role) == (current['position'], current['role']):
+                continue
+            change = copy.deepcopy(cells[slot])
+            role_duty.give(change, role)
+            adjustments = reset_for_role(app, side, phase, slot, change)
+            changes.append({'phase': phase, 'slot': slot, 'position': position,
+                            'player': team['players'][team['lineup'][slot]]['name'],
+                            'group': LABELS['position'], 'option': app.ROLES[role]['label'],
+                            'baseline_option': app.ROLES[current['role']]['label'],
+                            'baseline_position': current['position'],
+                            'cell': change, 'adjustments': adjustments})
+    return changes, left_out
 
 
 def candidates(app, scenario, side, kind, phases, slots, groups, mark_position, mark_player):
@@ -35,17 +94,8 @@ def candidates(app, scenario, side, kind, phases, slots, groups, mark_position, 
                     if role == cell['role']:
                         continue
                     change = copy.deepcopy(cell)
-                    change.update(role=role, duty='0')
-                    policy = app.cell_policy(side, phase, slot, change)
-                    adjustments = []
-                    for group in app.PIS.values():
-                        key = str(group['id'])
-                        value = change['instructions'][key]
-                        if value and (group['phase'] != phase or policy[value] != '0'):
-                            change['instructions'][key] = 0
-                            adjustments.append(group['label'])
-                    if change['instructions']['14'] not in (34, 35):
-                        change.update(target_player=255, target_position=0)
+                    role_duty.give(change, role)
+                    adjustments = reset_for_role(app, side, phase, slot, change)
                     yield {**context, 'group': LABELS[kind], 'option': app.ROLES[role]['label'],
                            'baseline_option': app.ROLES[cell['role']]['label'],
                            'cell': change, 'adjustments': adjustments}
@@ -74,37 +124,60 @@ def candidates(app, scenario, side, kind, phases, slots, groups, mark_position, 
                                'cell': change, 'adjustments': []}
 
 
+def orient(app, scenario, reverse):
+    if reverse:
+        teams = scenario['teams']
+        scenario['teams'] = [app.transplant_team(teams[1], 0), app.transplant_team(teams[0], 1)]
+        if 'experimental_execution' in scenario:
+            scenario['experimental_execution'].reverse()
+    return app.validate_scenario(scenario)
+
+
+def smallest_edit(team, change):
+    """Only what a candidate changes, so the rest follows each match's own baseline."""
+    if change['slot'] is None:
+        before, after = team['instructions'], change['instructions']
+        return {'instructions': {k: v for k, v in after.items() if before[k] != v}}
+    before, after = team['phases'][change['phase']][change['slot']], change['cell']
+    return {'cell': {k: v for k, v in after.items() if k != 'instructions' and before.get(k) != v},
+            'instructions': {k: v for k, v in after['instructions'].items() if before['instructions'][k] != v}}
+
+
+def apply_edit(team, option):
+    edit = option['edit']
+    if option['slot'] is None:
+        team['instructions'].update(edit['instructions'])
+    else:
+        cell = team['phases'][option['phase']][option['slot']]
+        cell.update(copy.deepcopy(edit['cell']))
+        cell['instructions'].update(edit['instructions'])
+
+
 def variants(app, opponents, side, changes, home_away):
-    cases = [{key: value for key, value in edit.items() if key not in ('cell', 'instructions')}
+    cases = [{key: value for key, value in edit.items() if key not in ('cell', 'instructions', 'edit')}
              | {'entries': []} for edit in changes]
     variants = []
-    for index, (opponent, base) in enumerate(opponents):
+    for index, (opponent, matchup, base) in enumerate(opponents):
         for reverse in range(2 if home_away else 1):
             prefix = f'T{index:03d}{reverse}'
             tested_side = side ^ reverse
 
-            def orient(scenario):
-                if reverse:
-                    teams = scenario['teams']
-                    scenario['teams'] = [app.transplant_team(teams[1], 0), app.transplant_team(teams[0], 1)]
-                    if 'experimental_execution' in scenario:
-                        scenario['experimental_execution'].reverse()
-                return app.validate_scenario(scenario)
-
             baseline = prefix + 'B'
-            variants.append((baseline, orient(copy.deepcopy(base))))
+            variants.append((baseline, orient(app, copy.deepcopy(base), reverse)))
             for number, (edit, case) in enumerate(zip(changes, cases)):
                 changed = copy.deepcopy(base)
-                team = changed['teams'][side]
-                if edit['slot'] is None:
-                    team['instructions'] = edit['instructions'].copy()
-                else:
-                    team['phases'][edit['phase']][edit['slot']] = copy.deepcopy(edit['cell'])
+                apply_edit(changed['teams'][side], edit)
                 label = f'{prefix}V{number:03d}'
-                variants.append((label, orient(changed)))
+                variants.append((label, orient(app, changed, reverse)))
                 case['entries'].append({'baseline': baseline, 'variant': label,
-                                        'side': tested_side, 'opponent': opponent})
+                                        'side': tested_side, 'opponent': opponent,
+                                        **({'matchup': matchup} if matchup else {})})
     return variants, cases
+
+
+def copied(value):
+    """copy.deepcopy for match inputs, which hold plain data only: the same result, many times faster."""
+    return pickle.loads(pickle.dumps(value, pickle.HIGHEST_PROTOCOL))
 
 
 def values(run, side):
@@ -119,9 +192,11 @@ def report(runs, settings):
     rows = []
     for case in settings['cases']:
         row = {key: value for key, value in case.items() if key != 'entries'}
+        matchups = {entry['matchup'] for entry in case['entries'] if 'matchup' in entry}
         for stage in ('exploration', 'validation'):
             pairs = []
             seed_changes = []
+            by_matchup = {name: [] for name in matchups}
             for seed in settings[f'{stage}_seeds']:
                 block = []
                 for context in case['entries']:
@@ -134,6 +209,9 @@ def report(runs, settings):
                 if len(block) == len(case['entries']):
                     pairs.extend(block)
                     seed_changes.append(mean(b[0] - a[0] for a, b in block))
+                    for name, changes in by_matchup.items():
+                        changes.append(mean(b[2] - a[2] for (a, b), entry in zip(block, case['entries'])
+                                            if entry['matchup'] == name))
             result = {'pairs': len(pairs), 'seeds': len(seed_changes)}
             if pairs:
                 result.update(win_rate=mean(b[0] for a, b in pairs),
@@ -145,6 +223,10 @@ def report(runs, settings):
                               win_error=(1.96 * stdev(seed_changes) / len(seed_changes)**.5
                                          if len(seed_changes) > 1 and any(seed_changes) else None))
             row[stage] = result
+            if len(matchups) > 1 and len(seed_changes) > 1:
+                row['matchups'] = {name: dict(stage=stage, delta=mean(changes), seeds=len(changes),
+                                              df=len(changes) - 1, error=stdev(changes) / len(changes) ** .5)
+                                   for name, changes in by_matchup.items()}
         rows.append(row)
     return rows
 
