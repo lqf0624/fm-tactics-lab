@@ -1,13 +1,10 @@
-"""Away tactic pool: structural validation, weighted draws and per-match expansion."""
+"""Away tactic pool: structural validation, exact shares and per-match expansion."""
 import copy
-import random
 
 PROFILE='away-tactic-pool-v1'
 MAX_ENTRIES=128
-DEFAULT_ATTRIBUTE_VALUE=15
 MAX_NAME=80
 MAX_WEIGHT=1000
-POSITION_ATTRIBUTES=15
 POSITION_FAMILIARITY=20
 POSITION_ATTRIBUTE_INDEX={'GK':0,'SW':1,'DL':2,'DC':3,'DCR':3,'DCL':3,'DR':4,'DM':5,'DMC':5,'DMR':5,'DML':5,
     'ML':6,'MC':7,'MCL':7,'MCR':7,'MR':8,'AML':9,'AMC':10,'AMCL':10,'AMCR':10,'AMR':11,
@@ -15,7 +12,7 @@ POSITION_ATTRIBUTE_INDEX={'GK':0,'SW':1,'DL':2,'DC':3,'DCR':3,'DCL':3,'DR':4,'DM
 
 
 def defaults():
-    return {'enabled':False,'entries':[],'uniform':{'enabled':True,'attribute_value':DEFAULT_ATTRIBUTE_VALUE}}
+    return {'enabled':False,'entries':[]}
 
 
 def _integer(value,low,high,label):
@@ -92,14 +89,8 @@ def _entry(value,number):
     if set(value)-{'name','weight','tactic'}:raise ValueError(label+'包含未知字段')
     if not isinstance(value.get('name'),str):raise ValueError(f'{label}名称须为1–{MAX_NAME}个可读字符')
     return {'name':_text(value['name'],label+'名称'),
-        'weight':_integer(value.get('weight',1),1,MAX_WEIGHT,label+'权重'),
+        'weight':_integer(value.get('weight',1),1,MAX_WEIGHT,label+'比例'),
         'tactic':_tactic(value.get('tactic'),label)}
-
-
-def _uniform(value):
-    if not isinstance(value,dict):raise ValueError('统一属性设置格式无效')
-    return {'enabled':_flag(value.get('enabled',True),'统一属性开关'),
-        'attribute_value':_integer(value.get('attribute_value',DEFAULT_ATTRIBUTE_VALUE),1,20,'统一属性值')}
 
 
 def normalize(value):
@@ -109,9 +100,8 @@ def normalize(value):
     if not isinstance(entries,list)or len(entries)>MAX_ENTRIES:raise ValueError(f'客队战术池最多允许 {MAX_ENTRIES} 套战术')
     normalized=[_entry(item,index)for index,item in enumerate(entries)]
     enabled=_flag(value.get('enabled',False),'客队战术池开关')
-    if enabled and not normalized:raise ValueError('启用随机抽取前请先导入客队战术')
-    return {'profile':PROFILE,'enabled':enabled,'entries':normalized,
-        'uniform':_uniform(value['uniform']if'uniform'in value else defaults()['uniform'])}
+    if enabled and not normalized:raise ValueError('启用对手战术组合前请先导入客队战术')
+    return {'profile':PROFILE,'enabled':enabled,'entries':normalized}
 
 
 def entry_from_team(team,name=None):
@@ -128,28 +118,34 @@ def entry_from_team(team,name=None):
 
 
 def probabilities(entries):
-    if not isinstance(entries,list)or not entries:raise ValueError('客队战术池没有可抽取的战术')
+    if not isinstance(entries,list)or not entries:raise ValueError('客队战术池没有战术')
     weights=[]
     for index,item in enumerate(entries):
         if not isinstance(item,dict):raise ValueError(f'第 {index+1} 套客队战术格式无效')
-        weights.append(_integer(item.get('weight',1),1,MAX_WEIGHT,f'第 {index+1} 套客队战术权重'))
+        weights.append(_integer(item.get('weight',1),1,MAX_WEIGHT,f'第 {index+1} 套客队战术比例'))
     total=sum(weights)
     return [{'weight':weight,'probability':weight/total}for weight in weights]
 
 
-def draw_index(entries,seed,salt):
-    if type(seed)is not int:raise ValueError('随机种子必须为整数')
-    rows=probabilities(entries);target=random.Random(f'{salt}:{seed}').random();cumulative=0.0
-    for index,row in enumerate(rows):
-        cumulative+=row['probability']
-        if target<cumulative:return index
-    return len(rows)-1
+def allocate(weights,total):
+    """Whole matches per tactic, by largest remainder; ties go to the earlier tactic."""
+    whole=sum(weights)
+    if whole<=0:raise ValueError('对手战术的比例不能全部为 0')
+    counts=[weight*total//whole for weight in weights]
+    order=sorted(range(len(weights)),key=lambda index:-(weights[index]*total%whole))
+    for index in order[:total-sum(counts)]:counts[index]+=1
+    return counts
 
 
-def draws(pool,seeds,salt):
-    entries=normalize(pool)['entries']
-    if not isinstance(seeds,(list,tuple)):raise ValueError('随机种子列表格式无效')
-    return {seed:draw_index(entries,seed,salt)for seed in seeds}
+def assign(pool,seeds):
+    """The tactic each seed faces: exact shares, spread evenly along the seed list."""
+    counts=allocate([entry['weight']for entry in normalize(pool)['entries']],len(seeds))
+    due=[0]*len(counts);chosen={}
+    for seed in seeds:
+        due=[value+count for value,count in zip(due,counts)]
+        index=due.index(max(due));due[index]-=len(seeds)
+        chosen[seed]=index
+    return chosen
 
 
 def completed_draw_counts(runs, entry_count):
@@ -169,7 +165,8 @@ def completed_draw_counts(runs, entry_count):
     return counts
 
 
-def apply(team,entry,uniform=None):
+def apply(team,entry):
+    """Swap in the tactic; the players stay as they are."""
     if not isinstance(team,dict):raise ValueError('球队格式无效')
     tactic=_entry(entry,0)['tactic']
     team['tactic_name']=tactic['tactic_name'];team['mentality']=tactic['mentality']
@@ -178,48 +175,7 @@ def apply(team,entry,uniform=None):
     team['phases']=copy.deepcopy(tactic['phases'])
     team.pop('native_source_plan',None)
     if 'native_source_plan'in tactic:team['native_source_plan']=copy.deepcopy(tactic['native_source_plan'])
-    options=_uniform(uniform)if uniform is not None else None
-    if options and options['enabled']:
-        value=options['attribute_value']
-        players=team.get('players',[])
-        for player in players:
-            if not isinstance(player,dict)or not isinstance(player.get('attributes'),list)or len(player['attributes'])!=69:
-                raise ValueError('客队球员属性不完整，无法统一为界面值')
-            attributes=player['attributes']
-            for index in range(POSITION_ATTRIBUTES,69):attributes[index]=value*5
-            attributes[POSITION_ATTRIBUTE_INDEX['GK']]=1
-        lineup=team.get('lineup')
-        if not isinstance(lineup,list)or len(lineup)<11:
-            raise ValueError('客队首发名单不完整，无法统一战术位置熟练度')
-        for phase in team.get('phases')or []:
-            if not isinstance(phase,list)or len(phase)!=11:
-                raise ValueError('客队战术阶段不完整，无法统一战术位置熟练度')
-            for slot,cell in enumerate(phase):
-                if not isinstance(cell,dict):raise ValueError('客队战术位置格式无效')
-                player_index=lineup[slot]
-                if type(player_index)is not int or not 0<=player_index<len(players):
-                    raise ValueError('客队首发名单包含无效球员序号')
-                familiar=POSITION_ATTRIBUTE_INDEX.get(cell.get('position'))
-                if familiar is None:raise ValueError('战术包含未知位置，无法统一熟练度：'+str(cell.get('position')))
-                players[player_index]['attributes'][familiar]=POSITION_FAMILIARITY
-        verify(team,value)
     return team
-
-
-def verify(team,value):
-    """Every starter must be fully familiar with the tactic position and carry the uniform panel value."""
-    players=team.get('players')or [];lineup=team.get('lineup')or []
-    if len(lineup)<11:raise ValueError('客队首发名单不完整')
-    for phase in team.get('phases')or []:
-        for slot,cell in enumerate(phase):
-            index=lineup[slot];familiar=POSITION_ATTRIBUTE_INDEX.get(cell.get('position'))
-            if familiar is None:raise ValueError('战术包含未知位置，无法核对熟练度：'+str(cell.get('position')))
-            attributes=players[index]['attributes']
-            if attributes[familiar]!=POSITION_FAMILIARITY:
-                raise ValueError('战术位置熟练度未达到满值')
-            if any(attributes[position]!=value*5 for position in range(POSITION_ATTRIBUTES,69)):
-                raise ValueError('统一球员属性未达到设定面板值')
-    return True
 
 
 def expand(scenario,index,side=1):
@@ -228,16 +184,16 @@ def expand(scenario,index,side=1):
     side=_integer(side,0,1,'展开侧别')
     if 'away_tactic_pool'not in scenario:raise ValueError('方案缺少客队战术池')
     pool=normalize(scenario['away_tactic_pool']);entries=pool['entries']
-    if not entries:raise ValueError('客队战术池没有可抽取的战术')
+    if not entries:raise ValueError('客队战术池没有战术')
     index=_integer(index,0,len(entries)-1,'客队战术序号')
     result=copy.deepcopy(scenario);result.pop('away_tactic_pool',None)
-    apply(result['teams'][side],entries[index],pool['uniform'])
+    apply(result['teams'][side],entries[index])
     return result
 
 
 def summary(pool,salt=None):
     value=normalize(pool);rows=probabilities(value['entries'])
-    result={'profile':value['profile'],'enabled':value['enabled'],'uniform':copy.deepcopy(value['uniform']),
+    result={'profile':value['profile'],'enabled':value['enabled'],
         'entries':[{'index':index,'name':entry['name'],'weight':row['weight'],'probability':row['probability']}
             for index,(entry,row)in enumerate(zip(value['entries'],rows))]}
     if salt is not None:result['salt']=str(salt)

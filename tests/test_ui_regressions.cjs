@@ -34,6 +34,7 @@ test('a saved reference follows the experiment mode across restarts',async()=>{
  const c=context({saveMode:'save',saveLoaded:{save_id:'save',club_uid:1},state:legacy,
   localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},
   restoreScenario:async value=>value,clone:structuredClone});
+ vm.runInContext(fragment('app.js','function hasOldDuties','function save()'),c);c.restoreScenario=async value=>value;
  vm.runInContext(fragment('save-mode.js','function storeComparisonReference','function updateRunContext'),c);
  assert.equal((await c.restoreComparisonReference()).teams[0].tactic_name,'Imported plan');
  c.reference={teams:[{...saveReference.teams[0],tactic_name:'Custom A'}]};
@@ -54,7 +55,7 @@ test('result overview identifies both tactic snapshots and compares B with a com
  const same=job('Earlier',2,'same','old',.4,1.1);
  const different=job('Different opponent',4,'other','new',.5,.8);
  const c=context({history:[now,different,same],esc:String,fmt:x=>x.toFixed(2),pct:x=>(x*100).toFixed(1)+'%',
-  bind(){},isComparison:j=>j.mode==='comparison',careerResultScope:()=>null});
+  bind(){},isComparison:j=>j.mode==='comparison',careerResultScope:()=>null,FM27I18n:{label:name=>name}});
  vm.runInContext(fragment('experiment-results.js','const historyBaselines','function openExperimentPicker'),c);
  assert.equal(c.historyBaseline(now,c.history).id,'Earlier');
  const html=c.experimentOverview(now);
@@ -63,7 +64,7 @@ test('result overview identifies both tactic snapshots and compares B with a com
  assert.match(html,/同名，战术设置有改动/);
  assert.match(html,/metric-delta up">\+3\.2 个百分点/);
  assert.match(html,/metric-delta up">-0\.20/);
- assert.match(html,/不同种子或对手抽样/);
+ assert.match(html,/不同种子或对手安排/);
  assert.equal(c.historyBaseline(now,c.history,'Different opponent').id,'Different opponent');
  assert.equal(c.historyBaseline(now,c.history,false),null);
  assert.match(c.resultDelta(.1,.2,2,'',false,false),/neutral/);
@@ -253,15 +254,16 @@ test('same-save roster reorder follows player identities and match roster order'
 test('automatic save rebinding clears old-save personal targets even with reused UIDs',async()=>{
  const {other}=await loadRoster([1,2],'another-save',true);assert.equal(other.opposition.players[0].personal,false);assert.equal(other.phases[0][0].target_player,255);
 });
-function paired(second){
- const c=context({isComparison:()=>true,esc:String,fmt:n=>n.toFixed(2)});
- vm.runInContext(fragment('desktop.js','function pairedMatchTable','const desktopResultsPrevious'),c);
+function latestRound(second){
+ const c=context({});
+ vm.runInContext(fragment('experiment-results.js','const abT95','// Kept outside the page'),c);
  const job={test_rounds:[{number:1,name:'First round',seeds:[1]},{number:2,name:'Retest',seeds:[2]}],runs:[{variant:'A',seed:1,result:{score:[0,0]}},{variant:'B',seed:1,result:{score:[10,0]}}]};
  if(second)job.runs.push({variant:'A',seed:2,result:{score:[2,0]}},{variant:'B',seed:2,result:{score:[0,0]}});
- return c.pairedMatchTable(job);
+ const {matches,stage}=c.abMatches(job);
+ return [stage.name,c.abDifference(matches).gd,c.abDifference(matches).n];
 }
-test('paired result uses independent retest scores once retest starts',()=>{const html=paired(true);assert.match(html,/Retest/);assert.match(html,/<td>2.00<\/td><td>0.00<\/td><td>-2.00<\/td><td>1<\/td>/);});
-test('paired result keeps first round before retest starts',()=>{const html=paired(false);assert.match(html,/First round/);assert.match(html,/<td>0.00<\/td><td>10.00<\/td><td>\+10.00<\/td><td>1<\/td>/);});
+test('A/B results use only the retest once it starts',()=>assert.deepEqual(latestRound(true),['Retest',-2,1]));
+test('A/B results use the first round before the retest starts',()=>assert.deepEqual(latestRound(false),['First round',10,1]));
 
 test('opening a legacy real-player draft preserves edits across repeated initialization',async()=>{
  const own=team([1,2]);delete own.roster_source;own.lineup=[1,0];own.players[0].attributes=[99];

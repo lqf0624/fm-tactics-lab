@@ -93,6 +93,8 @@ The build script packages the save reader from the active Python environment. Th
 .venv\Scripts\python.exe scripts/export_source.py
 ```
 
+Tests that load the tactics server need the private inputs above (`private/engine` and `private/catalog.json`) and are skipped without them. The page tests need Node.js on `PATH`.
+
 The exporter uses the `PUBLIC_DOCS` list in [scripts/export_source.py](../scripts/export_source.py) to select individual Markdown files. Keep maintainer materials in local storage. The archive includes file digests and checks for workstation paths, common credential formats and generated comparison bytes.
 
 The EXE release is a separate asset authorized for distribution by the maintainer. Its embedded initial inputs and comparison data are outside the MIT grant for tool code. See [third-party notices](../THIRD_PARTY_NOTICES.md).

@@ -109,6 +109,6 @@ def discover(lib,key,own,existing):
                 'member':'play_fixture_manager @'+str(row['offset']),'date':None,'available':True,'direct_fixture':False,
                 'source_kind':'saved_template','roster_policy':'current_save_approximate','cache_roster_count':len(ids),'match_roster_count':decoded['roster_size'],
                 'excluded_substitute_uids':ids[decoded['roster_size']:],
-                'source':'存档保存模板：原版完整TAC含球队/个人指令和双阶段映射；非实战AI指令。名单使用当前球队近似阵容。对手针对性指令中立，定位球采用统一对战规则；日期未核实。'})
+                'source':'存档中保存的模板，不是比赛中使用的战术。名单取自当前球队。'})
         except Exception as error:failures.append({'member':candidate,'club_uid':uid,'error':str(error)})
     return {'opponents':result,'records':len(value['records']),'failures':failures}

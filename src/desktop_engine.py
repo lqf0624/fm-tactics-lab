@@ -30,6 +30,37 @@ def sha(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+def remembered_sha(path):
+    """sha(path), read again only when the file's size or time has changed since it was last hashed.
+
+    The game's files are several hundred megabytes and were read in full at every start. The record
+    is kept in the app's data folder; a record that cannot be read or written only costs the time.
+    """
+    folder = os.environ.get('FM27_DESKTOP_DATA')
+    if not folder:
+        return sha(path)
+    record, key, stat = Path(folder)/'engine_file_hashes.json', str(Path(path).resolve()), Path(path).stat()
+    try:
+        known = json.loads(record.read_text(encoding='utf8'))
+        if not isinstance(known, dict):
+            known = {}
+    except (OSError, ValueError):
+        known = {}
+    entry = known.get(key)
+    if (isinstance(entry, list) and len(entry) == 3 and entry[:2] == [stat.st_size, stat.st_mtime_ns]
+            and isinstance(entry[2], str) and len(entry[2]) == 64):
+        return entry[2]
+    digest = sha(path)
+    known[key] = [stat.st_size, stat.st_mtime_ns, digest]
+    try:
+        pending = record.with_name(record.name+'.pending')
+        pending.write_text(json.dumps(known, indent=1, sort_keys=True), encoding='utf8')
+        pending.replace(record)
+    except OSError:
+        pass
+    return digest
+
+
 def adapter_for(native, dll_sha256):
     # This observed Steam 27.1.1 build uses the same layout. Native preflight still runs.
     if dll_sha256 == '9a9a68c2fa0a6709fa9a47e97d9d83beba0021be7bf07af5e0f265603e1d6d11':
@@ -91,6 +122,17 @@ def lease(path):
 
 
 def initialize(root, installation=None):
+    status = check_installation(root, installation)
+    if not status['can_simulate'] and os.environ.get('FM27_DESKTOP_DATA'):
+        # A store may put a changed file in place with the old size and time. The next check reads every file again.
+        try:
+            (Path(os.environ['FM27_DESKTOP_DATA'])/'engine_file_hashes.json').unlink(missing_ok=True)
+        except OSError:
+            pass
+    return status
+
+
+def check_installation(root, installation=None):
     close_leases()
     os.environ.pop('FM27_EXPECTED_DLL_SHA256', None)
     if installation is not None:
@@ -121,7 +163,7 @@ def initialize(root, installation=None):
             'whole_file_sha_is_admission_gate':False,'whole_engine_behavior_equivalence_proven':False}
     try:
         if is_xbox:
-            xbox_sha = sha(dll)
+            xbox_sha = remembered_sha(dll)
             xbox_platform, _ = adapter_for(native, xbox_sha)
             if xbox_platform != 'xbox':
                 return {**status, 'adapter':'xbox_pc', 'actual_dll_sha256':xbox_sha,
@@ -133,7 +175,7 @@ def initialize(root, installation=None):
                     'message':'请选择完整的游戏安装目录；缺少：'+', '.join(missing)}
         for path in files.values():
             lease(path)
-        actual = sha(dll)
+        actual = remembered_sha(dll)
         platform, adapter = adapter_for(native, actual)
         status.update(adapter=platform, actual_dll_sha256=actual,
                       whole_file_sha_is_admission_gate=platform in ('epic', 'xbox'))
@@ -172,7 +214,7 @@ def initialize(root, installation=None):
             return {**status,'reason':'preflight_failed','diagnostics':rows,
                     'diagnostic_error':diagnostic_error,'preflight_exit_code':exit_code,
                     'message':'引擎未通过原生检查，请查看诊断信息。'}
-        entries = [{'path':name,'sha256':actual if name=='game_plugin.dll' else sha(path)} for name,path in sorted(files.items())]
+        entries = [{'path':name,'sha256':actual if name=='game_plugin.dll' else remembered_sha(path)} for name,path in sorted(files.items())]
         fingerprint = hashlib.sha256(json.dumps(entries,sort_keys=True,separators=(',',':')).encode()).hexdigest()
         os.environ['FM27_EXPECTED_DLL_SHA256'] = actual
         verified=bool(validation.get('compatible'))

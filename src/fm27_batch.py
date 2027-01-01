@@ -12,13 +12,15 @@ from fm27_simulator import inspect_log
 import fm27_match_events
 import fm27_player_state
 
+WORKER_MIB=384
+
 def resource_limits(logical_cpus,available_bytes):
-    # 2494687 tests measured about 332 MiB private/host. Budget 1 GiB per
-    # slot (including headroom), plus 2 GiB for the editor and other work.
-    slots=max(1,(available_bytes-2*1024**3)//1024**3)
-    maximum=max(1,min(8,max(1,logical_cpus//2),slots))
-    return {'maximum':256,'recommended':min(4,maximum),'resource_suggested_maximum':maximum,
-            'memory_budget_per_worker_mib':1024,'memory_reserve_mib':2048}
+    # Workers measure about 345 MiB private each, and throughput still rises up
+    # to one worker per logical CPU. Keep 2 GiB for the editor and other work.
+    slots=max(1,(available_bytes-2*1024**3)//(WORKER_MIB*1024**2))
+    maximum=max(1,min(logical_cpus,slots))
+    return {'maximum':256,'recommended':maximum,'resource_suggested_maximum':maximum,
+            'memory_budget_per_worker_mib':WORKER_MIB,'memory_reserve_mib':2048}
 
 
 def worker_limits():
@@ -33,7 +35,7 @@ def worker_limits():
 def automatic_workers(memory_limit_gib=None):
     limit = worker_limits()['resource_suggested_maximum']
     if memory_limit_gib is not None:
-        limit = min(limit, memory_limit_gib)
+        limit = max(1, min(limit, memory_limit_gib * 1024 // WORKER_MIB))
     if os.name != 'nt' or limit == 1:
         return limit
     from ctypes.wintypes import FILETIME
@@ -55,7 +57,7 @@ def automatic_workers(memory_limit_gib=None):
     if kernel + user > 0:
         idle_fraction = max(0, min(1, idle / (kernel + user)))
         free_threads = int((os.cpu_count() or 2) * idle_fraction)
-        limit = min(limit, max(1, free_threads // 2))
+        limit = min(limit, max(1, free_threads))
     return limit
 
 
